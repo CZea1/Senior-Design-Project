@@ -431,6 +431,10 @@ x64/
 x86/
 CodeCoverage/
 
+# These files get updated each time you build, so ignoring them
+Frontend/AgDrone/bin/Debug/*
+Frontend/AgDrone/obj/Debug/*
+
 
 
 ##VSCode
