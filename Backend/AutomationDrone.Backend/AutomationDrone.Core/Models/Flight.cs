@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace AutomationDrone.Core.Models
+{
+    public class Flight
+    {
+        public long FlightId { get; set; }
+        public DateOnly Date { get; set; }
+
+        public ICollection<FlightData> FlightData { get; set; } = new List<FlightData>();
+    }
+}
