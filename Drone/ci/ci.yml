@@ -1,0 +1,68 @@
+drone-build:
+  stage: build
+  image: gcc:15.2.0
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y make cmake libgtest-dev
+  script:
+    - cd Drone
+    - mkdir build && cd build
+    - cmake ..
+    - make
+  artifacts:
+    paths:
+      - Drone/build/Makefile
+      - Drone/build/pilot
+      - Drone/build/pilot_tests
+      - Drone/build/libpilot_lib.a
+      - Drone/build/CTestTestfile.cmake
+    expire_in: 1 hour
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "Drone/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "Drone/**/*"
+
+drone-build-pi:
+  stage: build
+  image: gcc:15.2.0
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y make cmake libgtest-dev gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+  script:
+    - cd Drone
+    - mkdir build && cd build
+    - cmake -DCMAKE_TOOLCHAIN_FILE=pi-toolchain.cmake ..
+    - make
+  artifacts:
+    paths:
+      - Drone/build/pilot
+    expire_in: 1 hour
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "Drone/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "Drone/**/*"
+
+drone-test:
+  stage: test
+  image: gcc:15.2.0
+  dependencies: 
+    - drone-build
+  before_script:
+    - apt update -qq
+    - apt install -y make libgtest-dev cmake
+  script:
+    - cd Drone/build
+    - make test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "Drone/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "Drone/**/*"
