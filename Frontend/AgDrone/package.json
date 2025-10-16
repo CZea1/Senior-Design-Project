@@ -1,0 +1,20 @@
+{
+  "name": "agdrone",
+  "version": "1.0.0",
+  "description": "agriculture drone, desktop app frontend",
+  "main": "index.js",
+  "scripts": {
+    "start" : "electron .",
+    "test": "test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://git.ece.iastate.edu/sd/sdmay26-20"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "node": "^25.0.0",
+    "nvm": "^0.0.4"
+  }
+}
