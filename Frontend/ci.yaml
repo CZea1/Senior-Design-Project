@@ -1,11 +1,12 @@
 frontend-build:
   stage: build
-  image: mcr.microsoft.com/dotnet/sdk:9.0
+  image: node:25
   before_script:
-    - dotnet workload install maui
+    - npm install -g npm@latest
+    - npm install 25
   script:
     - cd Frontend/AgDrone
-    - dotnet build -f net9.0-windows10.0.19041.0
+    - npm run start
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
