@@ -4,8 +4,28 @@
   "description": "agriculture drone, desktop app frontend",
   "main": "index.js",
   "scripts": {
-    "start" : "electron .",
-    "test": "test"
+    "start": "electron .",
+    "test": "test",
+    "package": "electron-builder"
+  },
+  "build": {
+    "afterPack": "electron-builder-sandbox-fix",
+    "appId": "com.example.agdrone",
+    "productName": "AgDrone",
+    "files": [
+      "index.html",
+      "index.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
   },
   "repository": {
     "type": "git",
@@ -13,8 +33,9 @@
   },
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "node": "^25.0.0",
-    "nvm": "^0.0.4"
+  "devDependencies": {
+    "electron": "^38.3.0",
+    "electron-builder": "^26.0.12",
+    "electron-builder-sandbox-fix": "^1.1.1"
   }
 }
