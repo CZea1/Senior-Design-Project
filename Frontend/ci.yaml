@@ -1,7 +1,7 @@
 frontend-build:
   stage: build
   image: node:25
-  before-script:
+  before_script:
     - cd Frontend/AgDrone
     - npm install
   script:
