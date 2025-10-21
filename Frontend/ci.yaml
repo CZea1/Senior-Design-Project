@@ -1,12 +1,9 @@
 frontend-build:
   stage: build
   image: node:25
-  before_script:
-    - npm install -g npm@latest
-    - npm install 25
   script:
     - cd Frontend/AgDrone
-    - npm run start
+    - npx electron .
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
