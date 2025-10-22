@@ -35,8 +35,7 @@ function App() {
       </div>
        <div className="card">
         <Button size="large" onClick={() => setCount((count) => count + 1)}>
-          {/* count is {count} */}
-          START
+          count is {count}
         </Button>
         <p>
           Edit <code>src/App.tsx</code> and save to test HMR
