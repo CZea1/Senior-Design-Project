@@ -1,0 +1,74 @@
+.button {
+  border-radius: 8px;
+  border: 1px solid #000000;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+/* Size variations */
+:root {
+  /* Base pixel for medium size on a 1440px design width */
+  --button-base: 100px;
+  --button-min: 40px;
+  --button-max: 220px;
+  /* Font sizing for buttons */
+  --button-font-base: 16px; /* desired font at medium size */
+  --button-font-min: 12px;
+  --button-font-max: 22px;
+  /* A single responsive font-size variable using clamp */
+  --button-font: clamp(var(--button-font-min), 1.2vw, var(--button-font-base));
+}
+
+.button {
+  /* Use a responsive minimum inline size but allow horizontal growth with content */
+  box-sizing: border-box;
+  min-inline-size: clamp(var(--button-min), 6vw, var(--button-base));
+  inline-size: auto; /* allow to expand horizontally */
+  height: auto; /* allow height to grow when text wraps */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6em 1.2em; /* ensure internal space for wrapping */
+  white-space: normal; /* allow wrapping */
+  /* responsive font size */
+  font-size: var(--button-font);
+}
+
+.small {
+  min-inline-size: clamp(28px, 4.5vw, calc(var(--button-base) * 0.7));
+  font-size: calc(var(--button-font) * 0.85);
+}
+
+.medium {
+  min-inline-size: clamp(var(--button-min), 6vw, var(--button-base));
+  font-size: var(--button-font);
+}
+
+.large {
+  min-inline-size: clamp(calc(var(--button-base) * 1.1), 8vw, var(--button-max));
+  font-size: calc(var(--button-font) * 1.15);
+}
+
+.circle {
+  /* Circle buttons remain square */
+  min-inline-size: clamp(40px, 6vw, calc(var(--button-base) * 0.9));
+  inline-size: min-inline-size;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
