@@ -29,6 +29,9 @@ button:focus-visible {
   --button-font-max: 22px;
   /* A single responsive font-size variable using clamp */
   --button-font: clamp(var(--button-font-min), 1.2vw, var(--button-font-base));
+  /* text and button colors */
+  --button-text-color: #000000;
+  --button-bg-color: #ffffff;
 }
 
 .button {
@@ -71,4 +74,12 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Dark mode specific styles */
+@media (prefers-color-scheme: dark) {
+  body {
+    --button-text-color: #ffffff; /* Light text for dark mode */
+    --button-bg-color: #000000; /* Dark background for dark mode */
+  }
 }
