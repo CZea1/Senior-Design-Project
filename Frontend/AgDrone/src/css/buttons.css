@@ -31,7 +31,7 @@ button:focus-visible {
   --button-font: clamp(var(--button-font-min), 1.2vw, var(--button-font-base));
   /* text and button colors */
   --button-text-color: #000000;
-  --button-bg-color: #ffffff;
+  background-color: #ffffff;
 }
 
 .button {
@@ -45,8 +45,16 @@ button:focus-visible {
   justify-content: center;
   padding: 0.6em 1.2em; /* ensure internal space for wrapping */
   white-space: normal; /* allow wrapping */
-  /* responsive font size */
-  font-size: var(--button-font);
+  font-size: var(--button-font); /* responsive font size */
+
+  /* responsive text and background colors */
+  color: var(--button-text-color);
+  background-color: var(--button-bg-color);
+}
+
+.button.nightmode {
+  --button-text-color: #ffffff; /* Light text for dark mode */
+  --button-bg-color: #000000; /* Dark background for dark mode */
 }
 
 .small {
@@ -74,12 +82,4 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-/* Dark mode specific styles */
-@media (prefers-color-scheme: dark) {
-  body {
-    --button-text-color: #ffffff; /* Light text for dark mode */
-    --button-bg-color: #000000; /* Dark background for dark mode */
-  }
 }
