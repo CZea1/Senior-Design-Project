@@ -31,7 +31,7 @@ button:focus-visible {
   --button-font: clamp(var(--button-font-min), 1.2vw, var(--button-font-base));
   /* text and button colors */
   --button-text-color: #000000;
-  background-color: #ffffff;
+  --button-background-color: #ffffff;
 }
 
 .button {
@@ -49,7 +49,7 @@ button:focus-visible {
 
   /* responsive text and background colors */
   color: var(--button-text-color);
-  background-color: var(--button-bg-color);
+  background-color: var(--button-background-color);
 }
 
 .button.nightmode {
