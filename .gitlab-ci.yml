@@ -5,4 +5,4 @@ stages:
 
 include: 
   - local: Drone/ci/ci.yml
-  - local: Frontend/ci.yaml
+  - local: Frontend/ci/ci.yaml

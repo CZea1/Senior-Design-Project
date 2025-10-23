@@ -1,0 +1,10 @@
+version: '3'
+
+includes:
+  frontend:
+    taskfile: Frontend/Taskfile.yaml
+    dir: Frontend
+    
+  drone:
+    taskfile: Drone/Taskfile.yaml
+    dir: Drone
