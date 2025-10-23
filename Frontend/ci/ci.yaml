@@ -4,16 +4,17 @@ frontend-build:
   before_script:
     - cd Frontend/AgDrone
     - npm install
-    - npm install @google-cloud/storage
   variables:
     GOOGLE_APPLICATION_CREDENTIALS: $ARTIFACT_KEY
   script:
     - npm run build
     - |
       if [ "$CI_COMMIT_BRANCH" = "main" ]; then
-        node ../ci/upload_artifact.js release/*/AgDrone-Linux-*.AppImage sdartifacts/main/AgDrone-Linux.AppImage
         npm run build:win
-        node ../ci/upload_artifact.js release/*/AgDrone-Windows-*.exe sdartifacts/main/AgDrone-Windows.exe
+        cd ../ci
+        npm install @google-cloud/storage
+        node upload_artifact.js ../AgDrone/release/*/AgDrone-Linux-*.AppImage sdartifacts/main/AgDrone-Linux.AppImage
+        node upload_artifact.js ../AgDrone/release/*/AgDrone-Windows-*.exe sdartifacts/main/AgDrone-Windows.exe
       fi
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
