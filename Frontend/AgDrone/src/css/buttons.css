@@ -1,22 +1,3 @@
-.button {
-  border-radius: 8px;
-  border: 1px solid #000000;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #ffffff;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
 /* Size variations */
 :root {
   /* Base pixel for medium size on a 1440px design width */
@@ -50,7 +31,23 @@ button:focus-visible {
   /* responsive text and background colors */
   color: var(--button-text-color);
   background-color: var(--button-background-color);
+
+  /* default style */
+  border-radius: 8px;
+  border: 1px solid #000000;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.25s;
 }
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
 
 .button.nightmode {
   --button-text-color: #ffffff; /* Light text for dark mode */
@@ -82,4 +79,10 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.noBorder {
+  border: none;
+  border-radius: 0%;
+  border-color: transparent;
 }

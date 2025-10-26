@@ -1,7 +1,8 @@
 #root {
   max-width: 1280px;
-  margin: 0 auto;
+  margin: 0;
   padding: 2rem;
+  padding-top: 0rem;
   text-align: center;
 }
 
@@ -35,6 +36,13 @@
 
 .card {
   padding: 2em;
+}
+
+.routing {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .read-the-docs {
