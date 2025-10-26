@@ -83,7 +83,7 @@ drone-pi-image:
     - ./ci/gen.sh
     - cp rpi-image-gen/work/image-pilot/pilot.img /home/sdartifacts/artifacts/pilot.img
   after_script:
-    - podman unshare rm -rf rpi-image-gen
+    - touch /home/sdartifacts/done
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
