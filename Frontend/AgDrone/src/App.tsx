@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { FormEvent, useState } from 'react'
 
 //Webpage routing
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
@@ -60,10 +60,29 @@ function HomePage() {
 
     <h3>Vite + React</h3>
 
-    <div /*class=image style="background-image: url({flightPath});"> */>
-      <FrontPageData onClick={() => {}}>
-        <img src={flightPath} className="flightPath" alt="Flight Path" />
-      </FrontPageData>
+    <div className="frontPageDataContainer">
+      {/* TODO: Correct this to the right page link when made */}
+      <Link to="/login">
+        <FrontPageData onClick={() => {}}>
+          <img src={flightPath} className="flightPath" alt="Flight Path" />
+        </FrontPageData>
+      </Link>
+
+      <Link to="/login">
+        {/* TODO: Correct this to the right page link when made */}
+        <FrontPageData onClick={() => {}}>
+          <img src={flightPath} className="cropHealth" alt="Crop Health Warnings" />
+        </FrontPageData>
+      </Link>
+    </div>
+
+    <div className="frontPageDataContainer2">
+      <Link to="/login">
+        {/* TODO: Correct this to the right page link when made */}
+        <FrontPageData onClick={() => {}}>
+          <img src={flightPath} className="somethingElse" alt="SOMETHING HERE" />
+        </FrontPageData>
+      </Link>
     </div>
 
     <div className="card">
@@ -86,7 +105,27 @@ function HomePage() {
 function Login() {
   return (
     <>
-      <h1>Login Page</h1>
+    <h1>Login page</h1>
+    <form method="POST" onSubmit={submitUsernamePassword}>
+      <div className="usernamePassword" style={{marginBottom: "4px"}}>
+      <label>
+        <input name="username" placeholder="Username" />
+        <br></br>
+        <input type="password" name="password" placeholder="Password" />
+        <br></br>
+      </label>
+      </div>
+
+      <Button size="medium" onClick={() => {}}>
+        Submit
+      </Button>
+
+    </form>
     </>
   );
+
+  function submitUsernamePassword(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+  }
+
 }

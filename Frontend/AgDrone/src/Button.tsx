@@ -2,11 +2,10 @@
 import { FC } from 'react';
 import { ButtonProps } from './types/buttons.types';
 import './css/buttons.css'; // Import your CSS file
-import useWindowSize from './functions/windowSize.ts'; // Custom hook to get window size
+import './functions/displaySizeVars.ts'; // Custom hook to get window size
 
 const Button: FC<ButtonProps> = ({ size, shape, onClick, children }) => {
-    const windowSize = useWindowSize();
-    if (windowSize.width === undefined) { 
+    if (window.innerWidth === undefined) { 
         //if your window size is undefined, either I wrote it wrong, or you don't have a window. Either way, something needs to change
         return null;
     }

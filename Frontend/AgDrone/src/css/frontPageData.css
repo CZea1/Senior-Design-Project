@@ -1,24 +1,40 @@
 .frontPageData {
-  /* Use a responsive minimum inline size but allow horizontal growth with content */
-  box-sizing: content-box;
-  min-inline-size: clamp(var(--button-min), 6vw, var(--button-base));
-  height: auto; /* allow height to grow when text wraps */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0; /* ensure internal space for wrapping */
-  white-space: normal; /* allow wrapping */
-  font-size: var(--button-font); /* responsive font size */
+  box-sizing: border-box;
+  max-width: calc(50% - var(--fp-gap)); /* use 50% width minus gap for size, can be adjusted if needed */
+  height: auto; /* let content define height */
 
   /* responsive text and background colors */
   color: var(--button-text-color);
   background-color: var(--button-background-color);
 
   /* default style */
-  border-radius: 0px;
   border: 0px solid transparent;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
   padding: 0;
+  margin-left: var(--fp-gap);
+  margin-bottom: var(--fp-gap);
+}
+
+.frontPageData img {
+  display: block;
+  width: 100%;        /* Scales to fit container width */
+  height: auto;       /* Preserve aspect ratio */
+  max-height: 40vh;   /* prevent images from being too tall; adjust as needed */
+  object-fit: cover;  /* Crop to fill the container width */
+  object-position: center;
+  
+}
+
+/* Small screens: collapse to one per row */
+@media (max-width: 640px) {
+  .frontPageData {
+    max-width: 100%;
+  }
+}
+
+/* Responsive gap variable: min px, viewport scale, max px */
+:root {
+  --fp-gap: clamp(10px, 1vw, 100px);
 }

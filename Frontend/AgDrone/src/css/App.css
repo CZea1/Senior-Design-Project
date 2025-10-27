@@ -45,6 +45,13 @@
   transform: translateX(-50%);
 }
 
+.usernamePassword {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+}
+
 .read-the-docs {
   color: #888;
 }
