@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +10,7 @@ namespace AutomationDrone.Core.Models
     public class Flight
     {
         public long FlightId { get; set; }
-        public DateOnly Date { get; set; }
+        public DateTime FlightDateAndTime { get; set; }
 
         public ICollection<FlightData> FlightData { get; set; } = new List<FlightData>();
     }

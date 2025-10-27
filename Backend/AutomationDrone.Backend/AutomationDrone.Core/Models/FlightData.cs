@@ -14,11 +14,6 @@ namespace AutomationDrone.Core.Models
     {
         public long FlightDataId { get; set; }
 
-        [Precision(9, 6)]
-        public decimal Latitude { get; set; }
-        [Precision(9, 6)]
-        public decimal Longitude { get; set; }
-
         [Range(0,100)]
         public int StartBattery { get; set; }
         [Range(0, 100)]
@@ -29,5 +24,8 @@ namespace AutomationDrone.Core.Models
 
         public long FlightId { get; set; }
         public required Flight Flight { get; set; }
+
+        // Many Locations per FlightData
+        public ICollection<Location> Locations { get; set; } = new List<Location>();
     }
 }

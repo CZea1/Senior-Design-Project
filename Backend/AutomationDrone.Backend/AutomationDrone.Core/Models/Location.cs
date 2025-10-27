@@ -1,0 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace AutomationDrone.Core.Models
+{
+    public class Location
+    {
+        public long LocationId { get; set; }
+        public decimal Latitude { get; set; }
+        public decimal Longitude { get; set; }
+
+        public double? AltitudeInMeters { get; set; }
+
+        // For ordering data by time stamp
+        public DateTime Timestamp { get; set; }
+
+        public long FlightDataId { get; set; }
+        public required FlightData FlightData { get; set; }
+    }
+}
