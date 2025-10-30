@@ -1,4 +1,4 @@
-import React, {FormEvent, useState} from 'react'
+import {FormEvent, useState} from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 
 
@@ -7,7 +7,6 @@ import './css/App.css'
 
 //custom HTML types
 import Button from './Button'
-import FrontPageData from './frontPageData'
 
 // Image assets
 import flightPath from './assets/flightPath.jpg'
