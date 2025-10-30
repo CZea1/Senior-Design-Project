@@ -11,8 +11,8 @@
   /* A single responsive font-size variable using clamp */
   --button-font: clamp(var(--button-font-min), 1.2vw, var(--button-font-base));
   /* text and button colors */
-  --button-text-color: #000000;
-  --button-background-color: #ffffff;
+  --button-text-color: black;
+  --button-background-color: white;
 }
 
 .button {
@@ -34,14 +34,14 @@
 
   /* default style */
   border-radius: 8px;
-  border: 1px solid #000000;
+  border: 1px solid black;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
   transition: border-color 0.25s;
 }
 button:hover {
-  border-color: #646cff;
+  border-color: black;
 }
 button:focus,
 button:focus-visible {
@@ -50,8 +50,12 @@ button:focus-visible {
 
 
 .button.nightmode {
-  --button-text-color: #ffffff; /* Light text for dark mode */
-  --button-bg-color: #000000; /* Dark background for dark mode */
+  --button-text-color: white; /* Light text for dark mode */
+  --button-bg-color: black; /* Dark background for dark mode */
+  border: 1px solid white;
+}
+.button.nightmode:hover {
+  border-color: white;
 }
 
 .small {

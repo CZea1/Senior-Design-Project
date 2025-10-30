@@ -6,38 +6,6 @@
   text-align: center;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
-}
-
-.card {
-  padding: 2em;
-}
-
 .routing {
   position: absolute;
   top: 0;
@@ -52,6 +20,40 @@
   align-items: center;
 }
 
-.read-the-docs {
-  color: #888;
+/* Responsive layout for front page images: two images per row with a scalable gap */
+:root {
+  --fp-gap: clamp(8px, 1.5vw, 48px);
+}
+
+.frontPageDataContainer,
+.frontPageDataContainer2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--fp-gap);
+  width: 100%;
+  max-width: 1280px;
+  margin: 1rem auto 0 auto;
+  box-sizing: border-box;
+  align-items: start;
+}
+
+/* Make images scale dynamically but keep equal sizes relative to each other.
+   Use a uniform aspect-ratio so all images remain the same shape*/
+.frontPageDataContainer img,
+.frontPageDataContainer2 img,
+.frontPageDataContainer .cropPicture,
+.frontPageDataContainer2 .cropPicture {
+  width: 100%;         /* fill the grid cell width */
+  aspect-ratio: 1 / 1; /* keep images square; change ratio if desired */
+  display: block;
+  object-fit: cover;   /* crop to fill without distortion */
+}
+
+/* Small screens: collapse to single column */
+@media (max-width: 640px) {
+  .frontPageDataContainer,
+  .frontPageDataContainer2 {
+    grid-template-columns: 1fr;
+    gap: calc(var(--fp-gap) / 2);
+  }
 }

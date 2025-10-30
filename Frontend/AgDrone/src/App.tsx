@@ -1,6 +1,5 @@
-import {FormEvent, useState} from 'react'
+import { FormEvent } from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-
 
 //CSS files
 import './css/App.css'
@@ -14,8 +13,6 @@ import cropHealth from './assets/cropHealth.jpg'
 import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
 import androidLogo from './assets/android.webp'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/electron-vite.animate.svg'
 
 function App() {
   return (
@@ -50,24 +47,13 @@ function App() {
 export default App;
 
 function HomePage() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
     <img src={androidLogo} className="androidLogo" alt="Android logo" />
 
-    <h1>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h1>
+    <h2>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h2>
 
-    <h2>AgDrone Android Control Panel</h2>
-
-    <a href="https://electron-vite.github.io" target="_blank">
-      <img src={viteLogo} className="logo" alt="Vite logo" />
-    </a>
-    <a href="https://react.dev" target="_blank">
-      <img src={reactLogo} className="logo react" alt="React logo" />
-    </a>
-
-    <h3>Vite + React</h3>
+    <h1> <strong>AgDrone Android Control Panel </strong></h1>
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
@@ -81,7 +67,7 @@ function HomePage() {
 
     <span className="frontPageDataContainer2">
       <Link to="/cropPictures">
-        <img style={{ width: 400, height: 400 }} src={cropPicture1} className="cropPicture" alt="Crop Pictures" />
+        <img src={cropPicture1} id="cropPicture" alt="Crop Pictures" />
       </Link>
 
       <Link to="/flightData">
@@ -89,19 +75,7 @@ function HomePage() {
       </Link>
     </span>
 
-    <div className="card">
-    <Button size="large" onClick={() => setCount((count) => count + 1)}>
-      count is {count}
-    </Button>
-    <p>
-      Edit <code>src/HomePage.tsx</code> and save to test HMR
-    </p>
-    </div>
-      
-    <p className="read-the-docs">
-      Click on the Vite and React logos to learn more
-    </p>
-
+    <div style={{marginBottom: "40px"}}></div>
     </>
   );
 }
