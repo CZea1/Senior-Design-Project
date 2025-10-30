@@ -1,17 +1,19 @@
-import { FormEvent, useState } from 'react'
-
-//Webpage routing
+import React, {FormEvent, useState} from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+
 
 //CSS files
 import './css/App.css'
 
 //custom HTML types
 import Button from './Button'
-import FrontPageData from './FrontPageData'
+import FrontPageData from './frontPageData'
 
 // Image assets
 import flightPath from './assets/flightPath.jpg'
+import cropHealth from './assets/cropHealth.jpg'
+import flightData from './assets/flightData.jpg'
+import cropPicture1 from './assets/cropPicture1.jpg'
 import androidLogo from './assets/android.webp'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/electron-vite.animate.svg'
@@ -24,13 +26,21 @@ function App() {
     {/* Nav bar */}
     <nav>
       <Link to="/">Home</Link> |{" "}
-      <Link to="/login">Login</Link>
+      <Link to="/login">Login</Link> |{" "}
+      <Link to="/flightPath">Flight Path</Link> |{" "}
+      <Link to="/cropHealth">Crop Health</Link> |{" "}
+      <Link to="/flightData">Flight Data</Link> |{" "}
+      <Link to="/cropPictures">Crop Pictures</Link>
     </nav>
 
     {/* Nav routes */}
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/flightPath" element={<FlightPath />} />
+      <Route path="/cropHealth" element={<CropHealth />} />
+      <Route path="/flightData" element={<FlightData />} />
+      <Route path="/cropPictures" element={<CropPictures />} />
     </Routes>
     </>
     } </BrowserRouter>
@@ -60,30 +70,25 @@ function HomePage() {
 
     <h3>Vite + React</h3>
 
-    <div className="frontPageDataContainer">
-      {/* TODO: Correct this to the right page link when made */}
-      <Link to="/login">
-        <FrontPageData onClick={() => {}}>
-          <img src={flightPath} className="flightPath" alt="Flight Path" />
-        </FrontPageData>
+    <span className="frontPageDataContainer">
+      <Link to="/flightPath">
+        <img src={flightPath} className="flightPath" alt="Flight Path" />
       </Link>
 
-      <Link to="/login">
-        {/* TODO: Correct this to the right page link when made */}
-        <FrontPageData onClick={() => {}}>
-          <img src={flightPath} className="cropHealth" alt="Crop Health Warnings" />
-        </FrontPageData>
+      <Link to="/cropHealth">
+        <img src={cropHealth} className="cropHealth" alt="Crop Health Warnings" />
       </Link>
-    </div>
+    </span>
 
-    <div className="frontPageDataContainer2">
-      <Link to="/login">
-        {/* TODO: Correct this to the right page link when made */}
-        <FrontPageData onClick={() => {}}>
-          <img src={flightPath} className="somethingElse" alt="SOMETHING HERE" />
-        </FrontPageData>
+    <span className="frontPageDataContainer2">
+      <Link to="/cropPictures">
+        <img style={{ width: 400, height: 400 }} src={cropPicture1} className="cropPicture" alt="Crop Pictures" />
       </Link>
-    </div>
+
+      <Link to="/flightData">
+        <img src={flightData} className="flightData" alt="Flight Data" />
+      </Link>
+    </span>
 
     <div className="card">
     <Button size="large" onClick={() => setCount((count) => count + 1)}>
@@ -127,5 +132,36 @@ function Login() {
   function submitUsernamePassword(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
   }
+}
 
+function FlightPath() {
+  return (
+    <>
+    <h1>Flight Path Page</h1>
+    </>
+  );
+}
+
+function CropHealth() {
+  return (
+    <>
+    <h1>Crop Health Page</h1>
+    </>
+  );
+}
+
+function FlightData() {
+  return (
+    <>
+    <h1>Flight Data Page</h1>
+    </>
+  );
+}
+
+function CropPictures() {
+  return (
+    <>
+    <h1>Crop Pictures Page</h1>
+    </>
+  );
 }

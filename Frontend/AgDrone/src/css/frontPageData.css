@@ -1,5 +1,5 @@
 .frontPageData {
-  box-sizing: border-box;
+  box-sizing: content-box;
   max-width: calc(50% - var(--fp-gap)); /* use 50% width minus gap for size, can be adjusted if needed */
   height: auto; /* let content define height */
 
@@ -23,8 +23,7 @@
   height: auto;       /* Preserve aspect ratio */
   max-height: 40vh;   /* prevent images from being too tall; adjust as needed */
   object-fit: cover;  /* Crop to fill the container width */
-  object-position: center;
-  
+  object-position: center;  /* Center the image within the container */
 }
 
 /* Small screens: collapse to one per row */
