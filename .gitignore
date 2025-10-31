@@ -628,10 +628,7 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
-<<<<<<< HEAD
-=======
 dist-electron
->>>>>>> b20f7ec43fc5146b17348222874f0f340d4e441f
 dist-ssr
 .output
 
