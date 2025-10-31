@@ -20,21 +20,13 @@
   "win": {
     "target": [
       {
-<<<<<<< HEAD
-        "target": "nsis",
-=======
         "target": "portable",
->>>>>>> b20f7ec43fc5146b17348222874f0f340d4e441f
         "arch": [
           "x64"
         ]
       }
     ],
-<<<<<<< HEAD
-    "artifactName": "${productName}-Windows-${version}-Setup.${ext}"
-=======
     "artifactName": "${productName}-Windows-${version}.${ext}"
->>>>>>> b20f7ec43fc5146b17348222874f0f340d4e441f
   },
   "nsis": {
     "oneClick": false,
@@ -46,11 +38,7 @@
     "target": [
       "AppImage"
     ],
-<<<<<<< HEAD
-    "artifactName": "${productName}-Linux-${version}.${ext}"
-=======
     "artifactName": "${productName}-Linux-${version}.${ext}",
     "executableArgs": ["--no-sandbox"]
->>>>>>> b20f7ec43fc5146b17348222874f0f340d4e441f
   }
 }
