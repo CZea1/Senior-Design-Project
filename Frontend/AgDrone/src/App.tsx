@@ -65,7 +65,7 @@ function HomePage() {
       </Link>
     </span>
 
-    <span className="frontPageDataContainer2">
+    <span className="frontPageDataContainer">
       <Link to="/cropPictures">
         <img src={cropPicture1} id="cropPicture" alt="Crop Pictures" />
       </Link>
