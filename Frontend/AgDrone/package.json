@@ -6,24 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && electron-builder",
-<<<<<<< HEAD
-=======
     "build:win": "tsc && vite build && electron-builder --win",
     "build:linux": "tsc && vite build && electron-builder --linux",
     "build:mac": "tsc && vite build && electron-builder --mac",
->>>>>>> b20f7ec43fc5146b17348222874f0f340d4e441f
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
   "dependencies": {
-<<<<<<< HEAD
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.5"
-=======
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
->>>>>>> b20f7ec43fc5146b17348222874f0f340d4e441f
   },
   "devDependencies": {
     "@types/react": "^18.2.64",
