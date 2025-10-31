@@ -28,7 +28,7 @@ namespace AutomationDrone.Infrastructure.Services
             return flight;
         }
 
-        public async Task<Flight?> GeFlightAsync(long flightId, bool IncludeChildren = true, CancellationToken ct = default)
+        public async Task<Flight?> GetFlightAsync(long flightId, bool IncludeChildren = true, CancellationToken ct = default)
         {
             IQueryable<Flight> query = _db.Flights.AsNoTracking();
             if (IncludeChildren)

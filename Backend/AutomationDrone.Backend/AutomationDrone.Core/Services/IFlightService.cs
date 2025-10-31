@@ -12,7 +12,7 @@ namespace AutomationDrone.Core.Services
     {
         // Flight Methods
         Task<Flight> CreateFlightAsync(FlightCreateDto flightCreateDto, CancellationToken ct = default);
-        Task<Flight?> GeFlightAsync(long flightId, bool IncludeChildren = true, CancellationToken ct = default);
+        Task<Flight?> GetFlightAsync(long flightId, bool IncludeChildren = true, CancellationToken ct = default);
         Task<IReadOnlyList<Flight>> GetAllFlightsAsync(CancellationToken ct = default);
         Task<bool> UpdateFlightAsync(long flightId, FlightUpdateDto flightUpdateDto, CancellationToken ct = default);
         Task<bool> DeleteFlightAsync(long flightId, CancellationToken ct = default);
