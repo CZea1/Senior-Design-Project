@@ -30,15 +30,16 @@ drone-build-pi:
   image: gcc:15.2.0
   before_script:
     - apt-get update -qq
-    - apt-get install -y make cmake libgtest-dev gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+    - apt-get install -y make cmake libgtest-dev gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
   script:
     - cd Drone
-    - mkdir build && cd build
+    - mkdir build-pi && cd build-pi
     - cmake -DCMAKE_TOOLCHAIN_FILE=pi-toolchain.cmake ..
     - make
   artifacts:
     paths:
-      - Drone/build/pilot
+      - Drone/build-pi/pilot
+      - Drone/build-pi/libpilot_lib.a
     expire_in: 1 hour
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -51,18 +52,39 @@ drone-build-pi:
 drone-test:
   stage: test
   image: gcc:15.2.0
-  dependencies: 
-    - drone-build
+  needs: 
+    - job: drone-build
+      artifacts: true
   before_script:
     - apt update -qq
     - apt install -y make libgtest-dev cmake
   script:
     - cd Drone/build
-    - make test
+    - ./pilot_tests
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - "Drone/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "Drone/**/*"
+
+drone-pi-image:
+  stage: build
+  tags:
+    - pigen
+  needs:
+    - job: drone-build-pi
+      artifacts: true
+  script:
+    - cd Drone
+    - cp build-pi/pilot image
+    - cp build-pi/libpilot_lib.a image
+    - ./ci/gen.sh
+    - cp rpi-image-gen/work/image-pilot/pilot.img /home/sdartifacts/artifacts/pilot.img
+  after_script:
+    - touch /home/sdartifacts/done
+  rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         - "Drone/**/*"

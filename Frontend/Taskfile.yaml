@@ -1,0 +1,55 @@
+
+version: '3'
+
+tasks:
+  install:
+    desc: "Install node dependencies for AgDrone"
+    dir: ./AgDrone
+    cmds:
+      - npm install
+
+  run:
+    desc: "Start the app"
+    dir: ./AgDrone
+    deps: [install]
+    cmds:
+      - npm run dev
+
+  build:
+    desc: "Build the project for this OS"
+    dir: ./AgDrone
+    deps: [install]
+    cmds:
+      - npm run build
+
+  build:linux:
+    desc: "Build Linux package"
+    dir: ./AgDrone
+    deps: [install]
+    cmds:
+      - npm run build:linux
+
+  build:win:
+    desc: "Build Windows package"
+    dir: ./AgDrone
+    deps: [install]
+    cmds:
+      - npm run build:win
+
+  build:mac:
+    desc: "Build macOS package (only works on macOS)"
+    dir: ./AgDrone
+    deps: [install]
+    cmds:
+      - npm run build:mac
+
+  clean:
+    desc: "Remove generated build files"
+    dir: ./AgDrone
+    cmds:
+      - rm -rf release node_modules dist-electron dist
+
+  rebuild:
+    desc: "Clean, install and build"
+    deps: [clean, install, build]
+
