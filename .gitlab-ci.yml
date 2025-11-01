@@ -17,6 +17,8 @@ cache:
 terraform_plan:
   stage: plan
   image: hashicorp/terraform:1.13.4
+  tags:
+    - server
   before_script:
     - apk add --no-cache nodejs-current npm curl bash git
       || (apt-get update && apt-get install -y curl git nodejs npm)
@@ -47,6 +49,8 @@ terraform_plan:
 terraform_apply:
   stage: apply
   image: hashicorp/terraform:1.13.4
+  tags:
+    - server
   needs:
     - job: terraform_plan
       artifacts: true
