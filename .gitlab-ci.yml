@@ -3,7 +3,7 @@ stages:
   - apply
 
 variables:
-  TF_ROOT: "/terraform"
+  TF_ROOT: "terraform"
   TF_IN_AUTOMATION: "true"
   AWS_DEFAULT_REGION: $AWS_REGION
 
