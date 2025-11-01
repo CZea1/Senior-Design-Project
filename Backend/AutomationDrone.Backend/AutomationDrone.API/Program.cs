@@ -1,5 +1,7 @@
 using AutomationDrone.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using AutomationDrone.Core.Services;
+using AutomationDrone.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +11,7 @@ var dbConnectionString = builder.Configuration.GetConnectionString("FlightDb");
 builder.Services.AddDbContext<DroneDbContext>(o =>
     o.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString)));
 
+builder.Services.AddScoped<IFlightService, FlightService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

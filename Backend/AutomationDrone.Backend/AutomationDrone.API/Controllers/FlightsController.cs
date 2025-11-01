@@ -49,6 +49,22 @@ namespace AutomationDrone.API.Controllers
                 : NotFound();
         }
 
+        // DELETE api/flights/{id}
+        [HttpDelete("{id:long}")]
+        public async Task<ActionResult> DeleteFlight(long flightId, CancellationToken ct)
+        {
+            return await _flightService.DeleteFlightAsync(flightId, ct)
+                ? NoContent()
+                : NotFound();
+        }
 
+        // POST api/flights/{flightId}/flightData/{flightDataId}/locations
+        [HttpPost("{flightId:long}/flightData/{flightDataId:long}/locations")]
+        public async Task<ActionResult> AddLocation(long flightId, long flightDataId, [FromBody] IEnumerable<LocationDto> locations, CancellationToken ct)
+        {
+            return await _flightService.AddLocationsAsync(flightId, flightDataId, locations, ct)
+                ? NoContent()
+                : NotFound();
+        }
     }
 }

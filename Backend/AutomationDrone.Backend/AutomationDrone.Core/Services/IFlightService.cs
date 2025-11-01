@@ -17,6 +17,13 @@ namespace AutomationDrone.Core.Services
         Task<bool> UpdateFlightAsync(long flightId, FlightUpdateDto flightUpdateDto, CancellationToken ct = default);
         Task<bool> DeleteFlightAsync(long flightId, CancellationToken ct = default);
 
+        // Flight Data Methods
+        Task<FlightData?> CreateFlightDataAsync(long flightId, FlightDataCreateDto dto, CancellationToken ct = default);
+        Task<IReadOnlyList<FlightData>> ListFlightDataAsync(long flightId, CancellationToken ct = default);
+        Task<FlightData?> GetFlightDataAsync(long flightId, long flightDataId, CancellationToken ct = default);
+        Task<bool> UpdateFlightDataAsync(long flightId, long flightDataId, FlightDataUpdateDto dto, CancellationToken ct = default);
+        Task<bool> DeleteFlightDataAsync(long flightId, long flightDataId, CancellationToken ct = default);
+
         Task<bool> AddLocationsAsync(long flightId, long flightDataid, IEnumerable<LocationDto> points, CancellationToken ct = default);
     }
 }
