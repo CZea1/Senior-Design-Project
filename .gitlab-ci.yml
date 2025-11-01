@@ -50,12 +50,13 @@ terraform_plan:
 # -------- Terraform Apply Stage --------
 terraform_apply:
   stage: apply
-  image: hashicorp/terraform:1.13.4
+  image:
+    name: hashicorp/terraform:1.13.4
+    entrypoint: [""]
   tags:
     - server-docker
   needs:
     - job: terraform_plan
-      artifacts: true
   before_script:
     - apk add --no-cache nodejs-current npm curl bash git
       || (apt-get update && apt-get install -y curl git nodejs npm)
