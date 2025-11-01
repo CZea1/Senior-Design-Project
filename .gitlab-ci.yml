@@ -16,7 +16,9 @@ cache:
 # -------- Terraform Plan Stage --------
 terraform_plan:
   stage: plan
-  image: hashicorp/terraform:1.13.4
+  image:
+    name: hashicorp/terraform:1.13.4
+    entrypoint: [""]
   tags:
     - server-docker
   before_script:
