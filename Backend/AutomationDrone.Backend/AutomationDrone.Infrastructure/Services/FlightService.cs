@@ -3,12 +3,6 @@ using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
 using AutomationDrone.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata.Ecma335;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AutomationDrone.Infrastructure.Services
 {
@@ -20,6 +14,7 @@ namespace AutomationDrone.Infrastructure.Services
             _db = db;
         }
 
+        // Flights
         public async Task<Flight> CreateFlightAsync(FlightCreateDto flightCreateDto, CancellationToken ct = default)
         {
             var flight = new Flight { FlightDateAndTime = flightCreateDto.FlightDateAndTime};
@@ -39,7 +34,7 @@ namespace AutomationDrone.Infrastructure.Services
             return await query.FirstOrDefaultAsync(f => f.FlightId == flightId, ct);
         }
 
-        public async Task<IReadOnlyList<Flight>> GetAllFlightsAsync(CancellationToken ct = default)
+        public async Task<IReadOnlyList<Flight>> ListFlightsAsync(CancellationToken ct = default)
         {
             return await _db.Flights.AsNoTracking().OrderByDescending(f => f.FlightDateAndTime).ToListAsync(ct);
         }
@@ -62,13 +57,74 @@ namespace AutomationDrone.Infrastructure.Services
             return true;
         }
 
-        public async Task<bool> AddLocationsAsync(long flightId, long flightDataid, IEnumerable<LocationDto> points, CancellationToken ct = default)
+        // Flight Data
+        public async Task<FlightData?> CreateFlightDataAsync(long flightId, FlightDataCreateDto flightDataCreateDto, CancellationToken ct = default)
+        {
+            var flight = await _db.Flights.AsNoTracking().FirstOrDefaultAsync(f => f.FlightId == flightId);
+            if (flight is null) return null;
+
+            var flightData = new FlightData
+            { FlightId = flightId,
+              StartBattery = flightDataCreateDto.Startbattery,
+              EndBattery = flightDataCreateDto.EndBattery,
+              FlightStartTime = flightDataCreateDto.FlightStartTime,
+              FlightEndTime = flightDataCreateDto.FlightEndTime,
+              Flight = flight
+            };
+
+            _db.FlightData.Add(flightData);
+            await _db.SaveChangesAsync(ct);
+            return flightData;
+        }
+
+        public async Task<FlightData?> GetFlightDataAsync(long flightId, long flightDataId, CancellationToken ct = default)
+        {
+            return await _db.FlightData.AsNoTracking()
+                .Include(fd => fd.Locations)
+                .FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId && fd.FlightId == flightId, ct);
+        }
+
+        public async Task<IReadOnlyList<FlightData>> ListFlightDataAsync(long flightId, CancellationToken ct = default)
+        {
+            return await _db.FlightData.AsNoTracking()
+                .Where(fd => fd.FlightId == flightId)
+                .OrderBy(fd => fd.FlightStartTime)
+                .ToListAsync(ct);
+
+        }
+
+        public async Task<bool> UpdateFlightDataAsync(long flightId, long flightDataId, FlightDataUpdateDto flightDataToUpdateDto, CancellationToken ct = default)
+        {
+            var flightData = await _db.FlightData.FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId && fd.FlightId == flightId, ct);
+            if (flightData is null) return false;
+
+            flightData.StartBattery = flightDataToUpdateDto.Startbattery;
+            flightData.EndBattery = flightDataToUpdateDto.EndBattery;
+            flightData.FlightStartTime = flightDataToUpdateDto.FlightStartTime;
+            flightData.FlightEndTime = flightDataToUpdateDto.FlightEndTime;
+
+            await _db.SaveChangesAsync(ct);
+            return true;
+        }
+
+        public async Task<bool> DeleteFlightDataAsync(long flightId, long flightDataId, CancellationToken ct = default)
+        {
+            var flightData = await _db.FlightData.FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId && fd.FlightId == flightId, ct);
+            if (flightData is null) return false;
+
+            _db.FlightData.Remove(flightData);
+            await _db.SaveChangesAsync(ct);
+            return true;
+        }
+
+        // Locations
+        public async Task<bool> AddLocationsAsync(long flightId, long flightDataid, IEnumerable<LocationDto> loc, CancellationToken ct = default)
         {
             var flightData = await _db.FlightData.AsNoTracking()
                 .FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataid && fd.FlightId == flightId, ct);
             if (flightData is null) return false;
 
-            var locations = points.Select(p => new Location
+            var locations = loc.Select(p => new Location
             {
                 Latitude = p.Latitude,
                 Longitude = p.Longitude,
