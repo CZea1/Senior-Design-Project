@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace AutomationDrone.Core.Models
@@ -18,6 +19,8 @@ namespace AutomationDrone.Core.Models
         public DateTime Timestamp { get; set; }
 
         public long FlightDataId { get; set; }
-        public required FlightData FlightData { get; set; }
+
+        [JsonIgnore]
+        public FlightData? FlightData { get; set; }
     }
 }

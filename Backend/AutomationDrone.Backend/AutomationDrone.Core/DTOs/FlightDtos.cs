@@ -9,7 +9,7 @@ namespace AutomationDrone.Core.DTOs;
 public record FlightCreateDto(DateTime FlightDateAndTime);
 public record FlightUpdateDto(DateTime FlightDateAndTime);
 
-public record FlightDataCreateDto(int Startbattery, int EndBattery, TimeOnly FlightStartTime, TimeOnly FlightEndTime);
-public record FlightDataUpdateDto(int Startbattery, int EndBattery, TimeOnly FlightStartTime, TimeOnly FlightEndTime);
+public record FlightDataCreateDto(int StartBattery, int EndBattery, TimeOnly FlightStartTime, TimeOnly FlightEndTime);
+public record FlightDataUpdateDto(int StartBattery, int EndBattery, TimeOnly FlightStartTime, TimeOnly FlightEndTime);
 
 public record LocationDto(decimal Latitude, decimal Longitude, double? AltitudeInMeters, DateTime Timestamp);

@@ -37,6 +37,12 @@ namespace AutomationDrone.Infrastructure.Data
             flightData.Property(fd => fd.StartBattery).HasColumnType("int");
             flightData.Property(fd => fd.EndBattery).HasColumnType("int");
 
+            flightData.HasOne(fd => fd.Flight)
+                      .WithMany(f => f.FlightData)
+                      .HasForeignKey(fd => fd.FlightId)
+                      .OnDelete(DeleteBehavior.Cascade)
+                      .IsRequired();
+
             flightData.HasIndex(fd => fd.FlightId);                               // Index FlightId in FlightData table
 
             //Location table setup
@@ -59,7 +65,7 @@ namespace AutomationDrone.Infrastructure.Data
         // Fallback Connection String (for design-time DbContext creation)
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            var dbConnection = "server=localhost;port=3306;database=flightdb;user=root;password=SRDJan170301@;";
+            var dbConnection = "server=127.0.0.1;port=3306;database=flightdb;user=testuser;password=testpass;";
             optionsBuilder.UseMySql(dbConnection, ServerVersion.AutoDetect(dbConnection));
         }
     }

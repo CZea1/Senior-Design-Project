@@ -65,11 +65,10 @@ namespace AutomationDrone.Infrastructure.Services
 
             var flightData = new FlightData
             { FlightId = flightId,
-              StartBattery = flightDataCreateDto.Startbattery,
+              StartBattery = flightDataCreateDto.StartBattery,
               EndBattery = flightDataCreateDto.EndBattery,
               FlightStartTime = flightDataCreateDto.FlightStartTime,
               FlightEndTime = flightDataCreateDto.FlightEndTime,
-              Flight = flight
             };
 
             _db.FlightData.Add(flightData);
@@ -98,7 +97,7 @@ namespace AutomationDrone.Infrastructure.Services
             var flightData = await _db.FlightData.FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId && fd.FlightId == flightId, ct);
             if (flightData is null) return false;
 
-            flightData.StartBattery = flightDataToUpdateDto.Startbattery;
+            flightData.StartBattery = flightDataToUpdateDto.StartBattery;
             flightData.EndBattery = flightDataToUpdateDto.EndBattery;
             flightData.FlightStartTime = flightDataToUpdateDto.FlightStartTime;
             flightData.FlightEndTime = flightDataToUpdateDto.FlightEndTime;
@@ -130,8 +129,7 @@ namespace AutomationDrone.Infrastructure.Services
                 Longitude = p.Longitude,
                 AltitudeInMeters = p.AltitudeInMeters,
                 Timestamp = p.Timestamp,
-                FlightDataId = flightDataid,
-                FlightData = flightData
+                FlightDataId = flightDataid
             }).ToList();
             
             _db.Locations.AddRange(locations);

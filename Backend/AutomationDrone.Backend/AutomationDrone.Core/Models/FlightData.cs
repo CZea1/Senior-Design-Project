@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace AutomationDrone.Core.Models
 {
@@ -23,7 +24,9 @@ namespace AutomationDrone.Core.Models
         public TimeOnly FlightEndTime { get; set; }
 
         public long FlightId { get; set; }
-        public required Flight Flight { get; set; }
+
+        [JsonIgnore]
+        public Flight? Flight { get; set; }
 
         // Many Locations per FlightData
         public ICollection<Location> Locations { get; set; } = new List<Location>();

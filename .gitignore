@@ -682,3 +682,6 @@ appsettings.*.local.json
 # Azure publish helper folders 
 Properties/ServiceDependencies/
 Properties/ServiceReferences/
+
+# .NET Public Directory
+**/publish_folder/
