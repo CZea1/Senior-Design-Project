@@ -42,7 +42,7 @@ namespace AutomationDrone.API.Controllers
         }
 
         // PUT api/flights/{id}
-        [HttpPut("{id:long}")]
+        [HttpPut("{flightId:long}")]
         public async Task<ActionResult> UpdateFlightAsync(long flightId, [FromBody] FlightUpdateDto flightUpdateDto, CancellationToken ct)
         {
             return await _flightService.UpdateFlightAsync(flightId, flightUpdateDto, ct) 
@@ -51,7 +51,7 @@ namespace AutomationDrone.API.Controllers
         }
 
         // DELETE api/flights/{flightId}
-        [HttpDelete("{id:long}")]
+        [HttpDelete("{flightId:long}")]
         public async Task<ActionResult> DeleteFlight(long flightId, CancellationToken ct)
         {
             return await _flightService.DeleteFlightAsync(flightId, ct)
