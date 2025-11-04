@@ -35,7 +35,17 @@ terraform_plan:
     - cd "$TF_ROOT"
 
   script:
-    - terraform init
+    - export GITLAB_ACCESS_TOKEN=glpat-wmaF_GWRldvm-bVk5cQoD286MQp1OjNtbwk.01.0z109zn2r
+    - export TF_STATE_NAME=default
+    - terraform init \
+      - backend-config="address=https://git.ece.iastate.edu/api/v4/projects/7336/terraform/state/$TF_STATE_NAME" \
+      - backend-config="lock_address=https://git.ece.iastate.edu/api/v4/projects/7336/terraform/state/$TF_STATE_NAME/lock" \
+      - backend-config="unlock_address=https://git.ece.iastate.edu/api/v4/projects/7336/terraform/state/$TF_STATE_NAME/lock" \
+      - backend-config="username=apallan" \
+      - backend-config="password=$GITLAB_ACCESS_TOKEN" \
+      - backend-config="lock_method=POST" \
+      - backend-config="unlock_method=DELETE" \
+      - backend-config="retry_wait_min=5"
     - terraform fmt -recursive
     - terraform validate
     - terraform plan -out=tfplan
