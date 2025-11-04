@@ -1,7 +1,12 @@
 stages:
   - plan
   - apply
+  - build
+  - test
 
+include: 
+  - local: Drone/ci/ci.yml
+  - local: Frontend/ci/ci.yaml
 variables:
   TF_ROOT: "terraform"
   TF_IN_AUTOMATION: "true"
@@ -16,7 +21,7 @@ cache:
 # -------- Terraform Plan Stage --------
 terraform_plan:
   stage: plan
-  image:
+  image: 
     name: hashicorp/terraform:1.13.4
     entrypoint: [""]
   tags:
@@ -50,7 +55,7 @@ terraform_plan:
 # -------- Terraform Apply Stage --------
 terraform_apply:
   stage: apply
-  image:
+  image: 
     name: hashicorp/terraform:1.13.4
     entrypoint: [""]
   tags:
