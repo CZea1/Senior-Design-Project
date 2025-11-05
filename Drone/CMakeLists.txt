@@ -8,6 +8,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror -g")
 if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
     message(STATUS "Building for Pi Zero 2 W (ARM64)")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2")
+    add_compile_definitions(IS_PI)
 endif()
 
 find_package(PkgConfig REQUIRED)
@@ -18,6 +19,10 @@ file(GLOB_RECURSE SOURCES
 list(FILTER SOURCES EXCLUDE REGEX ".*\\.test\\.cpp$")
 list(FILTER SOURCES EXCLUDE REGEX ".*/main\\.cpp$")
 add_library(pilot_lib ${SOURCES})
+
+if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+    target_link_libraries(pilot_lib wiringPi)
+endif()
 
 # Main executable
 add_executable(pilot src/main.cpp)
