@@ -1,0 +1,29 @@
+/**
+ * This is a mock interface over the WiringPi serial functions:
+ *  https://github.com/WiringPi/WiringPi/blob/master/wiringPi/wiringSerial.h
+ * 
+ * The WiringPi library doesn't work outside of a Pi (naturally), so this gets
+ *  used on any platform besides the Pi. It's used in tests to simulate data 
+ *  transmitted over serial. Real WiringPi gets used on the Pi.
+ */
+#ifndef _MOCK_WIRINGPI_HPP
+
+#define _MOCK_WIRINGPI_HPP
+
+#include <queue>
+#include <cstdio>
+#include <cerrno>
+#include <cstdarg>
+
+void mock_push_serial_data(char data);
+std::queue<char> &mock_get_serial_write();
+int serialOpen(const char *device, int baud);
+char serialGetchar(int fd);
+void serialFlush(const int fd);
+void serialClose(const int fd);
+void serialPutchar(const int fd, const unsigned char c);
+void serialPuts(const int fd, const char *s);
+void serialPrintf(const int fd, const char *format, ...);
+int serialDataAvail(const int fd);
+
+#endif
