@@ -1,4 +1,4 @@
-import { FormEvent } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 
 //CSS files
@@ -13,6 +13,9 @@ import cropHealth from './assets/cropHealth.jpg'
 import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
 import androidLogo from './assets/android.webp'
+
+// API functions
+import api from './functions/APIRequests.ts';
 
 function App() {
   return (
@@ -53,7 +56,7 @@ function HomePage() {
 
     <h2>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h2>
 
-    <h1> <strong>AgDrone Android Control Panel </strong></h1>
+    <h1> <strong>AgDrone Control Panel </strong></h1>
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
@@ -124,13 +127,36 @@ function CropHealth() {
 }
 
 function FlightData() {
+  const [flightDataState, setFlightDataState] = useState<any>();
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let mounted = true;
+    api.GETTestEntry()
+      .then((data) => {
+        if (mounted) setFlightDataState(data);
+      })
+      .catch((err) => {
+        if (mounted) setError(String(err));
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
   return (
-    <>
+  <>
     <h1>Flight Data Page</h1>
 
     <div className='flightData'>
-      <h2> Flight 1</h2>
-      
+      <h2>Flight 1</h2>
+      {loading && <p>Loading...</p>}
+      {!loading && error && <p>Error: {error}</p>}
+      {!loading && !error && flightDataState && <p>{ flightDataState }</p>}
     </div>
     </>
   );

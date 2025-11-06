@@ -25,8 +25,7 @@
   --fp-gap: clamp(8px, 1.5vw, 48px);
 }
 
-.frontPageDataContainer,
-.frontPageDataContainer2 {
+.frontPageDataContainer {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--fp-gap);
@@ -40,9 +39,7 @@
 /* Make images scale dynamically but keep equal sizes relative to each other.
    Use a uniform aspect-ratio so all images remain the same shape*/
 .frontPageDataContainer img,
-.frontPageDataContainer2 img,
-.frontPageDataContainer .cropPicture,
-.frontPageDataContainer2 .cropPicture {
+.frontPageDataContainer .cropPicture {
   width: 100%;         /* fill the grid cell width */
   aspect-ratio: 1 / 1; /* keep images square; change ratio if desired */
   display: block;
@@ -51,8 +48,7 @@
 
 /* Small screens: collapse to single column */
 @media (max-width: 640px) {
-  .frontPageDataContainer,
-  .frontPageDataContainer2 {
+  .frontPageDataContainer {
     grid-template-columns: 1fr;
     gap: calc(var(--fp-gap) / 2);
   }
