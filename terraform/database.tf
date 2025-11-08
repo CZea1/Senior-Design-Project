@@ -4,6 +4,6 @@ resource "aws_db_instance" "awsdatabase" {
     instance_class = "db.t3.micro" // free tier computing power
     engine = "postgres"
 
-    username = "sdmay26-20"
+    username = "awsdatabaseusername"
     password = "secretpassword"
 }
