@@ -6,7 +6,15 @@ An agricultural autonomous drone project that collects and analyzes images of cr
 Compiles to desktop platforms (Windows, Mac, Linux) using Electron. Written with React + Vite.
 
 ## [Backend](Backend/)
-Nothing yet :)
+### Database
+[@srdank](https://git.ece.iastate.edu/srdank) is working on making the backend and testing it locally/on our server. Once it's in a good place [@apallan](https://git.ece.iastate.edu/apallan) will write the terraform and we'll move it to AWS.
+### Authentication - [`cognito.tf`](https://git.ece.iastate.edu/sd/sdmay26-20/-/blob/1ed5408e54f71b73fdfd04e535972f8a04a69412/terraform/cognito.tf)
+**[Amazon Cognito](https://aws.amazon.com/cognito/)** is being used for Backend Authentication. We have a user pool called `users` and an App Client called `app_client` that we use to actually register/authenticate users.
+
+You can find more information (and official example code) by following these steps:
+1. Sign in to the AWS Console [here](https://console.aws.amazon.com/console/home/)
+2. Go to **Amazon Cognito** > **User Pools** > **users** > **App clients** > **App client: app_client**
+3. On the Quick setup guide there are instructions and examples (that only include signing in or signing out and not registering but still)
 
 ## [Drone](Drone/)
 Written in C++ and compiles to native architectures for testing, Raspberry Pi (with libgpio) for use on the drone. 
