@@ -25,12 +25,7 @@
   --fp-gap: clamp(8px, 1.5vw, 48px);
 }
 
-<<<<<<< HEAD
-.frontPageDataContainer,
-.frontPageDataContainer2 {
-=======
 .frontPageDataContainer {
->>>>>>> 1ed5408e54f71b73fdfd04e535972f8a04a69412
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--fp-gap);
@@ -44,13 +39,7 @@
 /* Make images scale dynamically but keep equal sizes relative to each other.
    Use a uniform aspect-ratio so all images remain the same shape*/
 .frontPageDataContainer img,
-<<<<<<< HEAD
-.frontPageDataContainer2 img,
-.frontPageDataContainer .cropPicture,
-.frontPageDataContainer2 .cropPicture {
-=======
 .frontPageDataContainer .cropPicture {
->>>>>>> 1ed5408e54f71b73fdfd04e535972f8a04a69412
   width: 100%;         /* fill the grid cell width */
   aspect-ratio: 1 / 1; /* keep images square; change ratio if desired */
   display: block;
@@ -59,12 +48,7 @@
 
 /* Small screens: collapse to single column */
 @media (max-width: 640px) {
-<<<<<<< HEAD
-  .frontPageDataContainer,
-  .frontPageDataContainer2 {
-=======
   .frontPageDataContainer {
->>>>>>> 1ed5408e54f71b73fdfd04e535972f8a04a69412
     grid-template-columns: 1fr;
     gap: calc(var(--fp-gap) / 2);
   }

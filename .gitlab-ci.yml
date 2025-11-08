@@ -8,9 +8,6 @@ include:
   - local: Drone/ci/ci.yml
   - local: Frontend/ci/ci.yaml
 
-include: 
-  - local: Drone/ci/ci.yml
-  - local: Frontend/ci/ci.yaml
 variables:
   TF_ROOT: "${CI_PROJECT_DIR}/terraform"
   TF_IN_AUTOMATION: "true"
@@ -83,14 +80,6 @@ terraform_apply:
     - terraform init
     - terraform apply -auto-approve tfplan
   rules:
-<<<<<<< HEAD
-    # protect this so it does NOT run automatically on every push.
-    # Option A: manual approval button in GitLab UI
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
-      allow_failure: false
-=======
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         - "terraform/**/*"
->>>>>>> 1ed5408e54f71b73fdfd04e535972f8a04a69412
