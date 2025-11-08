@@ -68,7 +68,7 @@ function HomePage() {
 
       <Link to="/cropHealth">
         <img src={cropHealth} className="cropHealth" alt="Crop Health Warnings" />
-      </Link>``
+      </Link>
     </span>
 
     <span className="frontPageDataContainer">
