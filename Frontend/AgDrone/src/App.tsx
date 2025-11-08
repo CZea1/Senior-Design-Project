@@ -14,6 +14,8 @@ import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
 import androidLogo from './assets/android.webp'
 
+import MapView from "./MapView.tsx";
+
 function App() {
   return (
     <div className='routing'>
@@ -57,12 +59,13 @@ function HomePage() {
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
-        <img src={flightPath} className="flightPath" alt="Flight Path" />
+       
+        <img src="https://maps.googleapis.com/maps/api/staticmap?center=42.098475,-93.7352817&zoom=16&size=600x300&maptype=satellite&key=AIzaSyANr7MDydW8wWQI-uM_kqQqcW4J3jsjtRc"/>
       </Link>
 
       <Link to="/cropHealth">
         <img src={cropHealth} className="cropHealth" alt="Crop Health Warnings" />
-      </Link>
+      </Link>``
     </span>
 
     <span className="frontPageDataContainer">
@@ -110,7 +113,8 @@ function Login() {
 function FlightPath() {
   return (
     <>
-    <h1>Flight Path Page</h1>
+    <h1>Flight Path Page, Google maps implementation here?</h1>
+    <MapView />
     </>
   );
 }
