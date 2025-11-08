@@ -13,6 +13,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+<<<<<<< HEAD
+=======
+    "axios": "^1.13.1",
+>>>>>>> 1ed5408e54f71b73fdfd04e535972f8a04a69412
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.5"

@@ -4,6 +4,7 @@ terraform {
       source  = "hashicorp/aws"
     }
   }
+  backend "http" {}
 }
 
 # Configure the AWS Provider
