@@ -8,7 +8,7 @@ import './css/App.css'
 import Button from './Button'
 
 // Image assets
-import flightPath from './assets/flightPath.jpg'
+//import flightPath from './assets/flightPath.jpg'
 import cropHealth from './assets/cropHealth.jpg'
 import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
