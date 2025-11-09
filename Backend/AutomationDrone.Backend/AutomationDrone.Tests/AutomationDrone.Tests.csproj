@@ -30,4 +30,9 @@
     <ProjectReference Include="..\AutomationDrone.API\AutomationDrone.API.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+    <Folder Include="TestUtils\" />
+  </ItemGroup>
+
 </Project>
