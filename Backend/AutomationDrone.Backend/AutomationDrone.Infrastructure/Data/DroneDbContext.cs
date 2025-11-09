@@ -61,12 +61,5 @@ namespace AutomationDrone.Infrastructure.Data
 
             location.HasIndex(l => l.FlightDataId);                               // Index FlightDataId in Location table
         }
-
-        // Fallback Connection String (for design-time DbContext creation)
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            var dbConnection = "server=127.0.0.1;port=3306;database=flightdb;user=testuser;password=testpass;";
-            optionsBuilder.UseMySql(dbConnection, ServerVersion.AutoDetect(dbConnection));
-        }
     }
 }
