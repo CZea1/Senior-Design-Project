@@ -1,7 +1,11 @@
+// User Pool used to store users (like a database)
+// Documentation: registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cognito_user_pool
 resource "aws_cognito_user_pool" "users" {
   name = "users"
 }
 
+// App client that our software can use to interface with the user pool
+// Documentation: registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cognito_user_pool_client
 resource "aws_cognito_user_pool_client" "client" {
   name = "app_client"
   user_pool_id  = aws_cognito_user_pool.users.id
