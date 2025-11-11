@@ -43,7 +43,6 @@ terraform_plan:
   script:
     - terraform fmt -recursive
     - terraform validate
-    - terraform taint aws_db_instance.awsdatabase || true
     - terraform plan -out=tfplan
     - terraform show -no-color tfplan > plan.txt
   artifacts:
