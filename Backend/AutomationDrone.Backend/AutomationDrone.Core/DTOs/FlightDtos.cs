@@ -12,4 +12,4 @@ public record FlightUpdateDto(DateTime FlightDateAndTime);
 public record FlightDataCreateDto(int StartBattery, int EndBattery, TimeOnly FlightStartTime, TimeOnly FlightEndTime);
 public record FlightDataUpdateDto(int StartBattery, int EndBattery, TimeOnly FlightStartTime, TimeOnly FlightEndTime);
 
-public record LocationDto(decimal Latitude, decimal Longitude, double? AltitudeInMeters, DateTime Timestamp);
+public record LocationDto(double Latitude, double Longitude, double? AltitudeInMeters, DateTime Timestamp);

@@ -50,8 +50,8 @@ namespace AutomationDrone.Infrastructure.Data
             location.HasKey(l => l.LocationId);
             location.Property(l => l.LocationId).ValueGeneratedOnAdd();
 
-            location.Property(l => l.Latitude).HasColumnType("decimal(9,6)");
-            location.Property(l => l.Longitude).HasColumnType("decimal(9,6)");
+            location.Property(l => l.Latitude).HasColumnType("double precision");
+            location.Property(l => l.Longitude).HasColumnType("double precision");
 
             location.HasOne(l => l.FlightData)
                     .WithMany(fd => fd.Locations)

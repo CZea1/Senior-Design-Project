@@ -17,7 +17,7 @@ namespace AutomationDrone.Tests.Services
 
         // Flight Tests
         [Fact]
-        public async Task CreateFlight_ReturnsFlight()
+        public async Task CreateFlight_Persists()
         {
             var flightDto = new FlightCreateDto(DateTime.UtcNow);
 
