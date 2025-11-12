@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 var dbConnectionString = builder.Configuration.GetConnectionString("FlightDb");
 
 builder.Services.AddDbContext<DroneDbContext>(o =>
-    o.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString)));
+    o.UseNpgsql(dbConnectionString));
 
 builder.Services.AddScoped<IFlightService, FlightService>();
 builder.Services.AddControllers();

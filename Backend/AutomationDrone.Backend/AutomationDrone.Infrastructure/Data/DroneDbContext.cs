@@ -24,7 +24,7 @@ namespace AutomationDrone.Infrastructure.Data
             flight.HasKey(f => f.FlightId);
             flight.Property(f => f.FlightId).ValueGeneratedOnAdd();
 
-            flight.Property(f => f.FlightDateAndTime).HasColumnType("datetime");  // Index FlightDateAndTime in Flight table
+            flight.Property(f => f.FlightDateAndTime).HasColumnType("timestamptz");  // Index FlightDateAndTime in Flight table
 
             //FlightData table setup
             var flightData = modelBuilder.Entity<FlightData>();
@@ -34,8 +34,8 @@ namespace AutomationDrone.Infrastructure.Data
             flightData.Property(fd => fd.FlightStartTime).HasColumnType("time");
             flightData.Property(fd => fd.FlightEndTime).HasColumnType("time");
 
-            flightData.Property(fd => fd.StartBattery).HasColumnType("int");
-            flightData.Property(fd => fd.EndBattery).HasColumnType("int");
+            flightData.Property(fd => fd.StartBattery).HasColumnType("integer");
+            flightData.Property(fd => fd.EndBattery).HasColumnType("integer");
 
             flightData.HasOne(fd => fd.Flight)
                       .WithMany(f => f.FlightData)
@@ -52,6 +52,8 @@ namespace AutomationDrone.Infrastructure.Data
 
             location.Property(l => l.Latitude).HasColumnType("double precision");
             location.Property(l => l.Longitude).HasColumnType("double precision");
+
+            location.Property(l => l.Timestamp).HasColumnType("timestamptz");
 
             location.HasOne(l => l.FlightData)
                     .WithMany(fd => fd.Locations)

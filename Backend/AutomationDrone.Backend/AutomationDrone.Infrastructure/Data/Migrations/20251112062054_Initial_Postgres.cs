@@ -1,42 +1,38 @@
 ﻿using System;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace AutomationDrone.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class InitFlightSchema : Migration
+    public partial class Initial_Postgres : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterDatabase()
-                .Annotation("MySql:CharSet", "utf8mb4");
-
             migrationBuilder.CreateTable(
                 name: "Flights",
                 columns: table => new
                 {
                     FlightId = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    FlightDateAndTime = table.Column<DateTime>(type: "datetime", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    FlightDateAndTime = table.Column<DateTime>(type: "timestamptz", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Flights", x => x.FlightId);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "FlightData",
                 columns: table => new
                 {
                     FlightDataId = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    StartBattery = table.Column<int>(type: "int", nullable: false),
-                    EndBattery = table.Column<int>(type: "int", nullable: false),
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    StartBattery = table.Column<int>(type: "integer", nullable: false),
+                    EndBattery = table.Column<int>(type: "integer", nullable: false),
                     FlightStartTime = table.Column<TimeOnly>(type: "time", nullable: false),
                     FlightEndTime = table.Column<TimeOnly>(type: "time", nullable: false),
                     FlightId = table.Column<long>(type: "bigint", nullable: false)
@@ -50,19 +46,18 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         principalTable: "Flights",
                         principalColumn: "FlightId",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateTable(
                 name: "Locations",
                 columns: table => new
                 {
                     LocationId = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    Latitude = table.Column<decimal>(type: "decimal(9,6)", nullable: false),
-                    Longitude = table.Column<decimal>(type: "decimal(9,6)", nullable: false),
-                    AltitudeInMeters = table.Column<double>(type: "double", nullable: true),
-                    Timestamp = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Latitude = table.Column<double>(type: "double precision", nullable: false),
+                    Longitude = table.Column<double>(type: "double precision", nullable: false),
+                    AltitudeInMeters = table.Column<double>(type: "double precision", nullable: true),
+                    Timestamp = table.Column<DateTime>(type: "timestamptz", nullable: false),
                     FlightDataId = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
@@ -74,8 +69,7 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         principalTable: "FlightData",
                         principalColumn: "FlightDataId",
                         onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
+                });
 
             migrationBuilder.CreateIndex(
                 name: "IX_FlightData_FlightId",

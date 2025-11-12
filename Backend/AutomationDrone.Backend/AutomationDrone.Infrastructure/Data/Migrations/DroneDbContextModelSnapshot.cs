@@ -3,8 +3,8 @@ using System;
 using AutomationDrone.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -17,10 +17,10 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.10")
-                .HasAnnotation("Relational:MaxIdentifierLength", 64);
+                .HasAnnotation("ProductVersion", "9.0.11")
+                .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("AutomationDrone.Core.Models.Flight", b =>
                 {
@@ -28,10 +28,10 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("FlightId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("FlightId"));
 
                     b.Property<DateTime>("FlightDateAndTime")
-                        .HasColumnType("datetime");
+                        .HasColumnType("timestamptz");
 
                     b.HasKey("FlightId");
 
@@ -44,10 +44,10 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("FlightDataId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("FlightDataId"));
 
                     b.Property<int>("EndBattery")
-                        .HasColumnType("int");
+                        .HasColumnType("integer");
 
                     b.Property<TimeOnly>("FlightEndTime")
                         .HasColumnType("time");
@@ -59,7 +59,7 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         .HasColumnType("time");
 
                     b.Property<int>("StartBattery")
-                        .HasColumnType("int");
+                        .HasColumnType("integer");
 
                     b.HasKey("FlightDataId");
 
@@ -74,22 +74,22 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("LocationId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("LocationId"));
 
                     b.Property<double?>("AltitudeInMeters")
-                        .HasColumnType("double");
+                        .HasColumnType("double precision");
 
                     b.Property<long>("FlightDataId")
                         .HasColumnType("bigint");
 
-                    b.Property<decimal>("Latitude")
-                        .HasColumnType("decimal(9,6)");
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
 
-                    b.Property<decimal>("Longitude")
-                        .HasColumnType("decimal(9,6)");
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
 
                     b.Property<DateTime>("Timestamp")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("timestamptz");
 
                     b.HasKey("LocationId");
 
