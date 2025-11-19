@@ -1,0 +1,17 @@
+cmake_install.cmake
+CMakeCache.txt
+CTestTestfile.cmake
+CMakeFiles/
+Makefile
+Testing
+
+pilot
+pilot_tests
+libpilot_lib.a
+
+build
+build-pi
+
+rpi-image-gen
+image/pilot
+image/libpilot_lib.a

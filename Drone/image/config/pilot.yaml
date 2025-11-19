@@ -1,0 +1,19 @@
+include:
+  file: bookworm-minbase.yaml
+
+device:
+  device: zero2w
+  layer: rpizero2w
+  hostname: pilot
+  user1: pilot
+  user1pass: abCd1234!!!
+image:
+  root_part_size: 200%
+  name: pilot
+layer:
+  user: nopass
+  app: pilot
+pilot: {}
+nopass:
+  pass: "%password%"
+

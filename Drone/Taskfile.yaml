@@ -1,0 +1,30 @@
+
+version: '3'
+
+tasks:
+  build:
+    desc: "Build for local"
+    dir: build
+    cmds:
+      - cmake ..
+      - make
+
+  build-pi:
+    desc: "Build the project for Pi"
+    dir: build-pi
+    cmds:
+      - cmake -DCMAKE_TOOLCHAIN_FILE=pi-toolchain.cmake ..
+      - make
+
+  test:
+    desc: "Build and run tests"
+    deps:
+      - build
+    dir: build
+    cmds:
+      - ./pilot_tests
+
+  clean:
+    desc: "Remove generated build files"
+    cmds:
+      - rm -rf build build-pi

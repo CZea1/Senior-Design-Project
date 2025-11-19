@@ -1,0 +1,55 @@
+#root {
+  max-width: 1280px;
+  margin: 0;
+  padding: 2rem;
+  padding-top: 0rem;
+  text-align: center;
+}
+
+.routing {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.usernamePassword {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+}
+
+/* Responsive layout for front page images: two images per row with a scalable gap */
+:root {
+  --fp-gap: clamp(8px, 1.5vw, 48px);
+}
+
+.frontPageDataContainer {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--fp-gap);
+  width: 100%;
+  max-width: 1280px;
+  margin: 1rem auto 0 auto;
+  box-sizing: border-box;
+  align-items: start;
+}
+
+/* Make images scale dynamically but keep equal sizes relative to each other.
+   Use a uniform aspect-ratio so all images remain the same shape*/
+.frontPageDataContainer img,
+.frontPageDataContainer .cropPicture {
+  width: 100%;         /* fill the grid cell width */
+  aspect-ratio: 1 / 1; /* keep images square; change ratio if desired */
+  display: block;
+  object-fit: cover;   /* crop to fill without distortion */
+}
+
+/* Small screens: collapse to single column */
+@media (max-width: 640px) {
+  .frontPageDataContainer {
+    grid-template-columns: 1fr;
+    gap: calc(var(--fp-gap) / 2);
+  }
+}

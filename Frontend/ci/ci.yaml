@@ -1,0 +1,25 @@
+frontend-build:
+  stage: build
+  image: electronuserland/builder:wine
+  before_script:
+    - cd Frontend/AgDrone
+    - npm install
+  variables:
+    GOOGLE_APPLICATION_CREDENTIALS: $ARTIFACT_KEY
+  script:
+    - npm run build
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        npm run build:win
+        cd ../ci
+        npm install @google-cloud/storage
+        node upload_artifact.js ../AgDrone/release/*/AgDrone-Linux-*.AppImage sdartifacts/main/AgDrone-Linux.AppImage
+        node upload_artifact.js ../AgDrone/release/*/AgDrone-Windows-*.exe sdartifacts/main/AgDrone-Windows.exe
+      fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "Frontend/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "Frontend/**/*"
