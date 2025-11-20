@@ -1,0 +1,46 @@
+version: '3'
+
+vars:
+  SOLUTION: AutomationDrone.Backend.sln
+  API_PROJECT: AutomationDrone.API/AutomationDrone.API.csproj
+  INFRASTRUCTURE_PROJECT: AutomationDrone.Infrastructure/AutomationDrone.Infrastructure.csproj
+  TEST_PROJECT: AutomationDrone.Tests/AutomationDrone.Tests.csproj
+
+tasks:
+  build:
+    desc: "Build the backend solution"
+    cmds:
+      - dotnet build {{.SOLUTION}}
+
+  run:
+    desc: "Start the backend server"
+    cmds:
+      - dotnet run --project {{.API_PROJECT}}
+
+  test:
+    desc: "Run the backend tests"
+    cmds:
+      - dotnet test {{.TEST_PROJECT}}
+
+  migrations:
+    desc: "Create a new database migration"
+    vars:
+      MIGRATION_NAME: '{{.MIGRATION_NAME}}'
+    preconditions:
+      - sh: 'test -n "$MIGRATION_NAME"'
+        msg: "MIGRATION_NAME environment variable is not set."
+    cmds:
+      - dotnet ef migrations add {{.MIGRATION_NAME}} --project {{.INFRASTRUCTURE_PROJECT}} --startup-project {{.API_PROJECT}}
+
+  clean:
+    desc: "Remove generated build files"
+    cmds:
+      - dotnet clean {{.SOLUTION}}
+      - rm -rf AutomationDrone.API/bin AutomationDrone.API/obj
+      - rm -rf AutomationDrone.Core/bin AutomationDrone.Core/obj
+      - rm -rf AutomationDrone.Infrastructure/bin AutomationDrone.Infrastructure/obj
+      - rm -rf AutomationDrone.Tests/bin AutomationDrone.Tests/obj
+
+  rebuild:
+    desc: "Clean, and build"
+    deps: [clean, build]
