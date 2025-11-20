@@ -681,4 +681,21 @@ dist-ssr
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Local appsettings
+appsettings.*.local.json
+
+# JetBrains Rider project files
+.idea/
+
+# EF Core bundle
+*.efbundle
+
+# Azure publish helper folders 
+Properties/ServiceDependencies/
+Properties/ServiceReferences/
+
+# .NET Public Directory
+**/publish_folder/
+
 .idea
