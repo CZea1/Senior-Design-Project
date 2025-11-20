@@ -8,3 +8,7 @@ includes:
   drone:
     taskfile: Drone/Taskfile.yaml
     dir: Drone
+
+  backend:
+    taskfile: Backend/Taskfile.yml
+    dir: Backend
