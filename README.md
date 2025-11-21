@@ -26,6 +26,20 @@ The CI pipelines on this repository produce artifacts whenever code is merged in
 |-------------------|-----------------|----------------|-----------------------|----|
 | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe) | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [Download](https://files.csenneff.com/sdartifacts/pilot.img) |
 
+json:table
+{
+    "fields" : ["Android-Gradle", "Android-Gradle-Plugin", "Springboot"],
+    "items" : [
+        {
+            "Frontend: Windows": [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe), 
+            "Frontend: Linux": [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage), 
+            "Backend: Linux": [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main),
+            "Backend: Raspberry Pi": [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main),
+            "Raspberry Pi Pilot Image": [Download](https://files.csenneff.com/sdartifacts/pilot.img)
+        }
+    ]
+}
+
 ## Dev Instructions
 Each of the subfolders of this project include a Taskfile which include some helpful targets you can use to run, build, and test each part of the project.
 
