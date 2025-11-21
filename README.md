@@ -27,13 +27,20 @@ The CI pipelines on this repository produce artifacts whenever code is merged in
 | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe) | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [Download](https://files.csenneff.com/sdartifacts/pilot.img) |
 
 <table>
-<tr>
-  <th>Artifact</th><th>Link</th>
-</tr>
-<tr>
-  <td>Frontend: Windows</td>
-  <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe">Download</a></td>
-</tr>
+  <tr>
+    <th>Frontend: Windows</th>
+    <th>Frontend: Linux</th>
+    <th>Backend: Linux</th>
+    <th>Backend: Raspberry Pi</th>
+    <th>Raspberry Pi Pilot Image</th>
+  </tr>
+  <tr>
+    <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe">Download</a></td>
+    <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage">Download</a></td>
+    <td><a href="https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main">See GitLab artifacts</a></td>
+    <td><a href="https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main">See GitLab artifacts</a></td>
+    <td><a href="https://files.csenneff.com/sdartifacts/pilot.img">Download</a></td>
+  </tr>
 </table>
 
 
