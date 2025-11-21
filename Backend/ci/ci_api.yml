@@ -1,0 +1,33 @@
+backend-api-build:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  script:
+    - cd Backend/AutomationDrone.Backend
+    - dotnet build AutomationDrone.Backend.sln
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "Backend/AutomationDrone.Backend/**/*"
+        - "Backend/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "AutomationDrone.Backend/**/*"
+        - "Backend/**/*"
+
+backend-api-test:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  needs:
+    - backend-api-build
+  script:
+    - cd Backend/AutomationDrone.Backend
+    - dotnet test AutomationDrone.Tests/AutomationDrone.Tests.csproj
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "Backend/AutomationDrone.Backend/**/*"
+        - "Backend/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "AutomationDrone.Backend/**/*"
+        - "Backend/**/*"
