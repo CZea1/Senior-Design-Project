@@ -26,6 +26,16 @@ The CI pipelines on this repository produce artifacts whenever code is merged in
 |-------------------|-----------------|----------------|-----------------------|----|
 | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe) | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [Download](https://files.csenneff.com/sdartifacts/pilot.img) |
 
+<table>
+<tr>
+  <th>Artifact</th><th>Link</th>
+</tr>
+<tr>
+  <td>Frontend: Windows</td>
+  <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe">Download</a></td>
+</tr>
+</table>
+
 
 ## Dev Instructions
 Each of the subfolders of this project include a Taskfile which include some helpful targets you can use to run, build, and test each part of the project.
