@@ -8,7 +8,7 @@ include:
   - local: Drone/ci/ci.yml
   - local: Frontend/ci/ci.yaml
   - local: Backend/ci/ci_ai.yml
-  # - local: Backend/ci/ci_api.yml
+  - local: Backend/ci/ci_api.yml
 
 variables:
   TF_ROOT: "${CI_PROJECT_DIR}/terraform"
