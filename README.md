@@ -25,43 +25,6 @@ The CI pipelines on this repository produce artifacts whenever code is merged in
 | Frontend: Windows | Frontend: Linux | Backend: Linux | Backend: Raspberry Pi | Raspberry Pi Pilot Image |
 |-------------------|-----------------|----------------|-----------------------|----|
 | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe) | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [Download](https://files.csenneff.com/sdartifacts/pilot.img) |
-```json:table
-{
-  "fields": [
-    "Artifact",
-    "Link"
-  ],
-  "items": [
-    {
-      "Artifact": "Frontend: Windows",
-      "Link": "<a href=\"https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe\">LINK</a>"
-    },
-    {
-      "Artifact": "Frontend: Linux",
-      "Link": "https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage"
-    },
-    {
-      "Artifact": "Backend: Linux",
-      "Link": "https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main"
-    },
-    {
-      "Artifact": "Backend: Raspberry Pi",
-      "Link": "https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main"
-    },
-    {
-      "Artifact": "Raspberry Pi Pilot Image",
-      "Link": "https://files.csenneff.com/sdartifacts/pilot.img"
-    }
-  ]
-}
-```
-
-```yaml:table
-- Column A: 1
-  Column B: 2
-- Column A: 3
-  Column B: 4
-```
 
 
 ## Dev Instructions
