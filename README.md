@@ -35,7 +35,7 @@ The CI pipelines on this repository produce artifacts whenever code is merged in
   "items": [
     {
       "Artifact": "Frontend: Windows",
-      "Link": "<a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe">LINK</a>"
+      "Link": "<a href=\"https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe\">LINK</a>"
     },
     {
       "Artifact": "Frontend: Linux",
