@@ -18,6 +18,7 @@ namespace AutomationDrone.Core.Models
         // For ordering data by time stamp
         public DateTime Timestamp { get; set; }
 
+        public required string UserId { get; set; }
         public long FlightDataId { get; set; }
 
         [JsonIgnore]

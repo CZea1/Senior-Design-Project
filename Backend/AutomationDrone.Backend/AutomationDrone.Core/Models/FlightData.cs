@@ -23,6 +23,7 @@ namespace AutomationDrone.Core.Models
         public TimeOnly FlightStartTime { get; set; }
         public TimeOnly FlightEndTime { get; set; }
 
+        public required string UserId { get; set; }
         public long FlightId { get; set; }
 
         [JsonIgnore]

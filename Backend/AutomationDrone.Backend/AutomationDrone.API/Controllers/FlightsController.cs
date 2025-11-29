@@ -1,10 +1,14 @@
 ﻿using AutomationDrone.Core.DTOs;
 using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
+using AutomationDrone.Infrastructure.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace AutomationDrone.API.Controllers
 {
+    [Authorize(AuthenticationSchemes = "Bearer")]
     [ApiController]
     [Route("api/[controller]")]
     public class FlightsController : ControllerBase
@@ -15,12 +19,27 @@ namespace AutomationDrone.API.Controllers
             _flightService = flightService;
         }
 
+        // Get the current authenticated user's UserId from the JWT token
+        private string CurrentUserId
+        {
+            get
+            {
+                var userId = User.FindFirst("sub")?.Value
+                     ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    throw new Exception("User ID not found in token.");
+                }
+                return userId;
+            }
+        }
+
         //* Flight Endpoints *//
         // GET api/flights
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Flight>>> ListFlights(CancellationToken ct)
         {
-            var flights = await _flightService.ListFlightsAsync(ct);
+            var flights = await _flightService.ListFlightsAsync(CurrentUserId, ct);
             return Ok(flights);
         }
 
@@ -28,8 +47,8 @@ namespace AutomationDrone.API.Controllers
         [HttpGet("{id:long}")]
         public async Task<ActionResult<Flight>> GetFlight(long id, CancellationToken ct)
         {
-            var flight = await _flightService.GetFlightAsync(id, IncludeChildren: true, ct);
-            if(flight is null) return NotFound();
+            var flight = await _flightService.GetFlightAsync(CurrentUserId, id, IncludeChildren: true, ct);
+            if(flight is null) return Unauthorized();
             return Ok(flight);
         }
 
@@ -37,7 +56,7 @@ namespace AutomationDrone.API.Controllers
         [HttpPost]
         public async Task<ActionResult<Flight>> CreateFlight([FromBody] FlightCreateDto flightCreateDto, CancellationToken ct)
         {
-            var flight = await _flightService.CreateFlightAsync(flightCreateDto, ct);
+            var flight = await _flightService.CreateFlightAsync(CurrentUserId, flightCreateDto, ct);
             return CreatedAtAction(nameof(GetFlight), new { id = flight.FlightId }, flight);
         }
 
@@ -45,7 +64,7 @@ namespace AutomationDrone.API.Controllers
         [HttpPut("{flightId:long}")]
         public async Task<ActionResult> UpdateFlightAsync(long flightId, [FromBody] FlightUpdateDto flightUpdateDto, CancellationToken ct)
         {
-            return await _flightService.UpdateFlightAsync(flightId, flightUpdateDto, ct) 
+            return await _flightService.UpdateFlightAsync(CurrentUserId, flightId, flightUpdateDto, ct) 
                 ? NoContent() 
                 : NotFound();
         }
@@ -54,7 +73,7 @@ namespace AutomationDrone.API.Controllers
         [HttpDelete("{flightId:long}")]
         public async Task<ActionResult> DeleteFlight(long flightId, CancellationToken ct)
         {
-            return await _flightService.DeleteFlightAsync(flightId, ct)
+            return await _flightService.DeleteFlightAsync(CurrentUserId, flightId, ct)
                 ? NoContent()
                 : NotFound();
         }
@@ -64,7 +83,7 @@ namespace AutomationDrone.API.Controllers
         [HttpGet("{flightId:long}/flightData/{flightDataId:long}")]
         public async Task<ActionResult<FlightData>> GetFlightData(long flightId, long flightDataId, CancellationToken ct)
         {
-            var flightData = await _flightService.GetFlightDataAsync(flightId, flightDataId, ct);
+            var flightData = await _flightService.GetFlightDataAsync(CurrentUserId, flightId, flightDataId, ct);
             return flightData is null ? NotFound() : Ok(flightData);
         }
 
@@ -72,7 +91,7 @@ namespace AutomationDrone.API.Controllers
         [HttpGet("{flightId:long}/flightData")]
         public async Task<ActionResult<IEnumerable<FlightData>>> GetAllFlightData(long flightId, CancellationToken ct)
         {
-            var flightDataList = await _flightService.ListFlightDataAsync(flightId, ct);
+            var flightDataList = await _flightService.ListFlightDataAsync(CurrentUserId, flightId, ct);
             return Ok(flightDataList);
         }
 
@@ -80,7 +99,7 @@ namespace AutomationDrone.API.Controllers
         [HttpPost("{flightId:long}/flightData")]
         public async Task<ActionResult<FlightData>> CreateFlightData(long flightId, [FromBody] FlightDataCreateDto flightDataCreateDrto, CancellationToken ct)
         {
-            var flightData = await _flightService.CreateFlightDataAsync(flightId, flightDataCreateDrto, ct);
+            var flightData = await _flightService.CreateFlightDataAsync(CurrentUserId, flightId, flightDataCreateDrto, ct);
             if (flightData is null) return NotFound("Flight not found");
             return CreatedAtAction(nameof(GetFlightData), new { flightId, flightDataId = flightData.FlightDataId }, flightData);
         }
@@ -89,7 +108,7 @@ namespace AutomationDrone.API.Controllers
         [HttpPut("{flightId:long}/flightData/{flightDataId:long}")]
         public async Task<ActionResult> UpdateFlightData(long flightId, long flightDataId, [FromBody] FlightDataUpdateDto flightDataUpdateDto, CancellationToken ct)
         {
-            return await _flightService.UpdateFlightDataAsync(flightId, flightDataId, flightDataUpdateDto, ct)
+            return await _flightService.UpdateFlightDataAsync(CurrentUserId, flightId, flightDataId, flightDataUpdateDto, ct)
                 ? NoContent()
                 : NotFound();
         }
@@ -98,7 +117,7 @@ namespace AutomationDrone.API.Controllers
         [HttpDelete("{flightId:long}/flightData/{flightDataId:long}")]
         public async Task<ActionResult> DeleteFlightData(long flightId, long flightDataId, CancellationToken ct)
         {
-            return await _flightService.DeleteFlightDataAsync(flightId, flightDataId, ct)
+            return await _flightService.DeleteFlightDataAsync(CurrentUserId, flightId, flightDataId, ct)
                 ? NoContent()
                 : NotFound();
         }
@@ -108,9 +127,17 @@ namespace AutomationDrone.API.Controllers
         [HttpPost("{flightId:long}/flightData/{flightDataId:long}/locations")]
         public async Task<ActionResult> AddLocation(long flightId, long flightDataId, [FromBody] IEnumerable<LocationDto> locations, CancellationToken ct)
         {
-            return await _flightService.AddLocationsAsync(flightId, flightDataId, locations, ct)
+            return await _flightService.AddLocationsAsync(CurrentUserId, flightId, flightDataId, locations, ct)
                 ? NoContent()
                 : NotFound();
+        }
+
+        // GET api/flights/{flightId}/flightData/{flightDataId}/locations/{locationId}
+        [HttpGet("{flightId:long}/flightData/{flightDataId:long}/locations/{locationId:long}")]
+        public async Task<ActionResult<Location>> GetLocation(long flightId, long flightDataId, long locationId, CancellationToken ct)
+        {
+            var location = await _flightService.GetLocationAsync(CurrentUserId, flightId, flightDataId, locationId, ct);
+            return location is null ? NotFound() : Ok(location);
         }
     }
 }
