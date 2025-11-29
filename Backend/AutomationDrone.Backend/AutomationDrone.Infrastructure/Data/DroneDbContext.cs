@@ -13,20 +13,33 @@ namespace AutomationDrone.Infrastructure.Data
     {
         public DroneDbContext(DbContextOptions<DroneDbContext> options) : base(options) { }
             
+            public DbSet<AppUser> AppUsers { get; set; }
             public DbSet<Flight> Flights { get; set; }
             public DbSet<FlightData> FlightData { get; set; }
             public DbSet<Location> Locations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //Flight table setup
+            //*** AppUser table ***//
+            var appUser = modelBuilder.Entity<AppUser>();
+            appUser.HasKey(u => u.UserId);
+            appUser.Property(u => u.UserId).HasColumnType("text");
+            appUser.Property(u => u.FlightCount).HasColumnType("integer");
+
+
+            //*** Flight table ***//
             var flight = modelBuilder.Entity<Flight>();
             flight.HasKey(f => f.FlightId);
             flight.Property(f => f.FlightId).ValueGeneratedOnAdd();
+            
+            flight.Property(f => f.FlightDateAndTime).HasColumnType("timestamptz");
+            
+            flight.Property(f => f.UserId).IsRequired();
 
-            flight.Property(f => f.FlightDateAndTime).HasColumnType("timestamptz");  // Index FlightDateAndTime in Flight table
+            // Indexes: Flight table
+            flight.HasIndex(f => f.UserId);                                       // Index UserId in Flight table
 
-            //FlightData table setup
+            //*** FlightData table ***//
             var flightData = modelBuilder.Entity<FlightData>();
             flightData.HasKey(fd => fd.FlightDataId);
             flightData.Property(fd => fd.FlightDataId).ValueGeneratedOnAdd();
@@ -42,10 +55,15 @@ namespace AutomationDrone.Infrastructure.Data
                       .HasForeignKey(fd => fd.FlightId)
                       .OnDelete(DeleteBehavior.Cascade)
                       .IsRequired();
+            
+            flightData.Property(fd => fd.UserId).IsRequired();
 
-            flightData.HasIndex(fd => fd.FlightId);                               // Index FlightId in FlightData table
+            // Indexes
+            flightData.HasIndex(fd => fd.UserId);                                 // Index UserId in FlightData table
+            flightData.HasIndex(fd => fd.FlightId);                               // Index FlightId in FlightData 
+            
 
-            //Location table setup
+            //*** Location table ***//
             var location = modelBuilder.Entity<Location>();
             location.HasKey(l => l.LocationId);
             location.Property(l => l.LocationId).ValueGeneratedOnAdd();
@@ -61,6 +79,10 @@ namespace AutomationDrone.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+            location.Property(l => l.UserId).IsRequired();
+
+            // Indexes
+            location.HasIndex(l => l.UserId);                                     // Index UserId in Location table
             location.HasIndex(l => l.FlightDataId);                               // Index FlightDataId in Location table
         }
     }

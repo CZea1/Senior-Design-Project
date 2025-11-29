@@ -22,6 +22,19 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AutomationDrone.Core.Models.AppUser", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("FlightCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("AppUsers");
+                });
+
             modelBuilder.Entity("AutomationDrone.Core.Models.Flight", b =>
                 {
                     b.Property<long>("FlightId")
@@ -33,7 +46,13 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.Property<DateTime>("FlightDateAndTime")
                         .HasColumnType("timestamptz");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("FlightId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Flights");
                 });
@@ -61,9 +80,15 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.Property<int>("StartBattery")
                         .HasColumnType("integer");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("FlightDataId");
 
                     b.HasIndex("FlightId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("FlightData");
                 });
@@ -91,9 +116,15 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("timestamptz");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("LocationId");
 
                     b.HasIndex("FlightDataId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Locations");
                 });

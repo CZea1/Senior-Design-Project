@@ -12,8 +12,9 @@ namespace AutomationDrone.Core.Models
     {
         public long FlightId { get; set; }
         public DateTime FlightDateAndTime { get; set; }
+        public required string UserId { get; set; }
 
         [JsonIgnore]
-        public ICollection<FlightData> FlightData { get; set; } = new List<FlightData>();
+        public ICollection<FlightData> FlightData { get; set; } = [];
     }
 }

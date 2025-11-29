@@ -1,4 +1,5 @@
 ﻿using AutomationDrone.Core.DTOs;
+using AutomationDrone.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,16 @@ namespace AutomationDrone.Tests.TestUtils
      */
     internal class TestDataFactory
     {
+
+        // 
+        public static AppUser TestUser1(
+            string userId = "test-user-1") 
+            => new() { UserId = userId };
+
+        public static AppUser TestUser2(
+            string userId = "test-user-2")
+            => new() { UserId = userId };
+
         public static FlightCreateDto TestFlight(DateTime? dateAndTime = null)
             => new(dateAndTime ?? DateTime.UtcNow);
 

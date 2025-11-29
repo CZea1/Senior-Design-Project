@@ -12,6 +12,7 @@ namespace AutomationDrone.Tests.Base
     public class ServiceTestBase : IDisposable
     {
         protected readonly DroneDbContext _db;
+        protected readonly UserOwnershipService Ownership;
         private readonly SqliteConnection _conn;
 
         // Constructor to set up the in-memory SQLite database and DbContext
@@ -26,9 +27,12 @@ namespace AutomationDrone.Tests.Base
 
             _db = new DroneDbContext(options);
             _db.Database.EnsureCreated();
+
+            // Initialize UserOwnershipService for test cases
+            Ownership = new UserOwnershipService(_db);
         }
 
-        protected FlightService CreateFlightService() => new(_db);
+        protected FlightService CreateFlightService() => new(_db, Ownership);
 
         public void Dispose()
         {
