@@ -5,18 +5,22 @@ using AutomationDrone.Tests.Base;
 using AutomationDrone.Core.Models;
 using static AutomationDrone.Tests.TestUtils.TestDataFactory;
 using Xunit.Abstractions;
+using AutomationDrone.Tests.TestUtils;
 
 namespace AutomationDrone.Tests.Services
 {
     public class FlightServiceTests : ServiceTestBase
     {
         FlightService Service => CreateFlightService();
-        private readonly ITestOutputHelper _output;
-        private const string ClassName = "FlightServiceTests";
+
+        // Logging utility
+        private const string _className = nameof(FlightServiceTests);
+        private readonly TestLogger _logger;
+        private static int _testCounter = 0;
 
         public FlightServiceTests(ITestOutputHelper output)
         {
-            _output = output;
+            _logger = new TestLogger(output, _className);
         }
 
         // Test user
@@ -30,7 +34,8 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task CreateFlight_Persists()
         {
-            _output.WriteLine($"{ClassName}: [Test #1] CreateFlight_Persists started.");
+            _logger.LogTestStart(++_testCounter, nameof(CreateFlight_Persists));
+
             var flightDto = new FlightCreateDto(DateTime.UtcNow);
 
             var createdFlight = await Service.CreateFlightAsync(user.UserId, flightDto);
@@ -40,7 +45,9 @@ namespace AutomationDrone.Tests.Services
 
             // Verify Entity persistance in Database
             var readFlight = await _db.Flights.FirstOrDefaultAsync(f => f.FlightId == createdFlight.FlightId);
-                Assert.NotNull(readFlight);
+            Assert.NotNull(readFlight);
+
+            _logger.LogTestEnd(_testCounter, nameof(CreateFlight_Persists));
         }
 
         /* #2
@@ -49,7 +56,8 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task GetFlightList_ReturnsFlightList()
         {
-            _output.WriteLine($"{ClassName}: [Test #2] GetFlightList_ReturnsFlightList started.");
+            _logger.LogTestStart(++_testCounter, nameof(GetFlightList_ReturnsFlightList));
+
             for (int i = 0; i < 5; i++)
             {
                 var flightDto = new FlightCreateDto(DateTime.UtcNow.AddDays(-i));
@@ -58,6 +66,8 @@ namespace AutomationDrone.Tests.Services
 
             var flights = await Service.ListFlightsAsync(user.UserId);
             Assert.Equal(5, flights.Count);
+
+            _logger.LogTestEnd(_testCounter, nameof(GetFlightList_ReturnsFlightList));
         }
 
         /* #3
@@ -66,7 +76,8 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task UpdateFlight_ReturnsUpdatedFlight()
         {
-            _output.WriteLine($"{ClassName}: [Test #3] UpdateFlight_ReturnsUpdatedFlight started.");
+            _logger.LogTestStart(++_testCounter, nameof(UpdateFlight_ReturnsUpdatedFlight));
+
             var flightDto = new FlightCreateDto(DateTime.UtcNow);
             var createdFlight = await Service.CreateFlightAsync(user.UserId, flightDto);
 
@@ -77,6 +88,8 @@ namespace AutomationDrone.Tests.Services
 
             var readFlight = await Service.GetFlightAsync(user.UserId, createdFlight.FlightId);
             Assert.Equal(newDate, readFlight?.FlightDateAndTime);
+
+            _logger.LogTestEnd(_testCounter, nameof(UpdateFlight_ReturnsUpdatedFlight));
         }
 
         /* #4
@@ -85,7 +98,7 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task DeleteFlight_ReturnsTrue()
         {
-            _output.WriteLine($"{ClassName}: [Test #4] DeleteFlight_ReturnsTrue started.");
+            _logger.LogTestStart(++_testCounter, nameof(DeleteFlight_ReturnsTrue));
 
             var flightDto = new FlightCreateDto(DateTime.UtcNow);
             var createdFlight = await Service.CreateFlightAsync(user.UserId, flightDto);
@@ -93,6 +106,8 @@ namespace AutomationDrone.Tests.Services
 
             var deleteResult = await Service.DeleteFlightAsync(user.UserId, createdFlight.FlightId);
             Assert.True(deleteResult);
+
+            _logger.LogTestEnd(_testCounter, nameof(DeleteFlight_ReturnsTrue));
         }
     }
 }

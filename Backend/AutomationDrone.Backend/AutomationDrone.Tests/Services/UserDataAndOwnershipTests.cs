@@ -1,5 +1,6 @@
 ﻿using AutomationDrone.Infrastructure.Services;
 using AutomationDrone.Tests.Base;
+using AutomationDrone.Tests.TestUtils;
 using Xunit.Abstractions;
 using static AutomationDrone.Tests.TestUtils.TestDataFactory;
 
@@ -9,12 +10,13 @@ namespace AutomationDrone.Tests.Services
     {
         FlightService Services => CreateFlightService();
 
-        private const string ClassName = "UserDataAndOwnershipTests";
-        private readonly ITestOutputHelper _output;
+        private const string _className = nameof(CreateFlightService);
+        private readonly TestLogger _logger;
+        private static int _testCounter = 0;
 
         public UserDataAndOwnershipTests(ITestOutputHelper output)
         {
-            _output = output;
+            _logger = new TestLogger(output, _className);
         }
 
         /* #1
@@ -24,7 +26,8 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task CreateFlightsForUser_Persists()
         {
-            _output.WriteLine($"{ClassName}: [Test #1] CreateFlightsForUser_Persists started.");
+            _logger.LogTestStart(++_testCounter, nameof(CreateFlightsForUser_Persists));
+
             // Single user
             var user = TestUser1();
             var flightDto1 = TestFlight();
@@ -37,6 +40,8 @@ namespace AutomationDrone.Tests.Services
             // List flights for the user and verify count
             var flights = await Services.ListFlightsAsync(user.UserId);
             Assert.Equal(2, flights.Count);
+
+            _logger.LogTestEnd(_testCounter, nameof(CreateFlightsForUser_Persists));
         }
 
         /* #2
@@ -46,7 +51,8 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task UserCannotAccesFlight()
         {
-            _output.WriteLine($"{ClassName}: [Test #2] UserCannotAccesFlight started.");
+            _logger.LogTestStart(++_testCounter, nameof(UserCannotAccesFlight));
+
             // 2 users
             var user1 = TestUser1();
             var user2 = TestUser2();
@@ -59,6 +65,8 @@ namespace AutomationDrone.Tests.Services
             var accessedFlight = await Services.GetFlightAsync(user2.UserId, flight.FlightId);
 
             Assert.Null(accessedFlight);
+
+            _logger.LogTestEnd(_testCounter, nameof(UserCannotAccesFlight));
         }
 
         /* #3
@@ -68,7 +76,7 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task UserCannotCreateFlightData()
         {
-            _output.WriteLine($"{ClassName}: [Test #3] UserCannotCreateFlightData started.");
+            _logger.LogTestStart(++_testCounter, nameof(UserCannotCreateFlightData));
             // 2 users
             var user1 = TestUser1();
             var user2 = TestUser2();
@@ -82,6 +90,8 @@ namespace AutomationDrone.Tests.Services
             var createdFlightData = await Services.CreateFlightDataAsync(user2.UserId, flight.FlightId, flightDataDto);
 
             Assert.Null(createdFlightData);
+
+            _logger.LogTestEnd(_testCounter, nameof(UserCannotCreateFlightData));
         }
 
         /* #4
@@ -91,7 +101,7 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task UserCannotCreateLocations()
         {
-            _output.WriteLine($"{ClassName}: [Test #4] UserCannotCreateLocations started.");
+            _logger.LogTestStart(++_testCounter, nameof(UserCannotCreateLocations));
             // 2 users
             var user1 = TestUser1();
             var user2 = TestUser2();
@@ -109,6 +119,8 @@ namespace AutomationDrone.Tests.Services
             var createdLocation = await Services.AddLocationsAsync(user2.UserId, flight.FlightId, flightData!.FlightDataId, locationDto);
 
             Assert.False(createdLocation, "Location should not belong to user");
+
+            _logger.LogTestEnd(_testCounter, nameof(UserCannotCreateLocations));
         }
 
         /* #5
@@ -123,7 +135,8 @@ namespace AutomationDrone.Tests.Services
         [Fact]
         public async Task UserDataIntegrity()
         {
-            _output.WriteLine($"{ClassName}: [Test #5] UserDataIntegrity started.");
+            _logger.LogTestStart(++_testCounter, nameof(UserDataIntegrity));
+
             // Create single user
             var user = TestUser1();
 
@@ -150,6 +163,8 @@ namespace AutomationDrone.Tests.Services
             Assert.True(ownFlight, "Flight should belong to user");
             Assert.True(ownFlightData, "Flight Data should belong to user");
             Assert.True(ownLocation, "Location should belong to user");
+
+            _logger.LogTestEnd(_testCounter, nameof(UserDataIntegrity));
         }
     }
 }
