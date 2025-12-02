@@ -50,7 +50,74 @@ function App() {
 export default App;
 
 function HomePage() {
+  const [selectedTimeRange, setSelectedTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
+    // Mock data - replace with API calls later
+  const overallMetrics = {
+    totalAcres: 120,
+    fieldsMonitored: 4,
+    avgHealthScore: 78,
+    activeIssues: 7,
+    lastFlight: '2025-11-30',
+    nextFlight: '2025-12-03'
+  };
+
+   const criticalAlerts = [
+    { id: 1, field: 'South Field', type: 'Disease', severity: 'High', message: 'Fungal infection detected in 3.8 acres', time: '2 hours ago' },
+    { id: 2, field: 'East Field', type: 'Irrigation', severity: 'Medium', message: 'Water stress detected in northeast corner', time: '5 hours ago' },
+    { id: 3, field: 'North Field', type: 'Pest', severity: 'Medium', message: 'Increased insect activity observed', time: '1 day ago' },
+  ];
+
+  const fieldSummaries = [
+    { id: 'field-1', name: 'North Field', acres: 45, healthScore: 82, stressedAcres: 6, lastScan: '11/30', trend: 'up' },
+    { id: 'field-2', name: 'South Field', acres: 32, healthScore: 68, stressedAcres: 10, lastScan: '11/29', trend: 'down' },
+    { id: 'field-3', name: 'East Field', acres: 28, healthScore: 85, stressedAcres: 3, lastScan: '11/30', trend: 'up' },
+    { id: 'field-4', name: 'West Field', acres: 15, healthScore: 91, stressedAcres: 1, lastScan: '11/30', trend: 'stable' },
+  ];
+
+  const recentActivity = [
+    { id: 1, type: 'flight', activity: 'Drone flight completed over North Field', time: '2025-11-30 15:20' },
+    { id: 2, type: 'alert', activity: 'High severity disease detected in South Field', time: '2025-11-30 14:45' },
+    { id: 3, type: 'flight', activity: 'Drone flight completed over East Field', time: '2025-11-29 11:05' },
+    { id: 4, type: 'report', activity: 'Weekly health report generated', time: '2025-11-29 10:30' },
+    { id: 5, type: 'system', activity: 'Drone maintenance scheduled', time: '2025-11-28 16:15' },
+  ]
+
+  const recommendations = [
+    { id: 1, priority: 'High', action: 'Apply fungicide to South Field affected areas', field: 'South Field' },
+    { id: 2, priority: 'Medium', action: 'Increase irrigation system in East Field northease zone', field: 'East Field' },
+    { id: 3, priority: 'Low', action: 'Monitor pest activity in North Field', field: 'North Field' },
+  ]
+
+  const weatherData = {
+    current: { temperature: 72, condition: 'Partially Cloudy', humidity: 45, windSpeed: 8 },
+    forecast: [
+      { day: 'Mon', high: 75, low: 55, condition: 'Sunny', windspeed: 8 },
+      { day: 'Tue', high: 78, low: 57, condition: 'Partially Cloudy', windspeed: 10 },
+      { day: 'Wed', high: 80, low: 60, condition: 'Rain', windspeed: 12 },
+      { day: 'Thu', high: 77, low: 58, condition: 'Sunny', windspeed: 7 },
+      { day: 'Fri', high: 74, low: 54, condition: 'Cloudy', windspeed: 9 },
+    ]
+  };
+
+  const healthTrendData = [
+    { week: 'Week1', healthScore: 65 },
+    { week: 'Week2', healthScore: 72 },
+    { week: 'Week3', healthScore: 78 },
+  ]
+
+  const getSeverityColor = (severity: string) => {
+    switch (severity) {
+      case 'High': return { bg: '#fee2e2', color: '#991b1b', border: '#fca5a5' };
+      case 'Medium': return { bg: '#fef3c7', color: '#92400e', border: '#fcd34d' };
+      case 'Low': return { bg: '#d1fae5', color: '#065f46', border: '#6ee7b7' };
+      default: return { bg: '#f3f4f6', color: '#374151', border: '#d1d5db' };
+    }
+  };
+
+
+
   return (
+    
     <>
     <img src={androidLogo} className="androidLogo" alt="Android logo" />
 
