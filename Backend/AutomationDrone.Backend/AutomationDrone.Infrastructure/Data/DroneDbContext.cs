@@ -17,6 +17,7 @@ namespace AutomationDrone.Infrastructure.Data
             public DbSet<Flight> Flights { get; set; }
             public DbSet<FlightData> FlightData { get; set; }
             public DbSet<Location> Locations { get; set; }
+            public DbSet<Field> Fields { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
