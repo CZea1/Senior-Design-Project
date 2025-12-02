@@ -123,7 +123,7 @@ namespace AutomationDrone.Infrastructure.Services
          */
         public async Task<bool> DeleteFlightAsync(string userId, long flightId, CancellationToken ct = default)
         {
-            var flight = _db.Flights.FirstOrDefault(f => f.FlightId == flightId);
+            var flight = await _db.Flights.FirstOrDefaultAsync(f => f.FlightId == flightId, ct);
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if (flight is null || !flightOwnershipStatus) return false;
 

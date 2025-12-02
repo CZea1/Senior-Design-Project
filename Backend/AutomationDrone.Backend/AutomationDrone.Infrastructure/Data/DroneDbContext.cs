@@ -85,6 +85,13 @@ namespace AutomationDrone.Infrastructure.Data
             // Indexes
             location.HasIndex(l => l.UserId);                                     // Index UserId in Location table
             location.HasIndex(l => l.FlightDataId);                               // Index FlightDataId in Location table
-        }
+            
+            //*** Field Table ***//
+            var field = modelBuilder.Entity<Field>();
+            field.HasKey(f => f.FieldId);
+            field.Property(f => f.FieldId).ValueGeneratedOnAdd();
+            
+            field.Property(f => f.FieldName).HasColumnType("text").IsRequired();
+            }
     }
 }

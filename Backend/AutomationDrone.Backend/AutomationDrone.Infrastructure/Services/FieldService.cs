@@ -43,19 +43,89 @@ namespace AutomationDrone.Infrastructure.Services
                 .ToListAsync(ct);
         }
 
-        public async Task<Field> AddFieldAsync(FieldDto dto, CancellationToken ct = default)
+        /*
+         * Function:
+         *          - adds a field entity based on userId
+         *          - persists in database
+         * Parameters:
+         *          - userId - ID of user making request
+         *          - dto - data object containing data to assign new field
+         */
+        public async Task<Field> AddFieldAsync(string userId, FieldDto dto, CancellationToken ct = default)
         {
-            throw new NotImplementedException();
+            var user = await _db.AppUsers.FindAsync(userId, ct);
+
+            if (user is null)
+            {
+                user = new AppUser{UserId = userId};
+                _db.AppUsers.Add(user);
+                Console.WriteLine($"Added user entry, User ID: {user.UserId}");
+            }
+
+            var field = new Field
+            {
+                UserId = userId,
+                FieldName = dto.FieldName,
+                FieldLocations = dto.FieldLocations,
+            };
+            
+            Console.WriteLine($"Adding field {field.FieldId}");
+            _db.Fields.Add(field);
+            await _db.SaveChangesAsync(ct);
+            Console.WriteLine("Field added");
+            return field;
         }
 
-        public async Task<bool> UpdateFieldAsync(FieldDto dto, CancellationToken ct = default)
+        /*
+         * Function:
+         *          - updates field data parameters
+         *          - returns false if not found
+         * Parameters:
+         *          - userId - ID of user making request
+         *          - fieldId - ID of field to update
+         *          - dto - data object containing data to update entity params
+         */
+        public async Task<bool> UpdateFieldAsync(string userId, long fieldId, FieldDto dto, CancellationToken ct = default)
         {
-            throw new NotImplementedException();
+            var field = await _db.Fields.FindAsync(fieldId, ct);
+            if (field is null)
+            {
+                Console.WriteLine($"Field not found with id {fieldId}");
+                return false;
+            }
+            
+            field.FieldName = dto.FieldName;
+            field.FieldLocations = dto.FieldLocations;
+            
+            Console.WriteLine($"Updating field {field.FieldId}");
+            await _db.SaveChangesAsync(ct);
+            Console.WriteLine("Field updated");
+            return true;
         }
 
-        public async Task<bool> DeleteFieldAsync(string userId, CancellationToken ct = default)
+        /*
+         * Function:
+         *          - delete field based on ID
+         *          - return false if not found
+         * Parameters:
+         *          - userId - ID of user making request
+         *          - fieldId - ID of field to delete
+         */
+        public async Task<bool> DeleteFieldAsync(string userId, long fieldId, CancellationToken ct = default)
         {
-            throw new NotImplementedException();
+            var field = await _db.Fields.FirstOrDefaultAsync(f => f.FieldId == fieldId, ct);
+            if (field is null)
+            {
+                Console.WriteLine($"Field not found with id {fieldId}");
+                return false;
+            }
+            
+            Console.WriteLine($"Deleting field {field.FieldId}");
+            _db.Fields.Remove(field);
+            await _db.SaveChangesAsync(ct);
+            
+            Console.WriteLine("Field deleted");
+            return true;
         }
     }
 }
