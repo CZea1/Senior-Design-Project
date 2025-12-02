@@ -22,7 +22,7 @@ resource "aws_cognito_identity_pool" "identity_pool" {
   allow_unauthenticated_identities = false
 
   cognito_identity_providers {
-    provider_name = "app_client"
-    client_id = "3qk5sbuh97v9ok8429uqc52o58"
+    provider_name = aws_cognito_user_pool.users.endpoint
+    client_id = aws_cognito_user_pool_client.client.id
   }
 }
