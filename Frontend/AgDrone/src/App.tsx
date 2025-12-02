@@ -114,39 +114,44 @@ function HomePage() {
     }
   };
 
-
-
   return (
-    
-    <>
-    <img src={androidLogo} className="androidLogo" alt="Android logo" />
+    <div style ={{width: "100%", minHeight: "100vh", backgroundColor: "#f9fafb", padding: "20px", boxSizing: "border-box"}}>
+      <div style={{ maxWidth: '1600px', margin: '0 auto'}}>
 
-    <h2>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h2>
-
-    <h1> <strong>AgDrone Control Panel </strong></h1>
-
-    <span className="frontPageDataContainer">
-      <Link to="/flightPath">
-        <img src={flightPath} className="flightPath" alt="Flight Path" />
-      </Link>
-
-      <Link to="/cropHealth">
-        <img src={cropHealth} className="cropHealth" alt="Crop Health Warnings" />
-      </Link>
-    </span>
-
-    <span className="frontPageDataContainer">
-      <Link to="/cropPictures">
-        <img src={cropPicture1} id="cropPicture" alt="Crop Pictures" />
-      </Link>
-
-      <Link to="/flightData">
-        <img src={flightData} className="flightData" alt="Flight Data" />
-      </Link>
-    </span>
-
-    <div style={{marginBottom: "40px"}}></div>
-    </>
+        {/*Header*/}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <h1 style={{ margin: 0, color: '#111827' }}>AgriDrone Dashboard</h1>
+          <div style={{display:'flex', gap:'8px'}}>
+            <button style={{
+              padding: '10px 20px',
+              backgroundColor: '#10b981',
+              color: 'white',
+              border: 'none',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              fontWeight: '500'
+            }}>
+              Schedule Flight
+            </button>
+            <button style={{
+              padding: '10px 20px',
+              backgroundColor: 'white',
+              color: '#374151',
+              border: '1px solid #d1d5db',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              fontWeight: '500'
+            }}>
+              Generate Report
+            </button>
+          </div>
+      </div>
+      <p style={{ margin: '0', color: '#6b7280' }}>
+        Welcome back! Here's the latest overview of your fields and drone activities.
+      </p>
+      </div>
+      {/* Overview Metrics */}
+    </div>
   );
 }
 
