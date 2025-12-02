@@ -8,8 +8,8 @@
 # METAEND
 ---
 mmdebstrap:
-  # packages:
-    # - libgpio-dev
+  packages:
+    - sl
   customize-hooks:
     - |
       export PILOT_USER="$IGconf_device_user1"
