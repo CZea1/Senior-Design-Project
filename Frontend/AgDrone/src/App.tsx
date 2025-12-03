@@ -256,7 +256,69 @@ function HomePage() {
                 <h2 style={{ margin: 0, color: '#111827' }}>Field Overview</h2>
                 <Link to="/cropHealth" style={{ fontSize: '14px', color: '#10b981', textDecoration: 'none' }}>Manage Fields →</Link>
               </div>
-
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                {fieldSummaries.map((field) => (
+                  <Link
+                    key={field.id}
+                    to="/cropHealth"
+                    style={{
+                      textDecoration: "none",
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      padding: '16px',
+                      backgroundColor: '#fafafa',
+                      transition: 'all 0.2s',
+                      cursor: 'pointer'
+                    }} 
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = 'none';
+                      e.currentTarget.style.transform = 'translateY(0)';
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px' }}>
+                      <div>
+                        <h3 style={{ margin: '0 0 4px 0', color: '#111827' }}>{field.name}</h3>
+                        <p style={{ margin: 0, fontSize: '13px', color: '#6b7280' }}>{field.acres} acres</p>
+                      </div>
+                      <div style={{ fontSize: '20px' }}>
+                        {field.trend === 'up' ? '📈' : field.trend === 'down' ? '📉' : '➡️'}
+                        </div>
+                        </div>
+                    <div style={{ marginBottom: '12px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '13px', color: '#6b7280' }}>Health Score</span>
+                        <span style={{ fontSize: '20px', fontWeight: 'bold', color: field.healthScore >= 80 ? '#10b981' : field.healthScore >= 60 ? '#f59e0b' : '#ef4444' }}>
+                          {field.healthScore}
+                          </span>
+                          </div>
+                          <div style={{
+                          height: '6px',
+                          backgroundColor: '#e5e7eb',
+                          borderRadius: '3px',
+                          overflow: 'hidden'
+                        }}></div>
+                          <div style={{
+                          height: '100%',
+                          width: `${field.healthScore}%`,
+                          backgroundColor: field.healthScore >= 80 ? '#10b981' : field.healthScore >= 60 ? '#f59e0b' : '#ef4444', transition: 'width 0.3s'}}></div>
+                        </div>
+                        </div>
+                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#6b7280' }}>
+                      <span>Stressed: {field.stressedAcres} ac</span>
+                      <span>Last scan: {field.lastScan}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Right Column */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}></div>
+                  </Link>
 
 function Login() {
   return (
