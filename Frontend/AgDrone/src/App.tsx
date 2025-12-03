@@ -186,6 +186,18 @@ function HomePage() {
     <div style={{display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px', marginBottom: '20px'}}>
       {/* Left Column */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* Critical Alerts */}
+        <div style={{ 
+          backgroundColor: 'white', 
+          padding: '24px',
+          borderRadius: '12px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <h2 style={{ margin: 0, color: '#111827' }}>Critical Alerts</h2>
+            <Link to="/cropHealth" style={{ fontSize: '14px', color: '#10b981', textDecoration: 'none' }}>View All →</Link>
+        </div>
+        </div>
         </div>
         </div>
       </div>
