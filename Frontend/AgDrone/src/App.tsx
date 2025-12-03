@@ -151,6 +151,44 @@ function HomePage() {
       </p>
       </div>
       {/* Overview Metrics */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+        gap: '16px',
+        marginBottom: '24px'
+      }}>
+        <div style={{
+          backgroundColor: 'white',
+          padding: '20px',
+          borderRadius: '12px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+        }}>
+          <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>Active Issues</div>
+          <div style={{ fontSize: '32px', fontWeight: 'bold', color: overallMetrics.activeIssues> 5 ? '#ef444':'111827', marginBottom: '4px' }}>
+            {overallMetrics.activeIssues}
+            </div>
+            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Issues requiring attention</div>
+            <div style={{ 
+              backgroundColor: 'white',
+              padding: '20px',
+              borderRadius: '12px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+              }}>
+          <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>Next Flight</div>
+          <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#111827', marginBottom: '4px' }}>
+            {overallMetrics.nextFlight}
+        </div>
+        <div style={{ fontSize: '12px', color: '#9ca3af' }}>Last: {overallMetrics.lastFlight}</div>
+      </div>
+    </div>
+
+    {/* Main Content Grid */}
+    <div style={{display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px', marginBottom: '20px'}}>
+      {/* Left Column */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        </div>
+        </div>
+      </div>
     </div>
   );
 }
