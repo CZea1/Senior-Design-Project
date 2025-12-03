@@ -1,0 +1,54 @@
+# METABEGIN
+# X-Env-Layer-Name: data_partition
+# X-Env-Layer-Category: system
+# X-Env-Layer-Desc: Resizes root partition and creates a data partition on first boot.
+# X-Env-Layer-Requires: rpi-user-credentials
+#
+# X-Env-VarPrefix: data_partition
+# X-Env-Var-root_size: 8G
+# X-Env-Var-root_size-Desc: Target size for the root partition (e.g. 8G)
+# X-Env-Var-root_size-Required: y
+# X-Env-Var-root_size-Valid: string
+# X-Env-Var-root_size-Set: y
+#
+# X-Env-Var-label: DATA
+# X-Env-Var-label-Desc: Label for the FAT32 data partition
+# X-Env-Var-label-Required: y
+# X-Env-Var-label-Valid: string
+# X-Env-Var-label-Set: y
+#
+# X-Env-Var-mount_point: /mount/data
+# X-Env-Var-mount_point-Desc: Mount point for the data partition
+# X-Env-Var-mount_point-Required: y
+# X-Env-Var-mount_point-Valid: string
+# X-Env-Var-mount_point-Set: y
+# METAEND
+---
+mmdebstrap:
+  packages:
+    - parted
+    - dosfstools
+    - e2fsprogs
+    - util-linux
+  customize-hooks:
+    - |
+      # better names for envsubst
+      # these will eventually fill in things in the template files
+      export ROOT_PART_SIZE="$IGconf_data_partition_root_size"
+      export DATA_PART_LABEL="$IGconf_data_partition_label"
+      export DATA_MOUNT_POINT="$IGconf_data_partition_mount_point"
+      
+      # this service runs once to resize the root partition and make our data partition
+      cp resize-and-format.sh "$1/usr/local/bin/"
+      chmod +rx "$1/usr/local/bin/resize-and-format.sh"
+      envsubst < resize-and-format.service.tpl > "$1/etc/systemd/system/resize-and-format.service"
+
+      # and this one just mounts it on each boot
+      MOUNT_UNIT_NAME=$(systemd-escape --path --suffix=mount "$DATA_MOUNT_POINT")
+      envsubst < data-mount.mount.tpl > "$1/etc/systemd/system/$MOUNT_UNIT_NAME"
+      mkdir -p "$1$DATA_MOUNT_POINT"
+      
+    - $BDEBSTRAP_HOOKS/enable-units "$1" resize-and-format.service
+    - |
+      MOUNT_UNIT_NAME=$(systemd-escape --path --suffix=mount "$IGconf_data_partition_mount_point")
+      $BDEBSTRAP_HOOKS/enable-units "$1" "$MOUNT_UNIT_NAME"
