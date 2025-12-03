@@ -196,14 +196,67 @@ function HomePage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h2 style={{ margin: 0, color: '#111827' }}>Critical Alerts</h2>
             <Link to="/cropHealth" style={{ fontSize: '14px', color: '#10b981', textDecoration: 'none' }}>View All →</Link>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {criticalAlerts.map((alert) => {
+              const severityStyle = getSeverityColor(alert.severity);
+              return (
+                <div key={alert.id} style={{ 
+                  padding: '16px',
+                  border: `1px solid 
+                  ${severityStyle.border}`,
+                  borderRadius: '8px',
+                  backgroundColor: severityStyle.bg,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'start'
+                }}>
+                  <div style={{flex: 1}}>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '4px' }}>
+                      <span style={{fontWeight: '600', color: '#111827'}}>{alert.field}</span>
+                      <span style={{
+                        padding: '4px 12px',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        fontWeight: '500',
+                        backgroundColor: 'white',
+                        color: severityStyle.color,
+                      }}>
+                        {alert.severity}
+                      </span>
         </div>
+        <p style={{ margin: '4px 0', fontSize: '14px', color: '#374151' }}>{alert.message}</p>
+        <p style={{ margin: '4px 0', fontSize: '12px', color: '#6b7280' }}>{alert.time}</p>
         </div>
+        <button style={{
+          padding: '6px 12px',
+          backgroundColor: 'white',
+          border: `1px solid #d1d5db`,
+          borderRadius: '6px',
+          cursor: 'pointer',
+          fontSize: '13px',
+          color: '#374151' 
+        }}>
+          View
+          </button>
         </div>
-        </div>
+              );
+            }}}
       </div>
     </div>
-  );
-}
+
+           {/* Field Summary Cards */}
+            <div style={{
+              backgroundColor: 'white',
+              padding: '24px',
+              borderRadius: '12px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <h2 style={{ margin: 0, color: '#111827' }}>Field Overview</h2>
+                <Link to="/cropHealth" style={{ fontSize: '14px', color: '#10b981', textDecoration: 'none' }}>Manage Fields →</Link>
+              </div>
+
 
 function Login() {
   return (
