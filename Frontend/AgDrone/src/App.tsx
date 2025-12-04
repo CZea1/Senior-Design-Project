@@ -318,7 +318,132 @@ function HomePage() {
           </div>
           {/* Right Column */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}></div>
-                  </Link>
+
+
+          {/* Weather Widget */}
+            <div style={{
+              backgroundColor: 'white',
+              padding: '24px',
+              borderRadius: '12px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ margin: '0 0 16px 0', color: '#111827' }}>Weather & Flight Conditions</h2>
+              <div style={{ marginBottom: '16px', padding: '16px', backgroundColor: '#f9fafb', borderRadius: '8px' }}></div>
+                <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '4px' }}>Current</div>
+                <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#111827', marginBottom: '4px' }}>
+                  {weatherData.current.temp}°F
+                </div>
+                <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>{weatherData.current.condition}</div>
+                <div style={{ fontSize: '12px', color: '#374151' }}>
+                  Wind: {weatherData.current.windSpeed} mph
+                  <span style={{ 
+                    marginLeft: '8px',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    backgroundColor: weatherData.current.windSpeed < 10 ? '#d1fae5' : '#fef3c7',
+                    color: weatherData.current.windSpeed < 10 ? '#065f46' : '#92400e'
+                  }}>
+                    {weatherData.current.windSpeed < 10 ? 'Good for flight' : 'Marginal'}
+                  </span>
+                </div>
+              </div>
+              <div style={{ fontSize: '13px', fontWeight: '500', color: '#6b7280', marginBottom: '8px' }}>5-Day Forecast</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {weatherData.forecast.map((day, idx) => (
+                  <div key={idx} style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '8px',
+                    backgroundColor: '#f9fafb',
+                    borderRadius: '6px'
+                  }}>
+                    <span style={{ fontSize: '13px', color: '#374151', minWidth: '50px' }}>{day.day}</span>
+                    <span style={{ fontSize: '20px' }}>{day.condition}</span>
+                    <span style={{ fontSize: '13px', color: '#6b7280' }}>
+                      {day.high}° / {day.low}°
+                    </span>
+                    <span style={{ fontSize: '11px', color: '#9ca3af' }}>
+                      {day.windSpeed} mph
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* Recommendations */}
+            <div style={{
+              backgroundColor: 'white',
+              padding: '24px',
+              borderRadius: '12px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ margin: '0 0 16px 0', color: '#111827' }}>Recommendations</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {recommendations.map(rec => {
+                  const priorityStyle = getSeverityColor(rec.priority);
+                  return (
+                    <div key={rec.id} style={{
+                      padding: '12px',
+                      border: `1px solid ${priorityStyle.border}`,
+                      borderRadius: '8px',
+                      backgroundColor: priorityStyle.bg
+                    }}>
+                      <div style={{
+                        display: 'inline-block',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        fontWeight: '600',
+                        backgroundColor: 'white',
+                        color: priorityStyle.color,
+                        marginBottom: '6px'
+                      }}>
+                        {rec.priority} Priority
+                      </div>
+                      <p style={{ margin: '6px 0', fontSize: '13px', color: '#111827', fontWeight: '500' }}>
+                        {rec.action}
+                      </p>
+                      <p style={{ margin: '4px 0', fontSize: '12px', color: '#6b7280' }}>
+                        Field: {rec.field}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            {/* Recent Activity */}
+            <div style={{
+              backgroundColor: 'white',
+              padding: '24px',
+              borderRadius: '12px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+            }}>
+              <h2 style={{ margin: '0 0 16px 0', color: '#111827' }}>Recent Activity</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {recentActivity.map(activity => (
+                  <div key={activity.id} style={{
+                    display: 'flex',
+                    gap: '12px',
+                    alignItems: 'start',
+                    padding: '12px',
+                    backgroundColor: '#f9fafb',
+                    borderRadius: '8px'
+                  }}>
+                    <div style={{ fontSize: '20px' }}>{activity.icon}</div>
+                    <div style={{ flex: 1 }}>
+                      <p style={{ margin: '0 0 4px 0', fontSize: '13px', color: '#111827' }}>
+                        {activity.message}
+                      </p>
+                      <p style={{ margin: 0, fontSize: '12px', color: '#9ca3af' }}>
+                        {activity.time}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
 
 function Login() {
   return (
