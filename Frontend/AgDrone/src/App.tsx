@@ -51,7 +51,7 @@ export default App;
 
 function HomePage() {
   const [selectedTimeRange, setSelectedTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
-  
+
   // Mock data - replace with API calls later
   const overallMetrics = {
     totalAcres: 120,
@@ -62,7 +62,7 @@ function HomePage() {
     nextFlight: '2025-12-03'
   };
 
-  const criticalAlerts = [
+   const criticalAlerts = [
     { id: 1, field: 'South Field', type: 'Disease', severity: 'High', message: 'Fungal infection detected in 3.8 acres', time: '2 hours ago' },
     { id: 2, field: 'East Field', type: 'Irrigation', severity: 'Medium', message: 'Water stress detected in northeast corner', time: '5 hours ago' },
     { id: 3, field: 'North Field', type: 'Pest', severity: 'Medium', message: 'Increased insect activity observed', time: '1 day ago' },
@@ -76,34 +76,34 @@ function HomePage() {
   ];
 
   const recentActivity = [
-    { id: 1, type: 'flight', message: 'Flight completed for North Field', time: '2 hours ago', icon: '✈️' },
-    { id: 2, type: 'alert', message: 'High severity disease detected in South Field', time: '5 hours ago', icon: '⚠️' },
-    { id: 3, type: 'report', message: 'Weekly health report generated', time: '1 day ago', icon: '📊' },
-    { id: 4, type: 'flight', message: 'Flight completed for East Field', time: '1 day ago', icon: '✈️' },
-    { id: 5, type: 'system', message: 'Drone maintenance scheduled', time: '2 days ago', icon: '🔧' },
-  ];
+    { id: 1, type: 'flight', message: 'Drone flight completed over North Field', time: '2025-11-30 15:20', icon: '✈️' },
+    { id: 2, type: 'alert', message: 'High severity disease detected in South Field', time: '2025-11-30 14:45', icon: '⚠️' },
+    { id: 3, type: 'flight', message: 'Drone flight completed over East Field', time: '2025-11-29 11:05', icon: '📊' },
+    { id: 4, type: 'report', message: 'Weekly health report generated', time: '2025-11-29 10:30', icon: '✈️' },
+    { id: 5, type: 'system', message: 'Drone maintenance scheduled', time: '2025-11-28 16:15', icon: '🔧' },
+  ]
 
   const recommendations = [
     { id: 1, priority: 'High', action: 'Apply fungicide to South Field affected areas', field: 'South Field' },
-    { id: 2, priority: 'Medium', action: 'Increase irrigation in East Field northeast zone', field: 'East Field' },
-    { id: 3, priority: 'Low', action: 'Monitor North Field for pest progression', field: 'North Field' },
+    { id: 2, priority: 'Medium', action: 'Increase irrigation system in East Field northease zone', field: 'East Field' },
+    { id: 3, priority: 'Low', action: 'Monitor pest activity in North Field', field: 'North Field' },
   ];
 
   const weatherData = {
-    current: { temp: 72, condition: 'Partly Cloudy', windSpeed: 8 },
+    current: { temp: 72, condition: 'Partially Cloudy', humidity: 45, windSpeed: 8 },
     forecast: [
-      { day: 'Today', high: 75, low: 58, condition: '⛅', windSpeed: 8 },
-      { day: 'Wed', high: 78, low: 61, condition: '☀️', windSpeed: 6 },
-      { day: 'Thu', high: 80, low: 63, condition: '☀️', windSpeed: 5 },
-      { day: 'Fri', high: 76, low: 60, condition: '🌧️', windSpeed: 12 },
-      { day: 'Sat', high: 73, low: 57, condition: '⛅', windSpeed: 10 },
+      { day: 'Mon', high: 75, low: 55, condition: 'Sunny', windspeed: 8 },
+      { day: 'Tue', high: 78, low: 57, condition: 'Partially Cloudy', windspeed: 10 },
+      { day: 'Wed', high: 80, low: 60, condition: 'Rain', windspeed: 12 },
+      { day: 'Thu', high: 77, low: 58, condition: 'Sunny', windspeed: 7 },
+      { day: 'Fri', high: 74, low: 54, condition: 'Cloudy', windspeed: 9 },
     ]
   };
 
   const healthTrendData = [
-    { week: 'Week 1', score: 74 },
-    { week: 'Week 2', score: 76 },
-    { week: 'Week 3', score: 75 },
+    { week: 'Week 1', score: 65 },
+    { week: 'Week 2', score: 72 },
+    { week: 'Week 3', score: 78 },
     { week: 'Week 4', score: 78 },
   ];
 
@@ -117,14 +117,14 @@ function HomePage() {
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', backgroundColor: '#f9fafb', padding: '20px', boxSizing: 'border-box' }}>
-      <div style={{ maxWidth: '1600px', margin: '0 auto' }}>
-        
-        {/* Header */}
+    <div style ={{width: "100%", minHeight: "100vh", backgroundColor: "#f9fafb", padding: "20px", boxSizing: "border-box"}}>
+      <div style={{ maxWidth: '1600px', margin: '0 auto'}}>
+
+        {/*Header*/}
         <div style={{ marginBottom: '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <h1 style={{ margin: 0, color: '#111827' }}>AgDrone Dashboard</h1>
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <h1 style={{ margin: 0, color: '#111827' }}>AgriDrone Dashboard</h1>
+            <div style={{display:'flex', gap:'8px'}}>
               <button style={{
                 padding: '10px 20px',
                 backgroundColor: '#10b981',
@@ -148,44 +148,43 @@ function HomePage() {
                 Generate Report
               </button>
             </div>
-          </div>
-          <p style={{ margin: 0, color: '#6b7280' }}>Welcome back! Here's what's happening with your crops today.</p>
         </div>
+      <p style={{ margin: '0', color: '#6b7280' }}>Welcome back! Here's the latest overview of your fields and drone activities.</p>
+      </div>
 
-        {/* Overview Metrics */}
+      {/* Overview Metrics */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+        gap: '16px',
+        marginBottom: '24px'
+      }}>
         <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '16px',
-          marginBottom: '24px'
+          backgroundColor: 'white',
+          padding: '20px',
+          borderRadius: '12px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
         }}>
-          <div style={{
-            backgroundColor: 'white',
-            padding: '20px',
-            borderRadius: '12px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-          }}>
-            <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>Average Health Score</div>
-            <div style={{ fontSize: '32px', fontWeight: 'bold', color: overallMetrics.avgHealthScore >= 80 ? '#10b981' : '#f59e0b', marginBottom: '4px' }}>
-              {overallMetrics.avgHealthScore}
+          <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>Average Health Score</div>
+          <div style={{ fontSize: '32px', fontWeight: 'bold', color: overallMetrics.avgHealthScore >= 80 ? '#10b981' : '#f59e0b', marginBottom: '4px' }}>
+            {overallMetrics.avgHealthScore}
             </div>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Across all fields</div>
-          </div>
-
-          <div style={{
-            backgroundColor: 'white',
-            padding: '20px',
-            borderRadius: '12px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-          }}>
-            <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>Total Monitored</div>
-            <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#111827', marginBottom: '4px' }}>
-              {overallMetrics.totalAcres} <span style={{ fontSize: '16px', color: '#6b7280' }}>acres</span>
+            <div style={{ fontSize: '12px', color: '#9ca3af' }}>Issues requiring attention</div>
             </div>
-            <div style={{ fontSize: '12px', color: '#9ca3af' }}>{overallMetrics.fieldsMonitored} fields active</div>
-          </div>
 
-          <div style={{
+            <div style={{ 
+              backgroundColor: 'white',
+              padding: '20px',
+              borderRadius: '12px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+              }}>
+          <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>Total Monitored</div>
+          <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#111827', marginBottom: '4px' }}>
+            {overallMetrics.totalAcres} <span style={{ fontSize: '16px', color: '#6b7280' }}>acres</span>
+        </div>
+        <div style={{ fontSize: '12px', color: '#9ca3af' }}>{overallMetrics.fieldsMonitored} fields active</div>
+      </div>
+      <div style={{
             backgroundColor: 'white',
             padding: '20px',
             borderRadius: '12px',
@@ -212,72 +211,72 @@ function HomePage() {
           </div>
         </div>
 
-        {/* Main Content Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px', marginBottom: '20px' }}>
-          
-          {/* Left Column */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            
-            {/* Critical Alerts */}
-            <div style={{
-              backgroundColor: 'white',
-              padding: '24px',
-              borderRadius: '12px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h2 style={{ margin: 0, color: '#111827' }}>Critical Alerts</h2>
-                <Link to="/cropHealth" style={{ fontSize: '14px', color: '#10b981', textDecoration: 'none' }}>View All →</Link>
-              </div>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {criticalAlerts.map(alert => {
-                  const severityStyle = getSeverityColor(alert.severity);
-                  return (
-                    <div key={alert.id} style={{
-                      padding: '16px',
-                      border: `1px solid ${severityStyle.border}`,
-                      borderRadius: '8px',
-                      backgroundColor: severityStyle.bg,
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'start'
-                    }}>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: '600', color: '#111827' }}>{alert.field}</span>
-                          <span style={{
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            fontSize: '11px',
-                            fontWeight: '500',
-                            backgroundColor: 'white',
-                            color: severityStyle.color
-                          }}>
-                            {alert.severity}
-                          </span>
-                        </div>
-                        <p style={{ margin: '4px 0', fontSize: '14px', color: '#374151' }}>{alert.message}</p>
-                        <p style={{ margin: '4px 0', fontSize: '12px', color: '#6b7280' }}>{alert.time}</p>
+    {/* Main Content Grid */}
+    <div style={{display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px', marginBottom: '20px'}}>
+      
+      {/* Left Column */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      
+        {/* Critical Alerts */}
+        <div style={{ 
+          backgroundColor: 'white', 
+          padding: '24px',
+          borderRadius: '12px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <h2 style={{ margin: 0, color: '#111827' }}>Critical Alerts</h2>
+            <Link to="/cropHealth" style={{ fontSize: '14px', color: '#10b981', textDecoration: 'none' }}>View All →</Link>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {criticalAlerts.map(alert => {
+              const severityStyle = getSeverityColor(alert.severity);
+              return (
+                <div key={alert.id} style={{ 
+                    padding: '16px',
+                    border: `1px solid ${severityStyle.border}`,
+                    borderRadius: '8px',
+                    backgroundColor: severityStyle.bg,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'start'
+                  }}>
+                  <div style={{flex: 1}}>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '4px' }}>
+                      <span style={{fontWeight: '600', color: '#111827'}}>{alert.field}</span>
+                      <span style={{
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        fontWeight: '500',
+                        backgroundColor: 'white',
+                        color: severityStyle.color,
+                      }}>
+                        {alert.severity}
+                      </span>
+                      </div>
+                      <p style={{ margin: '4px 0', fontSize: '14px', color: '#374151' }}>{alert.message}</p>
+                      <p style={{ margin: '4px 0', fontSize: '12px', color: '#6b7280' }}>{alert.time}</p>
                       </div>
                       <button style={{
                         padding: '6px 12px',
                         backgroundColor: 'white',
-                        border: '1px solid #d1d5db',
+                        border: `1px solid #d1d5db`,
                         borderRadius: '6px',
                         cursor: 'pointer',
                         fontSize: '13px',
-                        color: '#374151'
+                        color: '#374151' 
                       }}>
                         View
                       </button>
                     </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            {/* Field Summary Cards */}
+           {/* Field Summary Cards */}
             <div style={{
               backgroundColor: 'white',
               padding: '24px',
@@ -290,19 +289,19 @@ function HomePage() {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
-                {fieldSummaries.map(field => (
-                  <Link 
-                    key={field.id} 
+                {fieldSummaries.map((field) => (
+                  <Link
+                    key={field.id}
                     to="/cropHealth"
                     style={{
-                      textDecoration: 'none',
+                      textDecoration: "none",
                       border: '1px solid #e5e7eb',
                       borderRadius: '8px',
                       padding: '16px',
                       backgroundColor: '#fafafa',
                       transition: 'all 0.2s',
                       cursor: 'pointer'
-                    }}
+                    }} 
                     onMouseEnter={(e) => {
                       e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
                       e.currentTarget.style.transform = 'translateY(-2px)';
@@ -319,9 +318,9 @@ function HomePage() {
                       </div>
                       <div style={{ fontSize: '20px' }}>
                         {field.trend === 'up' ? '📈' : field.trend === 'down' ? '📉' : '➡️'}
-                      </div>
-                    </div>
-                    
+                        </div>
+                        </div>
+
                     <div style={{ marginBottom: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                         <span style={{ fontSize: '13px', color: '#6b7280' }}>Health Score</span>
@@ -331,24 +330,24 @@ function HomePage() {
                           color: field.healthScore >= 80 ? '#10b981' : field.healthScore >= 60 ? '#f59e0b' : '#ef4444'
                         }}>
                           {field.healthScore}
-                        </span>
-                      </div>
-                      <div style={{
-                        height: '6px',
-                        backgroundColor: '#e5e7eb',
-                        borderRadius: '3px',
-                        overflow: 'hidden'
-                      }}>
-                        <div style={{
+                          </span>
+                          </div>
+                          <div style={{
+                          height: '6px',
+                          backgroundColor: '#e5e7eb',
+                          borderRadius: '3px',
+                          overflow: 'hidden'
+                        }}>
+                          <div style={{
                           height: '100%',
                           width: `${field.healthScore}%`,
-                          backgroundColor: field.healthScore >= 80 ? '#10b981' : field.healthScore >= 60 ? '#f59e0b' : '#ef4444',
+                          backgroundColor: field.healthScore >= 80 ? '#10b981' : field.healthScore >= 60 ? '#f59e0b' : '#ef4444', 
                           transition: 'width 0.3s'
-                        }}></div>
-                      </div>
-                    </div>
+                          }}></div>
+                        </div>
+                        </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#6b7280' }}>
+                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#6b7280' }}>
                       <span>Stressed: {field.stressedAcres} ac</span>
                       <span>Last scan: {field.lastScan}</span>
                     </div>
@@ -360,8 +359,8 @@ function HomePage() {
 
           {/* Right Column */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            
-            {/* Weather Widget */}
+
+          {/* Weather Widget */}
             <div style={{
               backgroundColor: 'white',
               padding: '24px',
@@ -377,7 +376,7 @@ function HomePage() {
                 </div>
                 <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>{weatherData.current.condition}</div>
                 <div style={{ fontSize: '12px', color: '#374151' }}>
-                  Wind: {weatherData.current.windSpeed} mph 
+                  Wind: {weatherData.current.windSpeed} mph
                   <span style={{ 
                     marginLeft: '8px',
                     padding: '2px 6px',
@@ -407,7 +406,7 @@ function HomePage() {
                       {day.high}° / {day.low}°
                     </span>
                     <span style={{ fontSize: '11px', color: '#9ca3af' }}>
-                      {day.windSpeed} mph
+                      {day.windspeed} mph
                     </span>
                   </div>
                 ))}
