@@ -1,8 +1,17 @@
 #root {
   margin: 0;
+<<<<<<< HEAD
   padding: 0;
   min-height: 100vh;
   width: 100%;
+=======
+  padding: 2rem;
+  padding-top: 0rem;
+  text-align: center;
+
+  /* Responsive layout for front page images, parameters follow the format (min, scaling, max) */
+  --fp-gap: clamp(8px, 1.5vw, 48px);
+>>>>>>> origin/main
 }
 
 .routing {
@@ -48,11 +57,6 @@ nav a:hover {
   align-items: center;
   max-width: 400px;
   margin: 0 auto;
-}
-
-/* Responsive layout for front page images: two images per row with a scalable gap */
-:root {
-  --fp-gap: clamp(8px, 1.5vw, 48px);
 }
 
 .frontPageDataContainer {
@@ -103,6 +107,15 @@ nav a:hover {
   padding: 2rem;
   max-width: 1400px;
   margin: 0 auto;
+}
+
+.cropPicture {
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+
+.cropPicture.zoomed {
+  cursor: zoom-out;
 }
 
 /* Small screens: collapse to single column */

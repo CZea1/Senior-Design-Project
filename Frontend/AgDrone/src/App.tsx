@@ -16,6 +16,7 @@ import androidLogo from './assets/android.webp'
 
 // API functions
 import api from './functions/APIRequests.ts';
+import Carousel from './fancy_animations/carousel.tsx';
 
 function App() {
   return (
@@ -1059,6 +1060,18 @@ function CropPictures() {
   return (
     <>
     <h1>Crop Pictures Page</h1>
+
+    <div style={{ height: '600px', position: 'relative' }}>
+      <Carousel
+        baseWidth={900}
+        autoplay={false}
+        autoplayDelay={0}
+        pauseOnHover={true}
+        loop={false}
+        round={false}
+      />
+    </div>
+
     </>
   );
 }
