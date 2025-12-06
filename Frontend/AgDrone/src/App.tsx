@@ -8,11 +8,11 @@ import './css/App.css'
 import Button from './Button'
 
 // Image assets
-import flightPath from './assets/flightPath.jpg'
-import cropHealth from './assets/cropHealth.jpg'
-import flightData from './assets/flightData.jpg'
-import cropPicture1 from './assets/cropPicture1.jpg'
-import androidLogo from './assets/android.webp'
+// import flightPath from './assets/flightPath.jpg'
+// import cropHealth from './assets/cropHealth.jpg'
+// import flightData from './assets/flightData.jpg'
+// import cropPicture1 from './assets/cropPicture1.jpg'
+// import androidLogo from './assets/android.webp'
 
 // API functions
 import api from './functions/APIRequests.ts';
@@ -668,14 +668,14 @@ function CropHealth() {
     },
   ];
 
-  const healthData = [
-    { date: "Week 1", ndvi: 0.45, health: 65 },
-    { date: "Week 2", ndvi: 0.52, health: 72 },
-    { date: "Week 3", ndvi: 0.61, health: 78 },
-    { date: "Week 4", ndvi: 0.68, health: 82 },
-    { date: "Week 5", ndvi: 0.75, health: 88 },
-    { date: "Week 6", ndvi: 0.78, health: 92 },
-  ];
+  // const healthData = [
+  //   { date: "Week 1", ndvi: 0.45, health: 65 },
+  //   { date: "Week 2", ndvi: 0.52, health: 72 },
+  //   { date: "Week 3", ndvi: 0.61, health: 78 },
+  //   { date: "Week 4", ndvi: 0.68, health: 82 },
+  //   { date: "Week 5", ndvi: 0.75, health: 88 },
+  //   { date: "Week 6", ndvi: 0.78, health: 92 },
+  // ];
 
   // -STATE-
   const [selectedFieldId, setSelectedFieldId] = useState<string>('field-1');
@@ -690,20 +690,20 @@ function CropHealth() {
     return matchesField && matchesSeverity;
   });
 
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case 'High': return 'bg-red-100 text-red-800 border-red-300';
-      case 'Medium': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
-      case 'Low': return 'bg-green-100 text-green-800 border-green-300';
-      default: return 'bg-gray-100 text-gray-800 border-gray-300';
-    }
-  };
+  // const getSeverityColor = (severity: string) => {
+  //   switch (severity) {
+  //     case 'High': return 'bg-red-100 text-red-800 border-red-300';
+  //     case 'Medium': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+  //     case 'Low': return 'bg-green-100 text-green-800 border-green-300';
+  //     default: return 'bg-gray-100 text-gray-800 border-gray-300';
+  //   }
+  // };
 
-  const getHealthScoreColor = (score: number) => {
-    if (score >= 80) return 'text-green-600';
-    if (score >= 60) return 'text-yellow-600';
-    return 'text-red-600';
-  };
+  // const getHealthScoreColor = (score: number) => {
+  //   if (score >= 80) return 'text-green-600';
+  //   if (score >= 60) return 'text-yellow-600';
+  //   return 'text-red-600';
+  // };
 
   return (
     <div style={{ padding: '20px', width: '100%', minHeight: '100vh', backgroundColor: '#f9fafb', boxSizing: 'border-box' }}>      
