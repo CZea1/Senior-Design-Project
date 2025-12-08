@@ -1,8 +1,4 @@
 using AutomationDrone.API.Configuration;
-using AutomationDrone.Core.Services;
-using AutomationDrone.Infrastructure.Data;
-using AutomationDrone.Infrastructure.Services;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 

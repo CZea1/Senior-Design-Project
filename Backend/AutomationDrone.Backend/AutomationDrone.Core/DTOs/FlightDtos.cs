@@ -13,3 +13,5 @@ public record FlightDataCreateDto(int StartBattery, int EndBattery, TimeOnly Fli
 public record FlightDataUpdateDto(int StartBattery, int EndBattery, TimeOnly FlightStartTime, TimeOnly FlightEndTime);
 
 public record LocationDto(double Latitude, double Longitude, double? AltitudeInMeters, DateTime Timestamp);
+
+public record CreateLocationImageDto(long FlightDataId, long LocationId, byte[] ImageBytes, string ContentType);
