@@ -4,16 +4,33 @@
   padding: 2rem;
   padding-top: 0rem;
   text-align: center;
+<<<<<<< HEAD
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+=======
+
+  /* Responsive layout for front page images, parameters follow the format (min, scaling, max) */
+  --fp-gap: clamp(8px, 1.5vw, 48px);
+}
+>>>>>>> b2ce786b40a59fbebb5f83c4b03be87ae8f40b40
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
 
   /* Responsive layout for front page images, parameters follow the format (min, scaling, max) */
   --fp-gap: clamp(8px, 1.5vw, 48px);
 }
 
-.routing {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+.routing nav {
+  /* display: flex; */
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap; 
+  overflow-x: auto;
 }
 
 .usernamePassword {
