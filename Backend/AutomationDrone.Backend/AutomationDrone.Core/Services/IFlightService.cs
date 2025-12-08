@@ -22,9 +22,5 @@ namespace AutomationDrone.Core.Services
         // Location Methods
         Task<bool> AddLocationsAsync(string userId, long flightId, long flightDataid, IEnumerable<LocationDto> points, CancellationToken ct = default);
         Task<Location?> GetLocationAsync(string userId, long flightId, long flightDataId, long locationId, CancellationToken ct = default);
-
-        // Image Transfer Methods
-        Task<bool> AddImagesForFlightAsync(string userId, long flightId, IEnumerable<CreateLocationImageDto> dtoArray, CancellationToken ct = default);
-
     }
 }

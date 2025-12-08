@@ -140,48 +140,6 @@ namespace AutomationDrone.API.Controllers
             return location is null ? NotFound() : Ok(location);
         }
 
-        //* Image Transfer Endpoints *//
-        [HttpPost("{flightId:long}/images")]
-        public async Task<IActionResult> AddImagesForFlightAsync(
-            long flightId,
-            [FromForm] IFormFile[] Files,
-            [FromForm] long[] FlightDataId,
-            [FromForm] long[] LocationId,
-            CancellationToken ct)
-        {
-            if(Files.Length != FlightDataId.Length || Files.Length != LocationId.Length)
-            {
-                return BadRequest("Files, FlightDataId, and LocationId arrays must have the same length.");
-            }
-
-            var dtoList = new List<CreateLocationImageDto>();
-
-            // Loop through each file and create corresponding DTO
-            for (int i = 0; i < Files.Length; i++)
-            {
-                // Read file into byte array
-                using var ms = new MemoryStream();
-                await Files[i].CopyToAsync(ms, ct);
-                var fileBytes = ms.ToArray();
-
-                // Create DTO
-                var dto = new CreateLocationImageDto(
-                    FlightDataId[i],
-                    LocationId[i],
-                    fileBytes,
-                    Files[i].ContentType
-                );
-
-                dtoList.Add(dto);
-            }
-
-            var success = await _flightService.AddImagesForFlightAsync(
-                CurrentUserId, 
-                flightId, 
-                dtoList, 
-                ct);
-
-            return success ? Ok() : Unauthorized();
-        }
+        
     }
 }

@@ -17,11 +17,9 @@ namespace AutomationDrone.Infrastructure.Data
             public DbSet<Flight> Flights { get; set; }
             public DbSet<FlightData> FlightData { get; set; }
             public DbSet<Location> Locations { get; set; }
-<<<<<<< Updated upstream
             public DbSet<Field> Fields { get; set; }
-=======
             public DbSet<LocationImage> LocationImages { get; set; }
->>>>>>> Stashed changes
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
