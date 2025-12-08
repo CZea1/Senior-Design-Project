@@ -1,5 +1,9 @@
 import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
-import { motion, PanInfo, useMotionValue, useTransform } from 'motion/react';
+// NOTE (Fix by Jongmin):
+// TypeScript in this project couldn't resolve the `motion/react` entry,
+// even though the `motion` package is installed. Importing directly from
+// the root `motion` entry point fixes the "Cannot find module" error.
+import { motion, PanInfo, useMotionValue, useTransform } from 'motion';
 // TODO: replace with the API call pictures
 import cropPicture from '../assets/cropPicture1.jpg';
 
@@ -244,7 +248,11 @@ export default function Carousel({
           return (
             <motion.div
               key={index}
-              ref={(el: HTMLDivElement | null) => (itemRefs.current[index] = el)}
+              // NOTE (Fix by Jongmin):
+              // React callback refs must return void, but this expression-style arrow
+              // implicitly returned `el`, causing TS2322 ("ref callback must return void").
+              // Converted to a block arrow function so nothing is returned.
+              ref={(el: HTMLDivElement | null) => {(itemRefs.current[index] = el)}} //<-- fix TS2322
               className={`carousel-item ${round ? 'round' : ''}`}
               style={{
                 width: itemWidth,
@@ -325,7 +333,11 @@ export default function Carousel({
               {src ? (
                 <img src={src} className="carousel-zoomed-image" alt={carouselItems[zoomedIndex].title} />
               ) : React.isValidElement(icon) ? (
-                React.cloneElement(icon as React.ReactElement, { className: 'carousel-zoomed-image' })
+              // NOTE (Fix by Jongmin):
+              // TS inferred `unknown` for the element's props, so passing `className` caused
+              // TS2769 ("property does not exist on type Partial<unknown>"). Casting the icon
+              // to React.ReactElement<any> allows adding className during cloning.
+                React.cloneElement(icon as React.ReactElement<any>, { className: 'carousel-zoomed-image' }) //<-- fix TS2769
               ) : (
                 icon
               )}
