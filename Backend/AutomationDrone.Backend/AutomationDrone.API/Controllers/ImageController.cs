@@ -32,17 +32,27 @@ namespace AutomationDrone.API.Controllers
                 return userId;
             }
         }
+
+        public class ImageUploadRequest
+        {
+            public IFormFile[] Files {get; set;} = [];
+            public long[] FlightDataId { get; set; } = [];
+            public long[] LocationId { get; set; } = [];
+        }
         
         //* Image Transfer Endpoints *//
         [HttpPost("{flightId:long}/images")]
         public async Task<IActionResult> AddImagesForFlightAsync(
             long flightId,
-            [FromForm] IFormFile[] Files,
-            [FromForm] long[] FlightDataId,
-            [FromForm] long[] LocationId,
+            [FromForm] ImageUploadRequest uploadRequest,
             CancellationToken ct)
         {
-            if(Files.Length != FlightDataId.Length || Files.Length != LocationId.Length)
+            
+            var files =  uploadRequest.Files;
+            var flightDataId = uploadRequest.FlightDataId;
+            var locationId = uploadRequest.LocationId;
+            
+            if(files.Length != flightDataId.Length || files.Length != locationId.Length)
             {
                 return BadRequest("Files, FlightDataId, and LocationId arrays must have the same length.");
             }
@@ -50,19 +60,19 @@ namespace AutomationDrone.API.Controllers
             var dtoList = new List<CreateLocationImageDto>();
 
             // Loop through each file and create corresponding DTO
-            for (int i = 0; i < Files.Length; i++)
+            for (int i = 0; i < files.Length; i++)
             {
                 // Read file into byte array
                 using var ms = new MemoryStream();
-                await Files[i].CopyToAsync(ms, ct);
+                await files[i].CopyToAsync(ms, ct);
                 var fileBytes = ms.ToArray();
 
                 // Create DTO
                 var dto = new CreateLocationImageDto(
-                    FlightDataId[i],
-                    LocationId[i],
+                    flightDataId[i],
+                    locationId[i],
                     fileBytes,
-                    Files[i].ContentType
+                    files[i].ContentType
                 );
 
                 dtoList.Add(dto);
@@ -74,7 +84,7 @@ namespace AutomationDrone.API.Controllers
                 dtoList, 
                 ct);
 
-            return success ? Ok() : Unauthorized();
+            return success ? Ok() : BadRequest("Failed to create images.");
         }
     }
 }

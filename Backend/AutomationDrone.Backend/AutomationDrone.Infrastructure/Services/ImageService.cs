@@ -1,3 +1,4 @@
+using System.Reflection.Metadata.Ecma335;
 using AutomationDrone.Core.DTOs;
 using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
@@ -19,6 +20,8 @@ public class ImageService :  IImageService
         _db = db;
         _ownership = ownership;
         _baseImagePath = config["ImageStorage:BasePath"]!;
+        if (string.IsNullOrEmpty(_baseImagePath))
+            throw new InvalidOperationException("ImageStorage:BasePath is not configured");
     }
     
     /*
@@ -31,8 +34,8 @@ public class ImageService :  IImageService
          *          - userId -The ID of the user uploading the images
          *          TODO: Complete Parameters
          *          
-         * Example folder location: /srv/drone-images/flights/{flightId}/{flightDataId}/{locationId}/original.jpg
-         *                          /srv/drone-images/flights/{flightId}/{flightDataId}/{locationId}/processed.jpg
+         * Example folder location: /drone-images/flights/{flightId}/{flightDataId}/{locationId}/original.jpg
+         *                          /drone-images/flights/{flightId}/{flightDataId}/{locationId}/processed.jpg
          */
         public async Task<bool> AddImagesForFlightAsync(string userId, long flightId, IEnumerable<CreateLocationImageDto> dtoArray, CancellationToken ct = default)
         {
@@ -67,6 +70,7 @@ public class ImageService :  IImageService
                 {
                     OriginalImagePath = filePath,
                     UserId = userId,
+                    FlightId = flightId,
                     LocationId = imageDto.LocationId,
                     FlightDataId = imageDto.FlightDataId
                 };
@@ -75,6 +79,40 @@ public class ImageService :  IImageService
             }
 
             await _db.SaveChangesAsync(ct);
+            return true;
+        }
+
+        /*
+         * Function:
+         *          - Locate saved images in filesystem
+         *          - Forward image array to AI service
+         * Parameters:
+         *          - FlightId - ID for flight images that need processed
+         */
+        public async Task<bool> ForwardImageToServiceAsync(long flightId, CancellationToken ct = default)
+        {
+            // Build file path based on flightId
+            var rawImages = _db.LocationImages
+                .Where(i => i.FlightId == flightId)
+                .ToList();
+
+            if (rawImages.Count == 0)
+            {
+                Console.WriteLine("Images not found, check file path configuration");
+                return false;
+            }
+
+            foreach (var image in rawImages)
+            {
+                var fullPath = Path.Combine(_baseImagePath, image.OriginalImagePath);
+                if(!File.Exists(fullPath))
+                {
+                    Console.WriteLine($"Image {fullPath} not found");
+                    continue;
+                }
+                await using var fileStream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+                // TODO: Send images to AI service code goes here
+            }
             return true;
         }
 }

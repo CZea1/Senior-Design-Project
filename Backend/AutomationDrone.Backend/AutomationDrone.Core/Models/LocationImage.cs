@@ -20,6 +20,7 @@ namespace AutomationDrone.Core.Models
         public DateTime? ProcessedTimestamp { get; set; }
 
         public required string UserId { get; set; }
+        public long FlightId { get; set; }
         public long LocationId { get; set; }
         public long FlightDataId { get; set; }
 
