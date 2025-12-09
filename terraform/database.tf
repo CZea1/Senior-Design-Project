@@ -1,3 +1,4 @@
+/*
 resource "aws_db_instance" "awsdatabase" {
   identifier           = "awsdatabase"
   db_name              = "awsdatabase"
@@ -10,3 +11,4 @@ resource "aws_db_instance" "awsdatabase" {
   publicly_accessible  = false
   skip_final_snapshot  = true
 }
+*/
