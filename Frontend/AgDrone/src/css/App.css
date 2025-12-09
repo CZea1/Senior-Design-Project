@@ -1,18 +1,23 @@
 #root {
   margin: 0;
-<<<<<<< HEAD
   padding: 0;
   min-height: 100vh;
   width: 100%;
-=======
   padding: 2rem;
   padding-top: 0rem;
   text-align: center;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
 
   /* Responsive layout for front page images, parameters follow the format (min, scaling, max) */
   --fp-gap: clamp(8px, 1.5vw, 48px);
->>>>>>> origin/main
 }
+
 
 .routing {
   width: 100%;
@@ -48,6 +53,15 @@ nav a:hover {
 .routing > div {
   flex: 1;
   width: 100%;
+}
+
+.routing nav {
+  /* display: flex; */
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap; 
+  overflow-x: auto;
 }
 
 .usernamePassword {
