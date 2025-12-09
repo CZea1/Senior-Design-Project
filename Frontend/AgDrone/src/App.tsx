@@ -35,7 +35,7 @@ function App() {
 
 export default App;
 
-function HomePage() {
+export function HomePage() {
 
   const [selectedTimeRange, setSelectedTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
 
