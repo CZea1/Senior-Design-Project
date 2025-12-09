@@ -42,11 +42,11 @@ namespace AutomationDrone.API.Controllers
             return Ok(flights);
         }
 
-        // GET api/flights/{id}
-        [HttpGet("{id:long}")]
-        public async Task<ActionResult<Flight>> GetFlight(long id, CancellationToken ct)
+        // GET api/flights/{flightId}
+        [HttpGet("{flightId:long}")]
+        public async Task<ActionResult<Flight>> GetFlight(long flightId, CancellationToken ct)
         {
-            var flight = await _flightService.GetFlightAsync(CurrentUserId, id, IncludeChildren: true, ct);
+            var flight = await _flightService.GetFlightAsync(CurrentUserId, flightId, IncludeChildren: true, ct);
             if(flight is null) return Unauthorized();
             return Ok(flight);
         }
@@ -59,7 +59,7 @@ namespace AutomationDrone.API.Controllers
             return CreatedAtAction(nameof(GetFlight), new { id = flight.FlightId }, flight);
         }
 
-        // PUT api/flights/{id}
+        // PUT api/flights/{flightId}
         [HttpPut("{flightId:long}")]
         public async Task<ActionResult> UpdateFlightAsync(long flightId, [FromBody] FlightUpdateDto flightUpdateDto, CancellationToken ct)
         {
