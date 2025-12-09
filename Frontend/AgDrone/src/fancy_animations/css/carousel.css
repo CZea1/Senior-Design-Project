@@ -30,7 +30,6 @@
   width: auto;
 }
 
-<<<<<<< HEAD
 img {
   transition: transform 0.25s ease;
   cursor: zoom-in;
@@ -87,7 +86,6 @@ img.zoomed {
   justify-content: center;
   width: 100%;
 }
-=======
   img {
     transition: transform 0.25s ease;
     cursor: zoom-in;
@@ -144,22 +142,17 @@ img.zoomed {
     justify-content: center;
     width: 100%;
   }
->>>>>>> b2ce786b40a59fbebb5f83c4b03be87ae8f40b40
 
 .carousel-icon-container {
   display: flex;
   height: 400px;
-<<<<<<< HEAD
   width: auto;
-=======
->>>>>>> b2ce786b40a59fbebb5f83c4b03be87ae8f40b40
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background-color: #fff;
 }
 
-<<<<<<< HEAD
 .carousel-icon {
   height: 16px;
   width: 16px;
@@ -233,7 +226,6 @@ img.zoomed {
   cursor: pointer;
   font-size: 20px;
 }
-=======
   .carousel-icon {
     height: 16px;
     width: 16px;
@@ -310,13 +302,11 @@ img.zoomed {
     font-size: 20px;
     pointer-events: auto;
   }
->>>>>>> b2ce786b40a59fbebb5f83c4b03be87ae8f40b40
 
 .carousel-button:hover {
   background: rgba(0,0,0,0.7);
 }
 
-<<<<<<< HEAD
 .carousel-button.prev { left: 12px; }
 .carousel-button.next { right: 12px; }
 
@@ -365,7 +355,6 @@ img.zoomed {
   from { transform: scale(0.95); opacity: 0.0; }
   to { transform: scale(1); opacity: 1; }
 }
-=======
   .carousel-button.prev { left: 12px; }
   .carousel-button.next { right: 12px; }
 
@@ -414,4 +403,3 @@ img.zoomed {
     from { transform: scale(0.95); opacity: 0.0; }
     to { transform: scale(1); opacity: 1; }
   }
->>>>>>> b2ce786b40a59fbebb5f83c4b03be87ae8f40b40
