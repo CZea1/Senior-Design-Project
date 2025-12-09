@@ -226,7 +226,9 @@ export default function Carousel({
           drag="x"
           {...dragProps}
           onDragStart={() => setIsDragging(true)}
-          onDragEnd={(event, info) => { setIsDragging(false); handleDragEnd(event as any, info); }}
+          onDragEnd={(event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => { 
+            setIsDragging(false); 
+            handleDragEnd(event as any, info); }} // Keep 'as any' if the function is still complaining, or remove 'as any' if it accepts the typed arguments now.
           style={{
             width: `${trackWidth}px`,
             gap: `${GAP}px`,
