@@ -103,7 +103,7 @@ export function HomePage() {
     }
   };
   return (
-    <div style ={{width: "100%", minHeight: "100vh", backgroundColor: "#f9fafb", padding: "20px", boxSizing: "border-box"}}>
+    <div style ={{width: "100%",  backgroundColor: "#f9fafb", padding: "20px", boxSizing: "border-box"}}>
       <div style={{ maxWidth: '1600px', margin: '0 auto'}}>
 
         {/*Header*/}
