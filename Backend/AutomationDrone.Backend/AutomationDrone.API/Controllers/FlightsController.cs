@@ -56,7 +56,7 @@ namespace AutomationDrone.API.Controllers
         public async Task<ActionResult<Flight>> CreateFlight([FromBody] FlightCreateDto flightCreateDto, CancellationToken ct)
         {
             var flight = await _flightService.CreateFlightAsync(CurrentUserId, flightCreateDto, ct);
-            return CreatedAtAction(nameof(GetFlight), new { id = flight.FlightId }, flight);
+            return CreatedAtAction(nameof(GetFlight), new { flightId = flight.FlightId }, flight);
         }
 
         // PUT api/flights/{flightId}

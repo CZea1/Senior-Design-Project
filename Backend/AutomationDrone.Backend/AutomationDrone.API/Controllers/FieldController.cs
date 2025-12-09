@@ -58,7 +58,7 @@ namespace AutomationDrone.API.Controllers
         public async Task<ActionResult<Field>> CreateField([FromBody] FieldCreateDto fieldCreateDto, CancellationToken ct)
         {
             var field = await _fieldService.AddFieldAsync(CurrentUserId, fieldCreateDto, ct);
-            return CreatedAtAction(nameof(GetField), new { id = field.FieldId }, field);
+            return CreatedAtAction(nameof(GetField), new { fieldId = field.FieldId }, field);
         }
         
         // PUT api/field/{fieldId}
