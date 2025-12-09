@@ -603,7 +603,8 @@ type FieldSummary = {
   lastScan: string;
 };
 
-function CropHealth() {
+export function CropHealth() {
+
   // -MOCK DATA- (replace with API or model later)
   const mockFields: FieldSummary[] = [
     {
