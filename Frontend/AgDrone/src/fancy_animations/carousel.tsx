@@ -1,9 +1,10 @@
-import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
+import * as React from 'react';
+import { useEffect, useLayoutEffect, useState, useRef } from 'react';
 // NOTE (Fix by Jongmin):
 // TypeScript in this project couldn't resolve the `motion/react` entry,
 // even though the `motion` package is installed. Importing directly from
 // the root `motion` entry point fixes the "Cannot find module" error.
-import { motion, PanInfo, useMotionValue, useTransform } from 'motion';
+import { motion, PanInfo, useMotionValue, useTransform } from 'framer-motion';
 // TODO: replace with the API call pictures
 import cropPicture from '../assets/cropPicture1.jpg';
 
