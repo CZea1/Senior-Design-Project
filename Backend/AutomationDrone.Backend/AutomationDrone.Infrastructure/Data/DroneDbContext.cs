@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace AutomationDrone.Infrastructure.Data
@@ -89,11 +90,27 @@ namespace AutomationDrone.Infrastructure.Data
             location.HasIndex(l => l.FlightDataId);                               // Index FlightDataId in Location table
             
             //*** Field Table ***//
+            // JSON field configuration
+            var jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            };
+            
             var field = modelBuilder.Entity<Field>();
             field.HasKey(f => f.FieldId);
             field.Property(f => f.FieldId).ValueGeneratedOnAdd();
             
             field.Property(f => f.FieldName).HasColumnType("text").IsRequired();
-            }
+
+            field.Property(f => f.FieldLocations)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, jsonOptions),
+                    v => JsonSerializer.Deserialize<List<FieldLocation>>(v, jsonOptions) ?? new List<FieldLocation>())
+                .HasColumnType("jsonb");
+            
+            field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
+
+
+        }
     }
 }

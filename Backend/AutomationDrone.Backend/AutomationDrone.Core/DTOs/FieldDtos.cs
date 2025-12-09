@@ -2,4 +2,5 @@ using AutomationDrone.Core.Models;
 
 namespace AutomationDrone.Core.DTOs;
 
-public record FieldDto(string FieldName, IEnumerable<FieldLocation> FieldLocations);
+public record FieldCreateDto(string FieldName, List<FieldLocation> FieldLocations);
+public record FieldUpdateDto(string FieldName, List<FieldLocation>? FieldLocations);

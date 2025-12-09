@@ -1,7 +1,6 @@
 ﻿using AutomationDrone.Core.DTOs;
 using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
-using AutomationDrone.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;

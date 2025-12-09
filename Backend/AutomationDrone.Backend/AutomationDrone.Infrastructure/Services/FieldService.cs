@@ -51,9 +51,9 @@ namespace AutomationDrone.Infrastructure.Services
          *          - userId - ID of user making request
          *          - dto - data object containing data to assign new field
          */
-        public async Task<Field> AddFieldAsync(string userId, FieldDto dto, CancellationToken ct = default)
+        public async Task<Field> AddFieldAsync(string userId, FieldCreateDto dto, CancellationToken ct = default)
         {
-            var user = await _db.AppUsers.FindAsync(userId, ct);
+            var user = await _db.AppUsers.FirstOrDefaultAsync(u => u.UserId == userId, ct);
 
             if (user is null)
             {
@@ -66,7 +66,13 @@ namespace AutomationDrone.Infrastructure.Services
             {
                 UserId = userId,
                 FieldName = dto.FieldName,
-                FieldLocations = dto.FieldLocations,
+                FieldLocations = dto.FieldLocations?
+                    .Select(f => new FieldLocation
+                    {
+                        Latitude = f.Latitude,
+                        Longitude = f.Longitude
+                    })
+                    .ToList() ?? []
             };
             
             Console.WriteLine($"Adding field {field.FieldId}");
@@ -85,19 +91,31 @@ namespace AutomationDrone.Infrastructure.Services
          *          - fieldId - ID of field to update
          *          - dto - data object containing data to update entity params
          */
-        public async Task<bool> UpdateFieldAsync(string userId, long fieldId, FieldDto dto, CancellationToken ct = default)
+        public async Task<bool> UpdateFieldAsync(string userId, long fieldId, FieldUpdateDto dto, CancellationToken ct = default)
         {
-            var field = await _db.Fields.FindAsync(fieldId, ct);
+            var field = await _db.Fields.FirstOrDefaultAsync(f => f.FieldId == fieldId, ct);
             if (field is null)
             {
-                Console.WriteLine($"Field not found with id {fieldId}");
+                Console.WriteLine($"Field not found with ID: {fieldId}");
                 return false;
             }
-            
+
             field.FieldName = dto.FieldName;
-            field.FieldLocations = dto.FieldLocations;
             
-            Console.WriteLine($"Updating field {field.FieldId}");
+            // Only update location data if not empty
+            if (dto.FieldLocations is not null)
+            {
+                field.FieldLocations = dto.FieldLocations
+                    .Select(f => new FieldLocation
+                    {
+                        Latitude = f.Latitude,
+                        Longitude = f.Longitude
+                    })
+                    .ToList();
+                Console.WriteLine($"Updating field locations, Field ID: {field.FieldId}");
+            }
+            
+            Console.WriteLine($"Updating field, ID: {field.FieldId}");
             await _db.SaveChangesAsync(ct);
             Console.WriteLine("Field updated");
             return true;
