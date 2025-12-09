@@ -102,8 +102,72 @@ export function HomePage() {
       default: return { bg: '#f3f4f6', color: '#374151', border: '#d1d5db' };
     }
   };
+
+  const upcomingTasks = [
+    { 
+      id: 1, 
+      task: 'Apply fungicide treatment', 
+      field: 'South Field', 
+      date: '2025-12-05', 
+      time: '08:00 AM',
+      type: 'Treatment',
+      status: 'Scheduled'
+    },
+    { 
+      id: 2, 
+      task: 'Drone flight inspection', 
+      field: 'North Field', 
+      date: '2025-12-03', 
+      time: '10:30 AM',
+      type: 'Flight',
+      status: 'Scheduled'
+    },
+    { 
+      id: 3, 
+      task: 'Irrigation system maintenance', 
+      field: 'East Field', 
+      date: '2025-12-04', 
+      time: '02:00 PM',
+      type: 'Maintenance',
+      status: 'Pending'
+    },
+    { 
+      id: 4, 
+      task: 'Soil sampling', 
+      field: 'West Field', 
+      date: '2025-12-07', 
+      time: '09:00 AM',
+      type: 'Inspection',
+      status: 'Scheduled'
+    },
+    { 
+      id: 5, 
+      task: 'Fertilizer application', 
+      field: 'North Field', 
+      date: '2025-12-06', 
+      time: '11:00 AM',
+      type: 'Treatment',
+      status: 'Scheduled'
+    },
+  ];
+  
+  const getTaskTypeColor = (type: string) => {
+  switch (type) {
+    case 'Treatment': return { bg: '#dbeafe', icon: '💊', color: '#1e40af' };
+    case 'Flight': return { bg: '#e0e7ff', icon: '✈️', color: '#4338ca' };
+    case 'Maintenance': return { bg: '#fef3c7', icon: '🔧', color: '#92400e' };
+    case 'Inspection': return { bg: '#d1fae5', icon: '🔍', color: '#065f46' };
+    default: return { bg: '#f3f4f6', icon: '📋', color: '#374151' };
+  }
+};
+  
   return (
-    <div style ={{width: "100%",  backgroundColor: "#f9fafb", padding: "20px", boxSizing: "border-box"}}>
+  <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}> {/* <-- NEW WRAPPER */}
+    <div style ={{
+      width: "100%",  
+      backgroundColor: "#f9fafb", 
+      padding: "20px", 
+      boxSizing: "border-box"}}>
       <div style={{ maxWidth: '1600px', margin: '0 auto'}}>
 
         {/*Header*/}
@@ -341,6 +405,92 @@ export function HomePage() {
                 ))}
               </div>
             </div>
+            {/* Scheduled Tasks & Upcoming Activities */}
+            <div style={{
+              backgroundColor: 'white',
+              padding: '24px',
+              borderRadius: '12px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                <h2 style={{ margin: 0, color: '#111827' }}>Scheduled Tasks & Activities</h2>
+                <button style={{ 
+                  fontSize: '14px', 
+                  color: '#10b981', 
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  textDecoration: 'none'
+                }}>
+                  Add Task +
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                {upcomingTasks.map(task => {
+                  const taskStyle = getTaskTypeColor(task.type);
+                  return (
+                    <div key={task.id} style={{
+                      display: 'flex',
+                      gap: '16px',
+                      padding: '16px',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      backgroundColor: '#fafafa',
+                      alignItems: 'center'
+                    }}>
+                      <div style={{
+                        width: '48px',
+                        height: '48px',
+                        borderRadius: '8px',
+                        backgroundColor: taskStyle.bg,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '20px',
+                        flexShrink: 0
+                      }}>
+                        {taskStyle.icon}
+                      </div>
+                      
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '4px' }}>
+                          <span style={{ fontWeight: '600', color: '#111827', fontSize: '14px' }}>
+                            {task.task}
+                          </span>
+                          <span style={{
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            fontSize: '11px',
+                            fontWeight: '500',
+                            backgroundColor: taskStyle.bg,
+                            color: taskStyle.color,
+                          }}>
+                            {task.type}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '13px', color: '#6b7280' }}>
+                          {task.field} • {task.date} at {task.time}
+                        </div>
+                      </div>
+
+                      <button style={{
+                        padding: '6px 16px',
+                        backgroundColor: 'white',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        fontSize: '13px',
+                        color: '#374151',
+                        fontWeight: '500'
+                      }}>
+                        Details
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Right Column */}
@@ -541,6 +691,7 @@ export function HomePage() {
 
       </div>
     </div>
+  </div>
   );
 }
 
@@ -697,7 +848,8 @@ export function CropHealth() {
   //   return 'text-red-600';
   // };
   return (
-    <div style={{ padding: '20px', width: '100%', minHeight: '100vh', backgroundColor: '#f9fafb', boxSizing: 'border-box' }}>      
+    <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}> {/* <-- NEW WRAPPER */}
+    <div style={{ padding: '20px', width: '100%', minHeight: 'auto', backgroundColor: '#f9fafb', boxSizing: 'border-box' }}>      
     {/* Header */}
       <div style={{ 
         backgroundColor: 'white', 
@@ -1007,6 +1159,7 @@ export function CropHealth() {
           </p>
         </div>
       </div>
+    </div>
     </div>
   );
 }
