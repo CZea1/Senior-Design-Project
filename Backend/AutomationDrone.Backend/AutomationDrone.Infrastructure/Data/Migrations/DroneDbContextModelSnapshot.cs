@@ -171,9 +171,12 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedTimestamp")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamptz");
 
                     b.Property<long>("FlightDataId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("FlightId")
                         .HasColumnType("bigint");
 
                     b.Property<long>("LocationId")

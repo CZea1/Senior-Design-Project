@@ -700,4 +700,6 @@ Properties/ServiceReferences/
 
 .idea
 
+# Directories containing collected images
 **/NEED/
+**/drone-images

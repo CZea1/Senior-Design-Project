@@ -103,8 +103,17 @@ namespace AutomationDrone.Infrastructure.Data
                 .HasColumnType("jsonb");
             
             field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
+            
+            //** Flight Image Data **//
+            var imageLocation = modelBuilder.Entity<LocationImage>();
+            imageLocation.HasKey(l => l.LocationImageId);
+            imageLocation.Property(l => l.LocationImageId).ValueGeneratedOnAdd();
 
-
+            imageLocation.Property(l => l.OriginalImagePath).HasColumnType("text");
+            imageLocation.Property(l => l.ProcessedImagePath).HasColumnType("text");
+            
+            imageLocation.Property(l => l.CreatedTimestamp).HasColumnType("timestamptz");
+            imageLocation.Property(l => l.AnalysisResult).HasColumnType("text");
         }
     }
 }

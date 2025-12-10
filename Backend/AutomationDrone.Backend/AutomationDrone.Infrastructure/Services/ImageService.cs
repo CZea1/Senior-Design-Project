@@ -31,9 +31,10 @@ public class ImageService :  IImageService
          *          - Store images in file system and save paths in database
          *          - Forward unprocessed images to AI service for analysis
          * Parameters:
-         *          - userId -The ID of the user uploading the images
-         *          TODO: Complete Parameters
-         *          
+         *          - userId - The ID of the user uploading the images
+         *          - flightId - ID of flight whose images are being sent from client
+         *          - dtoArray - Array of Dto's that contain image data
+         *   
          * Example folder location: /drone-images/flights/{flightId}/{flightDataId}/{locationId}/original.jpg
          *                          /drone-images/flights/{flightId}/{flightDataId}/{locationId}/processed.jpg
          */
