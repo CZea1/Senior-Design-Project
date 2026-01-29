@@ -2,6 +2,8 @@
 
 An agricultural autonomous drone project that collects and analyzes images of crop fields to gather insights on crop growth and health.
 
+## [Technical Docs](Docs/README.md)
+
 ## [Frontend](Frontend/)
 Compiles to desktop platforms (Windows, Mac, Linux) using Electron. Written with React + Vite.
 

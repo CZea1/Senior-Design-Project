@@ -22,7 +22,7 @@ tasks:
       - build
     dir: build
     cmds:
-      - ./pilot_tests
+      - for f in *_test; do if [[ -x "$f" ]]; then ./"$f"; fi; done
 
   clean:
     desc: "Remove generated build files"
