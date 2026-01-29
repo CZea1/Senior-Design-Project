@@ -115,7 +115,7 @@ Per-line schema:
     - Index in the waypoint list that has been reached
 
 #### `ImageCapturedLog`
-- str `id`
+- long `id`
     - The ID of the image that was captured.
 
 #### `PauseLog`
