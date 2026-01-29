@@ -25,7 +25,8 @@ function App() {
             <Link to="/flightPath">Flight Path</Link> |{" "}
             <Link to="/cropHealth">Crop Health</Link> |{" "}
             <Link to="/flightData">Flight Data</Link> |{" "}
-            <Link to="/cropPictures">Crop Pictures</Link>
+            <Link to="/cropPictures">Crop Pictures</Link> |{" "}
+            <Link to="/dataTransfer">Data Transfer</Link>
             <br />
             <Link to="/login">Login</Link>
           </nav>

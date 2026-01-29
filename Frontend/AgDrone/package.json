@@ -9,6 +9,7 @@
     "build:win": "tsc && vite build && electron-builder --win",
     "build:linux": "tsc && vite build && electron-builder --linux",
     "build:mac": "tsc && vite build && electron-builder --mac",
+    "postinstall": "electron-builder install-app-deps",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
@@ -22,6 +23,7 @@
     "axios": "^1.13.1",
     "bcrypt": "^6.0.0",
     "buffer": "^6.0.3",
+    "drivelist": "6.4.3",
     "motion": "^12.23.24",
     "oidc-client-ts": "^3.3.0",
     "punycode": "^2.3.1",
@@ -32,6 +34,7 @@
     "uri-js": "^4.4.1"
   },
   "devDependencies": {
+    "@electron/rebuild": "^4.0.2",
     "@types/bcrypt": "^6.0.0",
     "@types/react": "^18.2.64",
     "@types/react-dom": "^18.2.21",

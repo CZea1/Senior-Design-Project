@@ -33,13 +33,12 @@ if(NOT CMAKE_CROSSCOMPILING)
     find_package(GTest REQUIRED)
     enable_testing()
     file(GLOB_RECURSE TEST_SOURCES "src/*.test.cpp")
-    add_executable(pilot_tests ${TEST_SOURCES})
-    target_link_libraries(pilot_tests pilot_lib GTest::gtest GTest::gtest_main)
-    add_test(NAME unit_tests COMMAND pilot_tests)
-    add_custom_target(test_run
-        COMMAND ${CMAKE_CTEST_COMMAND} --verbose
-        DEPENDS pilot_tests
-    )
+    foreach(test_src ${TEST_SOURCES})
+        get_filename_component(test_name ${test_src} NAME_WE)
+        add_executable(${test_name}_test ${test_src})
+        target_link_libraries(${test_name}_test pilot_lib GTest::gtest GTest::gtest_main)
+        add_test(NAME ${test_name}_test COMMAND ${test_name}_test)
+    endforeach()
 endif()
 
 install(TARGETS pilot DESTINATION bin)
