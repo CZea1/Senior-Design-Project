@@ -92,12 +92,12 @@ int main()
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ?
-    config.size.width = 4056;
-    config.size.height = 3040;
+    streamConfig.size.width = 4056;
+    streamConfig.size.height = 3040;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
-    std::cout << "Validated viewfinder configuration is: " << config.toString() << std::endl;
+    std::cout << "Validated viewfinder configuration is: " << streamConfig.toString() << std::endl;
 
     // Configure the camera
     camera->configure(config.get());
