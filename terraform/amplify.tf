@@ -1,57 +1,26 @@
-variable "project_name" {
-  description = "Base project name/prefix used across resources."
-  type        = string
-  default     = "sdmay26-20"
-}
-
-variable "amplify_repo_url" {
-  description = "Git repository URL for Amplify to connect to (GitLab HTTPS clone URL)."
-  type        = string
-  default     = "https://git.ece.iastate.edu/sd/sdmay26-20.git"
-}
-
-variable "amplify_gitlab_token" {
-  description = "GitLab Personal Access Token (PAT) for Amplify to read the repo."
-  type        = string
-  default     = "glpat-dSUXKRKDB1DUPLgtjUnM4m86MQp1OjNtbwk.01.0z00fdvb8"
-}
-
-variable "amplify_branch" {
-  description = "Git branch Amplify should build/deploy."
-  type        = string
-  default     = "main"
-}
-
-variable "frontend_app_root" {
-  description = "Monorepo path to the frontend app root (contains package.json)."
-  type        = string
-  default     = "Frontend/AgDrone"
-}
-
-variable "frontend_build_dir" {
-  description = "Build output directory produced by the frontend build."
-  type        = string
-  default     = "dist"
+locals {
+  project_name        = "sdmay26-20"
+  frontend_app_root   = "Frontend/AgDrone"
+  frontend_build_dir  = "dist"
+  amplify_branch_name = "main"
 }
 
 variable "frontend_env" {
-  description = "Environment variables injected into the Amplify build."
-  type        = map(string)
-  default     = {}
+  type      = map(string)
+  default   = {}
+  sensitive = true
 }
 
 variable "tags" {
-  description = "Common tags."
-  type        = map(string)
-  default     = {}
+  type    = map(string)
+  default = {}
 }
 
 data "aws_iam_policy_document" "amplify_assume_role" {
   statement {
-    effect = "Allow"
-    actions = [
-      "sts:AssumeRole",
-    ]
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+
     principals {
       type        = "Service"
       identifiers = ["amplify.amazonaws.com"]
@@ -60,7 +29,7 @@ data "aws_iam_policy_document" "amplify_assume_role" {
 }
 
 resource "aws_iam_role" "amplify_service_role" {
-  name               = "${var.project_name}-amplify-service-role"
+  name               = "${local.project_name}-amplify-service-role"
   assume_role_policy = data.aws_iam_policy_document.amplify_assume_role.json
   tags               = var.tags
 }
@@ -70,28 +39,28 @@ resource "aws_iam_role_policy_attachment" "amplify_admin_attach" {
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess-Amplify"
 }
 
+resource "aws_codecommit_repository" "frontend_mirror" {
+  repository_name = "${local.project_name}-frontend"
+  description     = "Mirror target for self-hosted GitLab -> CodeCommit so Amplify can deploy."
+  tags            = var.tags
+}
 
 resource "aws_amplify_app" "frontend" {
-  name                 = "${var.project_name}-frontend"
-  repository           = var.amplify_repo_url
-  oauth_token          = var.amplify_gitlab_token
+  name                 = "${local.project_name}-frontend"
+  repository           = aws_codecommit_repository.frontend_mirror.clone_url_http
+  oauth_token          = "codecommit"
   iam_service_role_arn = aws_iam_role.amplify_service_role.arn
 
-  # Vite SPA: rewrite all non-file routes to index.html
   custom_rule {
     source = "/<*>"
     target = "/index.html"
     status = "200"
   }
 
-  # Build spec geared for your layout:
-  # - appRoot points at Frontend/AgDrone
-  # - uses npm ci + npm run build
-  # - artifacts from dist/
   build_spec = <<-YAML
     version: 1
     applications:
-      - appRoot: ${var.frontend_app_root}
+      - appRoot: ${local.frontend_app_root}
         frontend:
           phases:
             preBuild:
@@ -103,7 +72,7 @@ resource "aws_amplify_app" "frontend" {
               commands:
                 - npm run build
           artifacts:
-            baseDirectory: ${var.frontend_build_dir}
+            baseDirectory: ${local.frontend_build_dir}
             files:
               - "**/*"
           cache:
@@ -111,34 +80,31 @@ resource "aws_amplify_app" "frontend" {
               - node_modules/**/*
   YAML
 
-  # Your app will often need these (API base URL, Cognito IDs, etc.).
-  # Put them in TF_VAR_frontend_env in GitLab CI/CD variables.
-  environment_variables = var.frontend_env
-
-  # Nice defaults
-  enable_branch_auto_build = true
+  environment_variables       = var.frontend_env
+  enable_branch_auto_build    = true
   enable_auto_branch_creation = false
 
   tags = merge(var.tags, {
-    "Service" = "frontend"
-    "Managed" = "terraform"
+    Service = "frontend"
+    Managed = "terraform"
+    Repo    = "codecommit"
   })
 }
 
 resource "aws_amplify_branch" "main" {
   app_id      = aws_amplify_app.frontend.id
-  branch_name = var.amplify_branch
+  branch_name = local.amplify_branch_name
 
-  framework = "React"
-  stage     = "PRODUCTION"
-
+  framework         = "React"
+  stage             = "PRODUCTION"
   enable_auto_build = true
+  tags              = var.tags
+}
 
-  # If you want a custom subdomain prefix per branch:
-  # (Amplify will still provide its default amplifyapp.com URL)
-  # display_name = "production"
-
-  tags = var.tags
+resource "aws_amplify_webhook" "main" {
+  app_id      = aws_amplify_app.frontend.id
+  branch_name = aws_amplify_branch.main.branch_name
+  description = "Manual build trigger for ${local.project_name} frontend"
 }
 
 output "amplify_app_id" {
@@ -149,6 +115,15 @@ output "amplify_default_domain" {
   value = aws_amplify_app.frontend.default_domain
 }
 
-output "amplify_branch_web_url" {
+output "amplify_branch_url" {
   value = "https://${aws_amplify_branch.main.branch_name}.${aws_amplify_app.frontend.default_domain}"
+}
+
+output "amplify_webhook_url" {
+  value     = aws_amplify_webhook.main.url
+  sensitive = true
+}
+
+output "codecommit_frontend_clone_url_http" {
+  value = aws_codecommit_repository.frontend_mirror.clone_url_http
 }
