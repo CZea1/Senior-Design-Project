@@ -15,7 +15,7 @@ static void requestComplete(Request *request)
 {
     // Code to follow
     // Avoid processing invalid data, for the enum there is 
-    if (request->status() == Request::RequestCancelled) return;
+    if (request->status() == Request::RequestCancelled)
 
     // If request is good, create a map of frame buffer instances associated with the stream 
     // Iterating through the map inspects each completed buffer in the request and access metadata
@@ -83,6 +83,11 @@ int main()
     // Configure da camera 
     // There are different enumerations for StreamRole, Raw, StillImage, VideoRecording, ViewFinder
     std::unique_ptr<CameraConfiguration> config = camera->generateConfiguration( { StreamRole::Viewfinder } );
+
+    // The generated camera configuration has a stream configuration for each role, the size
+    // and format is adjusted for each instance.
+    StreamConfiguration &streamConfig = config->at(0);
+    std::cout << "Default viewfinder configuration is: " << streamConfig.toString() << std::endl;
 
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
