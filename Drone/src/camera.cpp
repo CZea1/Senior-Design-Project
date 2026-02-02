@@ -167,9 +167,9 @@ static void requestComplete(Request *request)
         std::cout << std::endl;
     }
 
-    // Can now reuse and requeue again ? 
-    // request->reuse(Request::ReuseBuffers);
-    // camera->queueRequest(request);
+    // Can now reuse and requeue again  
+    request->reuse(Request::ReuseBuffers);
+    camera->queueRequest(request);
 
     return;
 }
