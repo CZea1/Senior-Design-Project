@@ -11,6 +11,41 @@ using namespace std::chrono_literals;
 // Global shared pointer varaible for callbacks 
 static std::shared_ptr<Camera> camera;
 
+static void requestComplete(Request *request)
+{
+    // Code to follow
+    // Avoid processing invalid data, for the enum there is 
+    if (request->status() == Request::RequestCancelled) return;
+
+    // If request is good, create a map of frame buffer instances associated with the stream 
+    // Iterating through the map inspects each completed buffer in the request and access metadata
+    const std::map<const Stream *, FrameBuffer *> &buffers = request->buffers();
+
+    // Get the metadata from each buffer which has capture status, timestamp, and bytes 
+    for (auto bufferPair : buffers) {
+        FrameBuffer *buffer = bufferPair.second;
+        const FrameMetadata &metadata = buffer->metadata();
+        
+        // Print the frame sequence number with the bytes 
+        std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesused: ";
+
+        unsigned int nplane = 0;
+        for (const FrameMetadata::Plane &plane : metadata.planes())
+        {
+            std::cout << plane.bytesused;
+            if (++nplane < metadata.planes().size()) std::cout << "/";
+        }
+
+        std::cout << std::endl;
+    }
+
+    // Can now reuse and requeue again  
+    request->reuse(Request::ReuseBuffers);
+    camera->queueRequest(request);
+
+    return;
+}
+
 int main()
 {
     // Code to follow
@@ -52,12 +87,12 @@ int main()
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ?
-    streamConfig.size.width = 4056;
-    streamConfig.size.height = 3040;
+    config.size.width = 4056;
+    config.size.height = 3040;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
-    std::cout << "Validated viewfinder configuration is: " << streamConfig.toString() << std::endl;
+    std::cout << "Validated viewfinder configuration is: " << config.toString() << std::endl;
 
     // Configure the camera
     camera->configure(config.get());
@@ -139,37 +174,3 @@ int main()
     return 0;
 }
 
-static void requestComplete(Request *request)
-{
-    // Code to follow
-    // Avoid processing invalid data, for the enum there is 
-    if (request->status() == Request::RequestCancelled)
-
-    // If request is good, create a map of frame buffer instances associated with the stream 
-    // Iterating through the map inspects each completed buffer in the request and access metadata
-    const std::map<const Stream *, FrameBuffer *> &buffers = request->buffers();
-
-    // Get the metadata from each buffer which has capture status, timestamp, and bytes 
-    for (auto bufferPair : buffers) {
-        FrameBuffer *buffer = bufferPair.second;
-        const FrameMetadata &metadata = buffer->metadata();
-        
-        // Print the frame sequence number with the bytes 
-        std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesused: ";
-
-        unsigned int nplane = 0;
-        for (const FrameMetadata::Plane &plane : metadata.planes())
-        {
-            std::cout << plane.bytesused;
-            if (++nplane < metadata.planes().size()) std::cout << "/";
-        }
-
-        std::cout << std::endl;
-    }
-
-    // Can now reuse and requeue again  
-    request->reuse(Request::ReuseBuffers);
-    camera->queueRequest(request);
-
-    return;
-}
