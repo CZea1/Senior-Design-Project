@@ -15,7 +15,7 @@ static void requestComplete(Request *request)
 {
     // Code to follow
     // Avoid processing invalid data, for the enum there is 
-    if (request->status() == Request::RequestCancelled)
+    if (request->status() == Request::RequestCancelled) return;
 
     // If request is good, create a map of frame buffer instances associated with the stream 
     // Iterating through the map inspects each completed buffer in the request and access metadata
