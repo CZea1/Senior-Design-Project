@@ -11,6 +11,7 @@
 
 #ifdef IS_PI
 #include <wiringPi.h>
+#include <wiringSerial.h>
 #else
 #include "mock/wiringpi.hpp"
 #endif
