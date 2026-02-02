@@ -13,7 +13,7 @@ variable "amplify_repo_url" {
 variable "amplify_gitlab_token" {
   description = "GitLab Personal Access Token (PAT) for Amplify to read the repo."
   type        = string
-  sensitive   = true
+  default     = "glpat-dSUXKRKDB1DUPLgtjUnM4m86MQp1OjNtbwk.01.0z00fdvb8"
 }
 
 variable "amplify_branch" {
