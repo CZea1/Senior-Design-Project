@@ -165,7 +165,7 @@ int main()
     // We only need to respond to the signals generated, create an event loop so that 
     // it will start capturing when the user wants to take an image.
     // For now to stop immediate termination, just pause for three seconds
-    std::this_thread::sleep_for(3000ms);
+    std::this_thread::sleep_for(100ms);
 
 
     // Clean up and stop the application
