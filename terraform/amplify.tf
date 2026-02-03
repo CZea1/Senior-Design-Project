@@ -28,6 +28,10 @@ data "aws_iam_policy_document" "amplify_assume_role" {
   }
 }
 
+resource "aws_iam_user" "aws_amplify" {
+  name = "amplify-dev"
+}
+
 resource "aws_iam_role" "amplify_service_role" {
   name               = "${local.project_name}-amplify-service-role"
   assume_role_policy = data.aws_iam_policy_document.amplify_assume_role.json
