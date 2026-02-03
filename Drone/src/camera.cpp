@@ -108,13 +108,13 @@ int main()
     FrameBufferAllocator *allocator = new FrameBufferAllocator(camera);
 
     // for (StreamConfiguration &cfg : *config) {
-        int ret = allocator->allocate(config.stream());
+        int ret = allocator->allocate(streamConfig.stream());
         if (ret < 0) {
             std::cerr << "Can't allocate buffers" << std::endl;
             return -ENOMEM;
         }
 
-        size_t allocated = allocator->buffers(config.stream()).size();
+        size_t allocated = allocator->buffers(streamConfig.stream()).size();
         std::cout << "Allocated " << allocated << " buffers for stream" << std::endl;
     // }
 
