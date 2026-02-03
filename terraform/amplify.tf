@@ -28,8 +28,10 @@ data "aws_iam_policy_document" "amplify_assume_role" {
   }
 }
 
+//this is the actual user, with their defined permissions
 resource "aws_iam_user" "aws_amplify" {
   name = "amplify-dev"
+  permissions_boundary = "arn:aws:iam::aws:policy/AdministratorAccess-Amplify"
 }
 
 resource "aws_iam_role" "amplify_service_role" {
