@@ -46,7 +46,7 @@ resource "aws_iam_role_policy_attachment" "amplify_admin_attach" {
 
 //policy to add to amplify IAM user
 resource "aws_iam_user_policy" "amplify_admin_policy" {
-  name = AdministratorAccess-Amplify
+  name = amplify_admin_policy
   user = aws_iam_user.aws_amplify.name
   description = "this is directly copied from the permissions in AWS, the arn policy wasn't attaching to the right place"
   policy = jsonencode({
