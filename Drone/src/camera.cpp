@@ -92,8 +92,8 @@ int main()
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ?
-    streamConfig.size.width = 1920;
-    streamConfig.size.height = 1080;
+    streamConfig.size.width = 3840;
+    streamConfig.size.height = 2160;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
@@ -165,7 +165,7 @@ int main()
     // We only need to respond to the signals generated, create an event loop so that 
     // it will start capturing when the user wants to take an image.
     // For now to stop immediate termination, just pause for three seconds
-    std::this_thread::sleep_for(3000ms);
+    std::this_thread::sleep_for(100000ms);
 
 
     // Clean up and stop the application
@@ -175,6 +175,8 @@ int main()
     camera->release();
     camera.reset();
     cm->stop();
+
+    std::this_thread::sleep_for(2000ms);
 
     return 0;
 }
