@@ -92,8 +92,8 @@ int main()
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ?
-    streamConfig.size.width = 4056;
-    streamConfig.size.height = 3040;
+    streamConfig.size.width = 800;
+    streamConfig.size.height = 600;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
@@ -111,7 +111,7 @@ int main()
         int ret = allocator->allocate(cfg.stream());
         if (ret < 0) {
             std::cerr << "Can't allocate buffers" << std::endl;
-            // return -ENOMEM;
+            return -ENOMEM;
         }
 
         size_t allocated = allocator->buffers(cfg.stream()).size();
