@@ -1,5 +1,4 @@
-#ifndef _MSP_HPP
-#define _MSP_HPP
+#pragma once
 
 #include <cstdint>
 #include <map>
@@ -49,5 +48,3 @@ class MSPMessage {
 
     void send(int fd);
 };
-
-#endif
