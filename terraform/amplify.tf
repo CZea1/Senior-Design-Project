@@ -48,7 +48,7 @@ resource "aws_iam_role_policy_attachment" "amplify_admin_attach" {
 resource "aws_iam_policy" "amplify_admin_policy" {
   name = AdministratorAccess-Amplify
   description = "this is directly copied from the permissions in AWS, the arn policy wasn't attaching to the right place"
-  policy = jsoncode({
+  policy = jsonencode({
     "Version": "2012-10-17",
     "Statement": [
         {
