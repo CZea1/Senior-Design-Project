@@ -107,16 +107,16 @@ int main()
     // You can just manually allocate memory but this seems kinda nice so I'm using it 
     FrameBufferAllocator *allocator = new FrameBufferAllocator(camera);
 
-    for (StreamConfiguration &cfg : *config) {
-        int ret = allocator->allocate(cfg.stream());
+    // for (StreamConfiguration &cfg : *config) {
+        int ret = allocator->allocate(configure.stream());
         if (ret < 0) {
             std::cerr << "Can't allocate buffers" << std::endl;
             return -ENOMEM;
         }
 
-        size_t allocated = allocator->buffers(cfg.stream()).size();
+        size_t allocated = allocator->buffers(configure.stream()).size();
         std::cout << "Allocated " << allocated << " buffers for stream" << std::endl;
-    }
+    // }
 
 
     // Frame Capture 
@@ -166,6 +166,9 @@ int main()
     // it will start capturing when the user wants to take an image.
     // For now to stop immediate termination, just pause for three seconds
     std::this_thread::sleep_for(100000ms);
+    // For example can potentially hold the thread until we get to waypoint
+    // Capture a frame or a couple ? so we get a good frame that the front end can choose the 
+    // best one. Hold thread again until next request.
 
 
     // Clean up and stop the application
