@@ -111,7 +111,7 @@ int main()
         int ret = allocator->allocate(cfg.stream());
         if (ret < 0) {
             std::cerr << "Can't allocate buffers" << std::endl;
-            return -ENOMEM;
+            // return -ENOMEM;
         }
 
         size_t allocated = allocator->buffers(cfg.stream()).size();
