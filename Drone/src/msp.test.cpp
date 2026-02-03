@@ -1,7 +1,8 @@
 #include "msp.hpp"
-#include "mock/wiringpi.hpp"
-
 #include <gtest/gtest.h>
+
+#ifndef HAS_WIRINGPI
+#include "mock/wiringpi.hpp"
 
 TEST(MSPMessageTest, SendMessage) {
     int fd = serialOpen("/dev/ttyS0", 115200);
@@ -187,3 +188,8 @@ TEST(MSPMessageTest, RecvMessageUnsupportedFunction) {
     delete msg;
     serialClose(fd);
 }
+#else
+TEST(MSPMessageTest, FailHasWiringPi) {
+    FAIL() << "Can't run tests since the real WiringPi library is linked.";
+}
+#endif

@@ -36,7 +36,7 @@ CI automatically builds Raspberry Pi images that can be flashed to the Pi onboar
     <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage">Download</a></td>
     <td><a href="https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main">See GitLab artifacts</a></td>
     <td><a href="https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main">See GitLab artifacts</a></td>
-    <td><a href="https://files.csenneff.com/sdartifacts/pilot.img">Download</a></td>
+    <td><a href="https://storage.csenneff.dev/sdartifacts/main/pilot.img">Download</a></td>
   </tr>
 </table>
 
