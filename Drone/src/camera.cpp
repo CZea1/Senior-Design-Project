@@ -82,7 +82,7 @@ int main()
 
     // Configure da camera 
     // There are different enumerations for StreamRole, Raw, StillImage, VideoRecording, ViewFinder
-    std::unique_ptr<CameraConfiguration> config = camera->generateConfiguration( { StreamRole::Viewfinder } );
+    std::unique_ptr<CameraConfiguration> config = camera->generateConfiguration( { StreamRole::StillCapture } );
 
     // The generated camera configuration has a stream configuration for each role, the size
     // and format is adjusted for each instance.
@@ -91,9 +91,9 @@ int main()
 
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
-    // This was CAMDEN RESOLUTION ! May want to adjust resolution ?
-    streamConfig.size.width = 4000;
-    streamConfig.size.height = 3000;
+    // This was CAMDEN RESOLUTION ! May want to adjust resolution ? 4056 x 3040
+    streamConfig.size.width = 4056;
+    streamConfig.size.height = 3040;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
@@ -158,8 +158,8 @@ int main()
     // Request queueing
     // Start the camera and queue requests to be processed !
     camera->start();
-    for (std::unique_ptr<Request> &request : requests)
-    camera->queueRequest(request.get());
+    // for (std::unique_ptr<Request> &request : requests)
+        // camera->queueRequest(request.get());
 
     // There is another thread created on start so that it decouples from main  
     // We only need to respond to the signals generated, create an event loop so that 
@@ -168,7 +168,7 @@ int main()
     std::this_thread::sleep_for(100000ms);
     // For example can potentially hold the thread until we get to waypoint
     // Capture a frame or a couple ? so we get a good frame that the front end can choose the 
-    // best one. Hold thread again until next request.
+    // best one. Hold thread again until next request. USE SIGNALS
 
 
     // Clean up and stop the application
@@ -178,8 +178,6 @@ int main()
     camera->release();
     camera.reset();
     cm->stop();
-
-    std::this_thread::sleep_for(2000ms);
 
     return 0;
 }
