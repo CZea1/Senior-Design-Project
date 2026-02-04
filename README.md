@@ -27,9 +27,9 @@ CI automatically builds Raspberry Pi images that can be flashed to the Pi onboar
   <tr>
     <th>Frontend: Windows</th>
     <th>Frontend: Linux</th>
-    <th>Backend: Linux</th>
-    <th>Backend: Raspberry Pi</th>
-    <th>Raspberry Pi Pilot Image</th>
+    <th>Drone: Linux</th>
+    <th>Drone: Raspberry Pi</th>
+    <th>Raspberry Pi Image</th>
   </tr>
   <tr>
     <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe">Download</a></td>
