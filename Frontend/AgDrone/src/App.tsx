@@ -848,7 +848,7 @@ export function CropHealth() {
   //   return 'text-red-600';
   // };
   return (
-    <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}> {/* <-- NEW WRAPPER */}
+    <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}> {/* NEW WRAPPER */}
     <div style={{ padding: '20px', width: '100%', minHeight: 'auto', backgroundColor: '#f9fafb', boxSizing: 'border-box' }}>      
     {/* Header */}
       <div style={{ 
