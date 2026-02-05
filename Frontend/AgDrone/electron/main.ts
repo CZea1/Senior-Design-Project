@@ -5,7 +5,6 @@ const __dirname = dirname(__filename);
 
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { promises as fs } from 'fs';
-// import type { Drive } from 'drivelist';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const drivelist = require('drivelist');
@@ -59,16 +58,7 @@ ipcMain.handle('fs:listFiles', async (_event, path) => {
 
 ipcMain.handle('drivelist:list', async () => {
   try {
-    const drive_list = await new Promise((resolve, reject) => {
-      drivelist.list((error: any, drives: any) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve(drives);
-        }
-      });
-    });
-    return drive_list;
+    return await drivelist.list();
   } catch (err) {
     console.error('Error listing drives:', err);
     return null;
