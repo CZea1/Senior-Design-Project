@@ -1,5 +1,5 @@
 // User Pool used to store users (like a database)
-// Documentation: registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cognito_user_pool
+// Documentation: registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cognito_user_pool 
 resource "aws_cognito_user_pool" "users" {
   name = "users"
 }
