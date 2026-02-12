@@ -1,9 +1,14 @@
-import { app, BrowserWindow, screen } from 'electron'
-import { fileURLToPath } from 'node:url'
-import path from 'node:path'
+import { fileURLToPath } from 'url';
+import path, { dirname } from 'path';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-
+import { app, BrowserWindow, ipcMain, screen } from 'electron'
+import { promises as fs } from 'fs';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const drivelist = require('drivelist');
+  
 // The built directory structure
 //
 // ├─┬─┬ dist
@@ -22,13 +27,52 @@ export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
 
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 'public') : RENDERER_DIST
 
+ipcMain.handle('fs:readFile', async (_event, path, encoding = 'utf-8') => {
+  try {
+    return await fs.readFile(path, encoding);
+  } catch (err) {
+    console.error(`Error reading file at ${path}:`, err);
+    return null;
+  }
+});
+
+ipcMain.handle('fs:writeFile', async (_event, path, data, encoding = 'utf-8') => {
+  try {
+    await fs.writeFile(path, data, encoding);
+    return true;
+  } catch (err) {
+    console.error(`Error writing file at ${path}:`, err);
+    return null;
+  }
+});
+
+ipcMain.handle('fs:listFiles', async (_event, path) => {
+  try {
+    const files = await fs.readdir(path);
+    return files;
+  } catch (err) {
+    console.error(`Error listing files in ${path}:`, err);
+    return null;
+  }
+});
+
+ipcMain.handle('drivelist:list', async () => {
+  try {
+    return await drivelist.list();
+  } catch (err) {
+    console.error('Error listing drives:', err);
+    return null;
+  }
+});
+
+
 let win: BrowserWindow | null
 
 function createWindow() {
   // size the window to the primary display work area
   const primary = screen.getPrimaryDisplay()
   const { width, height } = primary.workAreaSize
-
+  
   win = new BrowserWindow({
     icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
     autoHideMenuBar: true,

@@ -41,7 +41,6 @@ obj/x86/
 [Aa][Rr][Mm]64[Ee][Cc]/
 bld/
 [Oo]bj/
-[Oo]ut/
 [Ll]og/
 [Ll]ogs/
 
@@ -623,7 +622,6 @@ web_modules/
 
 # Next.js build output
 .next
-out
 
 # Nuxt.js build / generate output
 .nuxt
@@ -681,4 +679,21 @@ dist-ssr
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Local appsettings
+appsettings.*.local.json
+
+# JetBrains Rider project files
+.idea/
+
+# EF Core bundle
+*.efbundle
+
+# Azure publish helper folders 
+Properties/ServiceDependencies/
+Properties/ServiceReferences/
+
+# .NET Public Directory
+**/publish_folder/
+
 .idea

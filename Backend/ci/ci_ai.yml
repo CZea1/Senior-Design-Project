@@ -1,0 +1,15 @@
+backend-ai-test:
+  stage: test
+  image: python:3.13
+  before_script:
+    - cd Backend/AI
+    - pip install -r requirements.txt
+  script:
+    - python -m pytest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "Backend/AI/**/*"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "Backend/AI/**/*"

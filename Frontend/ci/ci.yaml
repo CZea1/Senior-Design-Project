@@ -8,9 +8,9 @@ frontend-build:
     GOOGLE_APPLICATION_CREDENTIALS: $ARTIFACT_KEY
   script:
     - npm run build
+    - npm run build:win
     - |
       if [ "$CI_COMMIT_BRANCH" = "main" ]; then
-        npm run build:win
         cd ../ci
         npm install @google-cloud/storage
         node upload_artifact.js ../AgDrone/release/*/AgDrone-Linux-*.AppImage sdartifacts/main/AgDrone-Linux.AppImage

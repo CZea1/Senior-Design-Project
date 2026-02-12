@@ -1,11 +1,9 @@
-import { FormEvent, useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom';
+import {signIn} from './functions/authentication.ts';
 
 //CSS files
 import './css/App.css'
-
-//custom HTML types
-import Button from './Button'
 
 // Image assets
 //import flightPath from './assets/flightPath.jpg'
@@ -16,42 +14,31 @@ import androidLogo from './assets/android.webp'
 
 // API functions
 import api from './functions/APIRequests.ts';
+import Carousel from './fancy_animations/carousel.tsx';
 
 import MapInstance from './GoogleMapGen.tsx';
 
 function App() {
   return (
     <div className='routing'>
-    <BrowserRouter> {
-    <>
-    {/* Nav bar */}
-    <nav>
-      <Link to="/">Home</Link> |{" "}
-      <Link to="/login">Login</Link> |{" "}
-      <Link to="/flightPath">Flight Path</Link> |{" "}
-      <Link to="/cropHealth">Crop Health</Link> |{" "}
-      <Link to="/flightData">Flight Data</Link> |{" "}
-      <Link to="/cropPictures">Crop Pictures</Link>
-    </nav>
-
-    {/* Nav routes */}
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/flightPath" element={<FlightPath />} />
-      <Route path="/cropHealth" element={<CropHealth />} />
-      <Route path="/flightData" element={<FlightData />} />
-      <Route path="/cropPictures" element={<CropPictures />} />
-    </Routes>
-    </>
-    } </BrowserRouter>
+          {/* Nav bar */}
+          <nav>
+            <Link to="/">Home</Link> |{" "}
+            <Link to="/flightPath">Flight Path</Link> |{" "}
+            <Link to="/cropHealth">Crop Health</Link> |{" "}
+            <Link to="/flightData">Flight Data</Link> |{" "}
+            <Link to="/cropPictures">Crop Pictures</Link> |{" "}
+            <Link to="/dataTransfer">Data Transfer</Link>
+            <br />
+            <Link to="/login">Login</Link>
+          </nav>
     </div>
   );
 }
 
 export default App;
 
-function HomePage() {
+export function HomePage() {
   return (
     <>
     <img src={androidLogo} className="androidLogo" alt="Android logo" />
@@ -86,34 +73,38 @@ function HomePage() {
   );
 }
 
-function Login() {
+export function Login() {
+  let username: Buffer<ArrayBufferLike>;
+  let password: Buffer<ArrayBufferLike>;
+
+  const onSubmit = async () => {
+    console.log(Electron.safeStorage.decryptString(username), Electron.safeStorage.decryptString(password));
+    signIn(Electron.safeStorage.decryptString(username), Electron.safeStorage.decryptString(password));
+  };
+
   return (
     <>
     <h1>Login page</h1>
-    <form method="POST" onSubmit={submitUsernamePassword}>
+    <form method="POST" onSubmit={onSubmit}>
       <div className="usernamePassword" style={{marginBottom: "4px"}}>
       <label>
-        <input name="username" placeholder="Username" />
+        <input name="username/email" placeholder="Username/Email" onChange={e => (username = Electron.safeStorage.encryptString(e.target.value))} />
         <br></br>
-        <input type="password" name="password" placeholder="Password" />
+        <input type="password" name="password" placeholder="Password" onChange={e => (password = Electron.safeStorage.encryptString(e.target.value))} />
         <br></br>
       </label>
       </div>
 
-      <Button size="medium" onClick={() => {}}>
+      <button type="submit">
         Submit
-      </Button>
+      </button>
 
     </form>
     </>
   );
-
-  function submitUsernamePassword(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-  }
 }
 
-function FlightPath() {
+export function FlightPath() {
   return (
     <>
     <h1>Field and Flight information</h1>
@@ -122,7 +113,7 @@ function FlightPath() {
   );
 }
 
-function CropHealth() {
+export function CropHealth() {
   return (
     <>
     <h1>Crop Health Page</h1>
@@ -130,7 +121,7 @@ function CropHealth() {
   );
 }
 
-function FlightData() {
+export function FlightData() {
   const [flightDataState, setFlightDataState] = useState<any>();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -160,16 +151,28 @@ function FlightData() {
       <h2>Flight 1</h2>
       {loading && <p>Loading...</p>}
       {!loading && error && <p>Error: {error}</p>}
-      {!loading && !error && flightDataState && <p>{ flightDataState }</p>}
+      {!loading && !error && flightDataState && <pre>{ JSON.stringify(flightDataState, null, 2) }</pre>}
     </div>
     </>
   );
 }
 
-function CropPictures() {
+export function CropPictures() {
   return (
     <>
     <h1>Crop Pictures Page</h1>
+
+    <div style={{ height: '600px', position: 'relative' }}>
+      <Carousel
+        baseWidth={900}
+        autoplay={false}
+        autoplayDelay={0}
+        pauseOnHover={true}
+        loop={false}
+        round={false}
+      />
+    </div>
+
     </>
   );
 }

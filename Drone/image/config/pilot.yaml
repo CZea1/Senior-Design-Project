@@ -10,9 +10,14 @@ device:
 image:
   root_part_size: 200%
   name: pilot
+data_partition: 
+  root_size: 8G
+  label: DATA
+  mount_point: /data
 layer:
   user: nopass
   app: pilot
+  data: data_partition
 pilot: {}
 nopass:
   pass: "%password%"

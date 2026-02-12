@@ -1,0 +1,9 @@
+version: '3'
+
+includes:
+  api:
+    taskfile: ./AutomationDrone.Backend/Taskfile.yml
+    dir: ./AutomationDrone.Backend
+  ai:
+    taskfile: ./AI/Taskfile.yml
+    dir: ./AI

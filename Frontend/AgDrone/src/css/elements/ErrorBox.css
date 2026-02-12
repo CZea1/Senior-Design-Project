@@ -1,0 +1,21 @@
+div.error {
+    border-radius: 8px;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: #8B0000;
+    border: 1px solid #FF0000;
+    width: fit-content;
+    padding: 0px 16px 16px 16px;
+    text-align: center;
+}
+
+div.error h3 {
+    color: white;
+    margin: 0;
+    font-size: 1.5em;
+}
+
+div.error p {
+    color: #ffcccc;
+    margin: 8px 0 0 0;
+}
