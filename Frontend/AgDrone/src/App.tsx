@@ -17,7 +17,7 @@ import androidLogo from './assets/android.webp'
 // API functions
 import api from './functions/APIRequests.ts';
 
-import MapView from "./MapView.tsx";
+import MapInstance from './GoogleMapGen.tsx';
 
 function App() {
   return (
@@ -116,8 +116,8 @@ function Login() {
 function FlightPath() {
   return (
     <>
-    <h1>Flight Path Page, Google Maps implementation here?</h1>
-    <MapView />
+    <h1>Field and Flight information</h1>
+    <MapInstance />
     </>
   );
 }
