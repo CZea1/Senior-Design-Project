@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useMemo, useRef } from "react";
-import { DrawingManager, GoogleMap, LoadScriptNext, Marker } from "@react-google-maps/api";
+import { GoogleMap, LoadScriptNext, Marker } from "@react-google-maps/api";
 
 const containerStyle = {
   width: "100%",
@@ -117,7 +117,6 @@ const MapInstance: React.FC = () => {
     const bounds = getFieldBounds(edges);
     const gridLines: google.maps.Polyline[] = [];
     const gridSpacingMeters = 50;
-    const mapCenter = mapInstance.getCenter()!;
 
     const spherical = window.google.maps.geometry.spherical;
     const poly = window.google.maps.geometry.poly;
