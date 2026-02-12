@@ -1,4 +1,4 @@
-export function CropPicturesPage() {
+export function CropPicturesPage() { //carousel component will take place just for now. No need to work on this page until API integration is ready
   return (
     <div className="flex-grow bg-gray-50 min-h-screen p-6">
       <div className="max-w-4xl mx-auto">

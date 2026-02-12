@@ -18,7 +18,7 @@ const getSeverityColor = (severity: string) => {
   }
 };
 
-export function Recommendations({ recommendations }: RecommendationsProps) {
+export function Recommendations({ recommendations }: RecommendationsProps) { //recommendations feature needs to be scrapped for now
   return (
     <div className="bg-white p-6 rounded-lg border border-gray-200">
       <h2 className="text-xl font-semibold text-gray-900 m-0 mb-4">Recommendations</h2>

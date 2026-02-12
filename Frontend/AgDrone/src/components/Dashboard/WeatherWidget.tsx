@@ -1,4 +1,4 @@
-type WeatherData = {
+type WeatherData = { //weather feature needs to be scrapped for now
   current: {
     temp: number;
     condition: string;

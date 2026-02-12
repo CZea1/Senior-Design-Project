@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "react"; //no need to work on this page until API integration is ready
 
 export function FlightDataPage() {
   const [flightDataState, setFlightDataState] =

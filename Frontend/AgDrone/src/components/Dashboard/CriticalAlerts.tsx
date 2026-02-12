@@ -22,7 +22,7 @@ const getSeverityColor = (severity: string) => {
   }
 };
 
-export function CriticalAlerts({ alerts }: CriticalAlertsProps) {
+export function CriticalAlerts({ alerts }: CriticalAlertsProps) { //critical alerts feature needs to be scrapped for now
   return (
     <div className="bg-white p-6 rounded-lg border border-gray-200">
       <div className="flex justify-between items-center mb-4">

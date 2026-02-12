@@ -1,4 +1,4 @@
-export function FlightPathPage() {
+export function FlightPathPage() { //z is working on this page
   return (
     <div className="flex-grow flex items-center justify-center bg-gray-50 min-h-screen">
       <div className="text-center">
