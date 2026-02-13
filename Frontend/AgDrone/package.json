@@ -14,10 +14,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aws-amplify/cli": "^14.2.5",
+    "@aws-amplify/ui-react": "^6.13.2",
     "@aws-sdk/client-cognito-identity": "^3.936.0",
     "@aws-sdk/client-s3": "^3.936.0",
     "@aws-sdk/credential-providers": "^3.936.0",
     "amazon-cognito-identity-js": "^6.3.16",
+    "amplify": "^0.0.11",
+    "aws-amplify": "^6.16.0",
     "aws-sdk": "^2.1692.0",
     "aws-sdk-apis": "^3.1.10",
     "axios": "^1.13.1",
@@ -25,7 +29,7 @@
     "buffer": "^6.0.3",
     "drivelist": "^12.0.2",
     "motion": "^12.23.24",
-    "oidc-client-ts": "^3.3.0",
+    "oidc-client-ts": "^3.4.1",
     "punycode": "^2.3.1",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",

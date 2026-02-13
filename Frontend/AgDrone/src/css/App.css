@@ -1,5 +1,6 @@
 #root {
-  max-width: 1280px;
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 2rem;
   padding-top: 0rem;
@@ -60,6 +61,11 @@
 
 .cropPicture.zoomed {
   cursor: zoom-out;
+}
+
+.login {
+  width: 100%;
+  aspect-ratio: 1 / 1;
 }
 
 /* Small screens: collapse to single column */
