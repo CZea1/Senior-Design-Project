@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom';
-import {signIn} from './functions/authentication.ts';
+import type { WithAuthenticatorProps } from '@aws-amplify/ui-react';
+import { withAuthenticator } from '@aws-amplify/ui-react';
+import '@aws-amplify/ui-react/styles.css';
 
 //CSS files
 import './css/App.css'
@@ -18,25 +20,24 @@ import Carousel from './fancy_animations/carousel.tsx';
 
 import MapInstance from './GoogleMapGen.tsx';
 
-function App() {
+
+export function App() {
   return (
     <div className='routing'>
           {/* Nav bar */}
           <nav>
-            <Link to="/">Home</Link> |{" "}
+            <Link to="/homePage">Home</Link> |{" "}
             <Link to="/flightPath">Flight Path</Link> |{" "}
             <Link to="/cropHealth">Crop Health</Link> |{" "}
             <Link to="/flightData">Flight Data</Link> |{" "}
             <Link to="/cropPictures">Crop Pictures</Link> |{" "}
             <Link to="/dataTransfer">Data Transfer</Link>
             <br />
-            <Link to="/login">Login</Link>
+            <Link to="/">Login</Link>
           </nav>
     </div>
   );
 }
-
-export default App;
 
 export function HomePage() {
   return (
@@ -73,36 +74,17 @@ export function HomePage() {
   );
 }
 
-export function Login() {
-  let username: Buffer<ArrayBufferLike>;
-  let password: Buffer<ArrayBufferLike>;
-
-  const onSubmit = async () => {
-    console.log(Electron.safeStorage.decryptString(username), Electron.safeStorage.decryptString(password));
-    signIn(Electron.safeStorage.decryptString(username), Electron.safeStorage.decryptString(password));
-  };
-
+export function Login({ signOut, user }: WithAuthenticatorProps) {
   return (
     <>
     <h1>Login page</h1>
-    <form method="POST" onSubmit={onSubmit}>
-      <div className="usernamePassword" style={{marginBottom: "4px"}}>
-      <label>
-        <input name="username/email" placeholder="Username/Email" onChange={e => (username = Electron.safeStorage.encryptString(e.target.value))} />
-        <br></br>
-        <input type="password" name="password" placeholder="Password" onChange={e => (password = Electron.safeStorage.encryptString(e.target.value))} />
-        <br></br>
-      </label>
-      </div>
-
-      <button type="submit">
-        Submit
-      </button>
-
-    </form>
+        <h1>Welcome, {user?.username}</h1>
+        <button onClick={signOut}>Sign Out</button>
     </>
   );
 }
+
+export default withAuthenticator(Login);
 
 export function FlightPath() {
   return (
