@@ -23,6 +23,7 @@ const MapInstance: React.FC = () => {
   const [address, setAddress] = useState("");
   const [mapCenter, setMapCenter] = useState(defaultCenter);
   const [loading, setLoading] = useState(false);
+  const [addressError, setAddressError] = useState(false);
 
   //Drawing state
   const [drawnPolygon, setDrawnPolygon] = useState<google.maps.Polygon | null>(null);
@@ -44,10 +45,12 @@ const MapInstance: React.FC = () => {
   const handleAddressSubmit = async () => {
     if(!address.trim()) return;
     setLoading(true);
+    setAddressError(false);
     try {
       const geocoder = new window.google.maps.Geocoder();
       geocoder.geocode({ address: address }, (results, status) => {
-        if (status === 'OK' && results && results[0]) {
+        if (status === 'OK' && results != null) {
+          console.log("Geocoding results:", results);
           const location = results[0].geometry.location;
           const newCenter = {
             lat: location.lat(),
@@ -55,16 +58,18 @@ const MapInstance: React.FC = () => {
           };
           setMapCenter(newCenter);
           setShowAddressModal(false);
+          setAddressError(false);
           console.log("Geocoded successfully", address, newCenter);
         } else {
           console.error('Geocode was not successful for the following reason: ' + status);
-          alert('Address not found. Please try again.');
+          console.log("Geocoding results:", results);
+          setAddressError(true);
         }
         setLoading(false);
       }); 
     } catch (error) {
       console.error("Error during geocoding:", error);
-      alert('An error occurred while trying to find the address.');
+      setAddressError(true);
       setLoading(false);
     }
   };
@@ -351,18 +356,30 @@ const MapInstance: React.FC = () => {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            zIndex: 1000
+            zIndex: 1000,
           }}>
             <div style={{
               backgroundColor: 'white',
               padding: '20px',
               borderRadius: '8px',
               minWidth: '300px',
-              maxWidth: '500px'
+              maxWidth: '500px',
             }}>
               <h3>Step 1: Enter Field Address</h3>
               <h4>Enter your Address, City, State, then ZipCode</h4>
               <p>Format like this: 123 Main St, Springfield IL, 62701</p>
+              {addressError && (
+                <div style={{
+                  backgroundColor: '#f8d7da',
+                  color: '#721c24',
+                  padding: '12px',
+                  marginBottom: '15px',
+                  borderRadius: '4px',
+                  border: '1px solid #f5c6cb'
+                }}>
+                  {'Address not found. Please try again.'}
+                </div>
+              )}
               <input
                 type="text"
                 value={address}
