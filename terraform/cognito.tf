@@ -2,6 +2,15 @@
 // Documentation: registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cognito_user_pool 
 resource "aws_cognito_user_pool" "users" {
   name = "users"
+  auto_verified_attributes   = [
+    "email",
+  ]
+
+  user_attribute_update_settings {
+    attributes_require_verification_before_update = [
+      "email",
+    ]
+  }
 }
 
 // App client that our software can use to interface with the user pool
