@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { DashboardHeader } from '../components/Dashboard/DashboardHeader';
 import { MetricsGrid } from '../components/Dashboard/MetricsGrid';
-import { CriticalAlerts } from '../components/Dashboard/CriticalAlerts';
+// import { CriticalAlerts } from '../components/Dashboard/CriticalAlerts';
 import { FieldOverview } from '../components/Dashboard/FieldOverview';
 import { ScheduledTasks } from '../components/Dashboard/ScheduledTasks';
-import { WeatherWidget } from '../components/Dashboard/WeatherWidget';
-import { Recommendations } from '../components/Dashboard/Recommendations';
+// import { WeatherWidget } from '../components/Dashboard/WeatherWidget';
+// import { Recommendations } from '../components/Dashboard/Recommendations';
 import { RecentActivity } from '../components/Dashboard/RecentActivity';
 import { HealthTrendChart } from '../components/Dashboard/HealthTrendChart';
 
@@ -22,11 +22,11 @@ export function Dashboard() {
     nextFlight: '2025-12-03'
   };
 
-  const criticalAlerts = [
-    { id: 1, field: 'South Field', type: 'Disease', severity: 'High' as const, message: 'Fungal infection detected in 3.8 acres', time: '2 hours ago' },
-    { id: 2, field: 'East Field', type: 'Irrigation', severity: 'Medium' as const, message: 'Water stress detected in northeast corner', time: '5 hours ago' },
-    { id: 3, field: 'North Field', type: 'Pest', severity: 'Medium' as const, message: 'Increased insect activity observed', time: '1 day ago' },
-  ];
+  // const criticalAlerts = [
+  //   { id: 1, field: 'South Field', type: 'Disease', severity: 'High' as const, message: 'Fungal infection detected in 3.8 acres', time: '2 hours ago' },
+  //   { id: 2, field: 'East Field', type: 'Irrigation', severity: 'Medium' as const, message: 'Water stress detected in northeast corner', time: '5 hours ago' },
+  //   { id: 3, field: 'North Field', type: 'Pest', severity: 'Medium' as const, message: 'Increased insect activity observed', time: '1 day ago' },
+  // ];
 
   const fieldSummaries = [
     { id: 'field-1', name: 'North Field', acres: 45, healthScore: 82, stressedAcres: 6, lastScan: '11/30', trend: 'up' as const},
@@ -43,11 +43,11 @@ export function Dashboard() {
     { id: 5, type: 'system', message: 'Drone maintenance scheduled', time: '2025-11-28 16:15', icon: '🔧' },
   ];
 
-  const recommendations = [
-    { id: 1, priority: 'High' as const, action: 'Apply fungicide to South Field affected areas', field: 'South Field' },
-    { id: 2, priority: 'Medium' as const, action: 'Increase irrigation system in East Field northease zone', field: 'East Field' },
-    { id: 3, priority: 'Low' as const, action: 'Monitor pest activity in North Field', field: 'North Field' },
-  ];
+  // const recommendations = [
+  //   { id: 1, priority: 'High' as const, action: 'Apply fungicide to South Field affected areas', field: 'South Field' },
+  //   { id: 2, priority: 'Medium' as const, action: 'Increase irrigation system in East Field northease zone', field: 'East Field' },
+  //   { id: 3, priority: 'Low' as const, action: 'Monitor pest activity in North Field', field: 'North Field' },
+  // ];
 
   const weatherData = {
     current: { temp: 72, condition: 'Partially Cloudy', humidity: 45, windSpeed: 8 },
@@ -126,15 +126,15 @@ export function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
             {/* Left Column */}
             <div className="flex flex-col gap-6">
-              <CriticalAlerts alerts={criticalAlerts} />
+              {/* <CriticalAlerts alerts={criticalAlerts} /> */}
               <FieldOverview fields={fieldSummaries} />
               <ScheduledTasks tasks={upcomingTasks} />
             </div>
 
             {/* Right Column */}
             <div className="flex flex-col gap-6">
-              <WeatherWidget weatherData={weatherData} />
-              <Recommendations recommendations={recommendations} />
+              {/* <WeatherWidget weatherData={weatherData} /> */}
+              {/* <Recommendations recommendations={recommendations} /> */}
               <RecentActivity activities={recentActivity} />
             </div>
           </div>
