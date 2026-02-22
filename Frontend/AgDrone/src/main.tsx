@@ -21,7 +21,7 @@ Amplify.configure({
       allowGuestAccess: true,
       // OPTIONAL - This is used when autoSignIn is enabled for Auth.signUp
       // 'code' is used for Auth.confirmSignUp, 'link' is used for email link verification
-      signUpVerificationMethod: 'link', // 'code' | 'link'
+      signUpVerificationMethod: 'code', // 'code' | 'link'
       
       //defines what fields the users use to signup and login with. By default it shows whatever field is first as the login field.
       loginWith: {
