@@ -1,10 +1,6 @@
 import React, { useCallback, useState, useMemo, useRef } from "react";
 import { GoogleMap, LoadScriptNext, Marker } from "@react-google-maps/api";
-
-const containerStyle = {
-  width: "100%",
-  height: "500px",
-};
+import "./css/MapGenStyling.css";
 
 const defaultCenter = {
   lat: 42.098475,
@@ -52,14 +48,10 @@ const MapInstance: React.FC = () => {
         if (status === 'OK' && results != null) {
           console.log("Geocoding results:", results);
           const location = results[0].geometry.location;
-          const newCenter = {
-            lat: location.lat(),
-            lng: location.lng()
-          };
-          setMapCenter(newCenter);
+          setMapCenter({lat: location.lat(), lng:location.lng()});
           setShowAddressModal(false);
           setAddressError(false);
-          console.log("Geocoded successfully", address, newCenter);
+          console.log("Geocoded successfully", address, mapCenter);
         } else {
           console.error('Geocode was not successful for the following reason: ' + status);
           console.log("Geocoding results:", results);
@@ -111,25 +103,32 @@ const MapInstance: React.FC = () => {
 
   //grid generation functions (from MapView)
   const getFieldBounds = (edges: Coordinate[]): google.maps.LatLngBounds => {
+    //Google Maps has a built in LatLngBounds class that we can use to easily get the bounding box of the field polygon. 
     const bounds = new window.google.maps.LatLngBounds();
+    //Go through all the edges and extend the bounds to include them. This will give us the smallest rectangle that contains
+    //the entire polygon, which we can use to generate our grid lines.
     edges.forEach(edge => {
       bounds.extend(new window.google.maps.LatLng(edge.lat, edge.lng));
     });
     return bounds;
   };
-
+  //This function generates a grid of lines spaced [gridSpacingMeters] meters apart within the bounding box of the field polygon, 
+  //then clips those lines to the polygon boundary. It uses the Google Maps Geometry library to check if points are inside the polygon and to compute distances and offsets for generating the grid.
   const generateAndClipGrid = (mapInstance: google.maps.Map, fieldPolygon: google.maps.Polygon, edges: Coordinate[]) => {
+    //instance variables
     const bounds = getFieldBounds(edges);
     const gridLines: google.maps.Polyline[] = [];
     const gridSpacingMeters = 50;
 
     const spherical = window.google.maps.geometry.spherical;
     const poly = window.google.maps.geometry.poly;
-
+    //This function takes a line (defined by an array of LatLng points) and clips it to the polygon boundary.
+    //It does this by checking points along the line at regular intervals and creating new line segments whenever the line crosses the polygon boundary.
     const clipAndDrawLine = (path: google.maps.LatLng[]) => {
       let currentPath: google.maps.LatLng[] = [];
       let drawing = false;
-
+      //Go through each segment of the line and check points along it to see if they are inside the polygon.
+      // If we are inside the polygon, we add points to the current path.
       for (let i = 0; i < path.length - 1; i++) {
         const start = path[i];
         const end = path[i + 1];
@@ -137,32 +136,40 @@ const MapInstance: React.FC = () => {
         const segmentLength = spherical.computeDistanceBetween(start, end);
         const numSubSegments = Math.ceil(segmentLength / 5);
         const subPath = [];
+        //checks how many sub-segments we need to create based on the length of the line segment and a fixed interval 
+        //which is 5 meters right now, then generates points along the line at those intervals.
         for (let j = 0; j <= numSubSegments; j++) {
           subPath.push(spherical.interpolate(start, end, j / numSubSegments));
         }
-
+        //this is the real check for if a line is inside polygon or not
         for (let j = 0; j < subPath.length; j++) {
           const point = subPath[j];
           const isInside = poly.containsLocation(point, fieldPolygon);
-
+          //If the point is inside the polygon and we are not currently drawing a line, we start a new line.
           if (isInside && !drawing) {
             currentPath = [point];
             drawing = true;
+            //If the point is inside and we are already drawing, we just add it to the current path.
           } else if (isInside && drawing) {
             currentPath.push(point);
+            //If the point is outside and we are currently drawing, we finish the current line and start a new one.
           } else if (!isInside && drawing) {
             currentPath.push(point);
+            //we push this cause it's a finished line at this point, added to map as Polyline
             gridLines.push(new window.google.maps.Polyline({
               path: currentPath,
               strokeColor: '#00FF00',
               strokeWeight: 1,
               map: mapInstance,
             }));
+            //resetting variables
             drawing = false;
             currentPath = [];
           }
         }
       }
+      //After processing all segments, if we are still drawing a line, we need to finish it by adding it to the map.
+      //Basically just an insurance check to make sure we finish what we start.
       if (drawing && currentPath.length > 0) {
         gridLines.push(new window.google.maps.Polyline({
           path: currentPath,
@@ -172,11 +179,12 @@ const MapInstance: React.FC = () => {
         }));
       }
     };
-
+    //These next two pieces of code generate the grid itself and apply it to the map.
+    //It uses the clipAndDrawLine function to ensure that grid lines are generated within the polygon only.
+    //Also uses the googleMaps bounds & geometry libaries to calculate offset and bounds.
     //vertical lines
     let lng = bounds.getSouthWest().lng();
-    let lineCount = 0;
-    while (lng < bounds.getNorthEast().lng() && lineCount < 100) {
+    while (lng < bounds.getNorthEast().lng()) {
       const path = [
         new window.google.maps.LatLng(bounds.getNorthEast().lat(), lng),
         new window.google.maps.LatLng(bounds.getSouthWest().lat(), lng),
@@ -187,13 +195,11 @@ const MapInstance: React.FC = () => {
         gridSpacingMeters,
         90
       ).lng();
-      lineCount++;
     }
-
+    //see above
     //horizontal lines
     let lat = bounds.getSouthWest().lat();
-    lineCount = 0;
-    while (lat < bounds.getNorthEast().lat() && lineCount < 100) {
+    while (lat < bounds.getNorthEast().lat()) {
       const path = [
         new window.google.maps.LatLng(lat, bounds.getNorthEast().lng()),
         new window.google.maps.LatLng(lat, bounds.getSouthWest().lng()),
@@ -204,7 +210,6 @@ const MapInstance: React.FC = () => {
         gridSpacingMeters,
         0
       ).lat();
-      lineCount++;
     }
 
     return gridLines;
@@ -346,37 +351,13 @@ const MapInstance: React.FC = () => {
       <>
         {/*Address Input Modal */}
         {showAddressModal && (
-          <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            zIndex: 1000,
-          }}>
-            <div style={{
-              backgroundColor: 'white',
-              padding: '20px',
-              borderRadius: '8px',
-              minWidth: '300px',
-              maxWidth: '500px',
-            }}>
+          
+            <div className="modal-content">
               <h3>Step 1: Enter Field Address</h3>
               <h4>Enter your Address, City, State, then ZipCode</h4>
               <p>Format like this: 123 Main St, Springfield IL, 62701</p>
               {addressError && (
-                <div style={{
-                  backgroundColor: '#f8d7da',
-                  color: '#721c24',
-                  padding: '12px',
-                  marginBottom: '15px',
-                  borderRadius: '4px',
-                  border: '1px solid #f5c6cb'
-                }}>
+                <div className="error-message">
                   {'Address not found. Please try again.'}
                 </div>
               )}
@@ -385,62 +366,39 @@ const MapInstance: React.FC = () => {
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Enter your field's approximate address..."
-                style={{
-                  width: '80%',
-                  padding: '10px',
-                  marginBottom: '10px',
-                  border: '1px solid #ccc',
-                  borderRadius: '4px'
-                }}
+                className="address-input"
                 onKeyPress={(e) => e.key === 'Enter' && handleAddressSubmit()}
               />
               <div>
                 <button
                   onClick={handleAddressSubmit}
                   disabled={loading || !address.trim()}
-                  style={{
-                    padding: '10px 20px',
-                    backgroundColor: '#007bff',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    marginRight: '10px',
-                    cursor: loading ? 'wait' : 'pointer'
-                  }}
+                  className="btn-primary"
                 >
                   {loading ? 'Loading...' : 'Submit'}
                 </button>
               </div>
             </div>
-          </div>
+          
         )}
 
         {/*Map with Drawing and Grid */}
         {!showAddressModal && (
           <>
             {/*integrated polygon confirmation */}
-            <div style={{ padding: '15px', backgroundColor: '#f8f9fa', marginBottom: '10px', borderRadius: '5px' }}>
+            <div className="control-panel">
               
-            {/*address Confirmation Section - ALWAYS VISIBLE for easy restart*/}
-              <div style={{ marginBottom: '15px', paddingBottom: '10px', borderBottom: '1px solid #ddd' }}>
-                <p style={{ margin: '5px 0', fontSize: '14px' }}>
+            {/*address Confirmation Section - always visible for easy restart*/}
+              <div className="address-section">
+                <p className="address-info">
                   <strong>Current Location:</strong> {address || 'Default Location'} 
-                  <span style={{ color: '#666', marginLeft: '10px' }}>
+                  <span className="address-coordinates">
                     (Lat: {mapCenter.lat.toFixed(6)}, Lng: {mapCenter.lng.toFixed(6)})
                   </span>
                 </p>
                 <button
                   onClick={handleAddressChange}
-                  style={{
-                    padding: '8px 16px',
-                    backgroundColor: '#ffc107',
-                    color: '#000',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    fontWeight: 'bold'
-                  }}
+                  className="btn-warning"
                 >
                   📍 Change Address
                 </button>
@@ -460,38 +418,19 @@ const MapInstance: React.FC = () => {
                 <>
                   <h4>Step 3: Confirm Your Field Boundary</h4>
                   <p><strong>Are you satisfied with the polygon you just drew?</strong></p>
-                  <p style={{ fontSize: '14px', color: '#666', marginBottom: '15px' }}>
+                  <p className="instruction-text">
                     The polygon defines your field boundary. The flight grid will be generated within this area.
                   </p>
                   <div>
                     <button
                       onClick={handlePolygonConfirmation}
-                      style={{
-                        padding: '12px 24px',
-                        backgroundColor: '#28a745',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '5px',
-                        cursor: 'pointer',
-                        marginRight: '15px',
-                        fontSize: '16px',
-                        fontWeight: 'bold'
-                      }}
+                      className="btn-success"
                     >
                       ✓ Yes, Keep This Polygon
                     </button>
                     <button
                       onClick={handlePolygonRejection}
-                      style={{
-                        padding: '12px 24px',
-                        backgroundColor: '#dc3545',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '5px',
-                        cursor: 'pointer',
-                        fontSize: '16px',
-                        fontWeight: 'bold'
-                      }}
+                      className="btn-danger"
                     >
                       ✗ No, Redraw Polygon
                     </button>
@@ -507,17 +446,7 @@ const MapInstance: React.FC = () => {
                   <div>
                     <button
                       onClick={handleGenerateGrid}
-                      style={{
-                        padding: '12px 24px',
-                        backgroundColor: '#28a745',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '5px',
-                        cursor: 'pointer',
-                        marginRight: '15px',
-                        fontSize: '16px',
-                        fontWeight: 'bold'
-                      }}
+                      className="btn-success"
                     >
                       Generate Flight Grid
                     </button>
@@ -533,25 +462,12 @@ const MapInstance: React.FC = () => {
                         gridLines.forEach(line => line.setMap(null));
                         setGridLines([]);
                       }}
-                      style={{
-                        padding: '12px 24px',
-                        backgroundColor: '#6c757d',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '5px',
-                        cursor: 'pointer',
-                        fontSize: '16px'
-                      }}
+                      className="btn-secondary"
                     >
                       Redraw Polygon
                     </button>
                     {showGrid && (
-                      <span style={{ 
-                        color: '#28a745', 
-                        fontWeight: 'bold', 
-                        marginLeft: '15px',
-                        fontSize: '16px'
-                      }}>
+                      <span className="success-message">
                         ✓ Grid Generated! ({gridLines.length} flight lines)
                       </span>
                     )}
@@ -561,7 +477,10 @@ const MapInstance: React.FC = () => {
             </div>
 
             <GoogleMap
-              mapContainerStyle={containerStyle}
+              mapContainerStyle={{
+                width: "100%",
+                height: "500px",
+              }}
               center={mapCenter}
               zoom={16}
               options={mapOptions}

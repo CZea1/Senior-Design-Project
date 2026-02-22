@@ -46,12 +46,10 @@ export function HomePage() {
 
     <h2>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h2>
 
-    <h1> <strong>AgDrone Android Control Panel </strong></h1>
+    <h1> <strong>AgDrone Control Panel </strong></h1>
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
-       
-        <img src="https://maps.googleapis.com/maps/api/staticmap?center=42.098475,-93.7352817&zoom=16&size=600x300&maptype=satellite&key=AIzaSyANr7MDydW8wWQI-uM_kqQqcW4J3jsjtRc"/>
       </Link>
 
       <Link to="/cropHealth">
