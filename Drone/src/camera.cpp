@@ -145,6 +145,8 @@ int main()
     const std::vector<std::unique_ptr<FrameBuffer>> &buffers = allocator->buffers(stream);
     std::vector<std::unique_ptr<Request>> requests;
 
+    std::cout << "here" << std::endl;
+
     // Fill the request vector by creating request amount from camera and associate each with a buffer 
     for (unsigned int i = 0; i < buffers.size(); ++i) {
         std::unique_ptr<Request> request = camera->createRequest();
@@ -165,12 +167,14 @@ int main()
 
         requests.push_back(std::move(request));
     }
+    std::cout << "here" << std::endl;
 
 
     // Camera emits the requestCompleted signal, for all the buffers that the request 
     // contains is done. Order is always same as queued in. Slot function is created to 
     // handle the signal 
     camera->requestCompleted.connect(requestComplete);
+    std::cout << "here" << std::endl;
 
 
     // Request queueing
