@@ -28,6 +28,7 @@ static void requestComplete(Request *request)
         
         // Print the frame sequence number with the bytes 
         std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesused: ";
+        std::cout << " buf: " << buffer;
 
         unsigned int nplane = 0;
         for (const FrameMetadata::Plane &plane : metadata.planes())
