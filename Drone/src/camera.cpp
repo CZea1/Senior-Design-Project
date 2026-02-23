@@ -28,7 +28,7 @@ static void requestComplete(Request *request)
         
         // Print the frame sequence number with the bytes 
         std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesused: ";
-        // std::cout << " buf: " << buffer;
+        std::cout << " buf: " << buffer;
 
         unsigned int nplane = 0;
         for (const FrameMetadata::Plane &plane : metadata.planes())
@@ -180,8 +180,8 @@ int main()
     // Request queueing
     // Start the camera and queue requests to be processed !
     camera->start();
-    // for (std::unique_ptr<Request> &request : requests)
-        // camera->queueRequest(request.get());
+    for (std::unique_ptr<Request> &request : requests)
+        camera->queueRequest(request.get());
 
     // There is another thread created on start so that it decouples from main  
     // We only need to respond to the signals generated, create an event loop so that 
