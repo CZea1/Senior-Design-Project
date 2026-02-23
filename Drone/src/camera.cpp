@@ -11,9 +11,9 @@ using namespace std::chrono_literals;
 // Global shared pointer varaible for callbacks 
 static std::shared_ptr<Camera> camera;
 
+// Event handling and callbacks
 static void requestComplete(Request *request)
 {
-    // Code to follow
     // Avoid processing invalid data, for the enum there is 
     if (request->status() == Request::RequestCancelled) return;
 
@@ -38,12 +38,31 @@ static void requestComplete(Request *request)
 
         std::cout << std::endl;
     }
+    
+    // Write image data to disk
+    // // Create new filesink class, pref move this out of this function so it doesnt make new instance every time
+    // FileSink fs = new FileSink(camera, buffers);
+    // // There is .dng and .ppm, dng is compressed and ppm is raw idk which one to do ? Can just set empty and will choose default
+    // // const std::string pattern = ".dng";
+    // int ret = fs->setFilePattern();
+    // if (ret != 0) {
+    //     return -EINVAL;
+    // }
+    // // Configure, give it a cameraconfiguration
+
+    // if(ret = fs->configure(camera->) < 0) return ret;
+
+    // // Map buffer, give it a framebuffer
+
+    // // Process request, give it a request
+
+    // // Write a buffer, give it a stream, framebuffer, and controllist
+
 
     // Can now reuse and requeue again  
     request->reuse(Request::ReuseBuffers);
     camera->queueRequest(request);
 
-    return;
 }
 
 int main()
@@ -61,8 +80,7 @@ int main()
     // They are accessible by index 
     auto cameras = cm->cameras();
     if (cameras.empty()) {
-        std::cout << "No cameras were identified on the system."
-                << std::endl;
+        std::cout << "No cameras were identified on the system." << std::endl;
         cm->stop();
         return EXIT_FAILURE;
     }
@@ -92,8 +110,8 @@ int main()
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ? 4056 x 3040
-    streamConfig.size.width = 4056;
-    streamConfig.size.height = 3040;
+    streamConfig.size.width = 2560;
+    streamConfig.size.height = 1440;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
@@ -148,7 +166,6 @@ int main()
     }
 
 
-    // Event handling and callbacks
     // Camera emits the requestCompleted signal, for all the buffers that the request 
     // contains is done. Order is always same as queued in. Slot function is created to 
     // handle the signal 
