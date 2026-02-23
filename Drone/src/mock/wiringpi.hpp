@@ -6,9 +6,7 @@
  *  used on any platform besides the Pi. It's used in tests to simulate data 
  *  transmitted over serial. Real WiringPi gets used on the Pi.
  */
-#ifndef _MOCK_WIRINGPI_HPP
-
-#define _MOCK_WIRINGPI_HPP
+#pragma once
 
 #include <queue>
 #include <cstdio>
@@ -25,5 +23,3 @@ void serialPutchar(const int fd, const unsigned char c);
 void serialPuts(const int fd, const char *s);
 void serialPrintf(const int fd, const char *format, ...);
 int serialDataAvail(const int fd);
-
-#endif

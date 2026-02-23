@@ -22,3 +22,13 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
   // You can expose other APTs you need here.
   // ...
 })
+
+contextBridge.exposeInMainWorld('fs', {
+  readFile: (path: string, encoding?: string) => ipcRenderer.invoke('fs:readFile', path, encoding),
+  writeFile: (path: string, data: string, encoding?: string) => ipcRenderer.invoke('fs:writeFile', path, data, encoding),
+  listFiles: (path: string) => ipcRenderer.invoke('fs:listFiles', path),
+});
+
+contextBridge.exposeInMainWorld('drivelist', {
+  list: () => ipcRenderer.invoke('drivelist:list'),
+});

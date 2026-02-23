@@ -1,0 +1,37 @@
+version: '3'
+
+tasks:
+  setup-venv:
+    desc: "Create a venv"
+    cmds:
+      - test -d .venv || python3 -m venv .venv
+
+  install:
+    desc: "Install requirements into venv"
+    deps: [setup-venv]
+    cmds:
+      - .venv/bin/pip install -r requirements.txt
+
+  run:
+    desc: "Run the worker"
+    deps: [install]
+    cmds:
+      - .venv/bin/python -m droneai
+
+  test:
+    desc: "Run tests"
+    deps: [install]
+    cmds:
+      - PYTHONPATH=. .venv/bin/pytest -q
+
+  clean:
+    desc: "Remove build files"
+    cmds:
+      - find . -type d -name "__pycache__" -exec rm -r {} + || true
+      - find . -type f -name "*.pyc" -delete || true
+      - rm -r .pytest_cache || true
+      - rm -r .venv || true
+
+  rebuild:
+    desc: "Clean, install and run tests"
+    deps: [clean, install, test]

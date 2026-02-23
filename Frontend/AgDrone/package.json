@@ -9,16 +9,38 @@
     "build:win": "tsc && vite build && electron-builder --win",
     "build:linux": "tsc && vite build && electron-builder --linux",
     "build:mac": "tsc && vite build && electron-builder --mac",
+    "postinstall": "electron-builder install-app-deps",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aws-amplify/cli": "^14.2.5",
+    "@aws-amplify/ui-react": "^6.13.2",
+    "@aws-sdk/client-cognito-identity": "^3.936.0",
+    "@aws-sdk/client-s3": "^3.936.0",
+    "@aws-sdk/credential-providers": "^3.936.0",
+    "amazon-cognito-identity-js": "^6.3.16",
+    "amplify": "^0.0.11",
+    "aws-amplify": "^6.16.0",
+    "aws-sdk": "^2.1692.0",
+    "aws-sdk-apis": "^3.1.10",
     "axios": "^1.13.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-router-dom": "^7.9.5"
+    "bcrypt": "^6.0.0",
+    "buffer": "^6.0.3",
+    "drivelist": "^12.0.2",
+    "motion": "^12.23.24",
+    "oidc-client-ts": "^3.4.1",
+    "punycode": "^2.3.1",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "react-oidc-context": "^3.3.0",
+    "react-router-dom": "^7.9.5",
+    "uri-js": "^4.4.1"
   },
   "devDependencies": {
+    "@electron/rebuild": "^4.0.2",
+    "@types/bcrypt": "^6.0.0",
+    "@types/node": "^25.2.0",
     "@types/react": "^18.2.64",
     "@types/react-dom": "^18.2.21",
     "@typescript-eslint/eslint-plugin": "^7.1.1",
@@ -32,7 +54,9 @@
     "typescript": "^5.2.2",
     "vite": "^5.1.6",
     "vite-plugin-electron": "^0.28.6",
-    "vite-plugin-electron-renderer": "^0.14.5"
+    "vite-plugin-electron-renderer": "^0.14.5",
+    "vite-plugin-node-polyfills": "^0.25.0",
+    "webpack-cli": "^6.0.1"
   },
   "main": "dist-electron/main.js"
 }

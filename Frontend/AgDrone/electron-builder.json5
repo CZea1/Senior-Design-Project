@@ -40,5 +40,6 @@
     ],
     "artifactName": "${productName}-Linux-${version}.${ext}",
     "executableArgs": ["--no-sandbox"]
-  }
+  },
+  "npmRebuild": false
 }

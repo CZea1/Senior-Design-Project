@@ -2,6 +2,8 @@
 
 An agricultural autonomous drone project that collects and analyzes images of crop fields to gather insights on crop growth and health.
 
+## [Technical Docs](Docs/README.md)
+
 ## [Frontend](Frontend/)
 Compiles to desktop platforms (Windows, Mac, Linux) using Electron. Written with React + Vite.
 
@@ -21,10 +23,23 @@ Written in C++ and compiles to native architectures for testing, Raspberry Pi (w
 CI automatically builds Raspberry Pi images that can be flashed to the Pi onboard the drone for control.
 
 ## Artifacts
-The CI pipelines on this repository produce artifacts whenever code is merged into main. You can download them here:
-| Frontend: Windows | Frontend: Linux | Backend: Linux | Backend: Raspberry Pi | Raspberry Pi Pilot Image |
-|-------------------|-----------------|----------------|-----------------------|----|
-| [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe) | [Download](https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [See GitLab artifacts](https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main) | [Download](https://files.csenneff.com/sdartifacts/pilot.img) |
+<table>
+  <tr>
+    <th>Frontend: Windows</th>
+    <th>Frontend: Linux</th>
+    <th>Drone: Linux</th>
+    <th>Drone: Raspberry Pi</th>
+    <th>Raspberry Pi Image</th>
+  </tr>
+  <tr>
+    <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Windows.exe">Download</a></td>
+    <td><a href="https://storage.csenneff.dev/sdartifacts/main/AgDrone-Linux.AppImage">Download</a></td>
+    <td><a href="https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main">See GitLab artifacts</a></td>
+    <td><a href="https://git.ece.iastate.edu/sd/sdmay26-20/-/pipelines?page=1&scope=finished&ref=main">See GitLab artifacts</a></td>
+    <td><a href="https://storage.csenneff.dev/sdartifacts/main/pilot.img">Download</a></td>
+  </tr>
+</table>
+
 
 ## Dev Instructions
 Each of the subfolders of this project include a Taskfile which include some helpful targets you can use to run, build, and test each part of the project.

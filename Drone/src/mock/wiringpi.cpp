@@ -1,4 +1,4 @@
-#ifndef IS_PI
+#ifndef HAS_WIRINGPI
 
 #include <queue>
 #include <cstdio>

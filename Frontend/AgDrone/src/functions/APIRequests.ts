@@ -64,4 +64,14 @@ async function POSTRequest(userID: number, payload: unknown): Promise<any> {
   }
 }
 
-export default { GETRequest, GETRequestNoID, POSTRequest, GETTestEntry };
+async function SignUpUser(username: string, hashedPassword: string): Promise<any> {
+  try {
+    //TODO: this literally doesn't exist yet, so wait for the endpoint
+    const response = await axios.post(`${api}/signup`, { username, hashedPassword });
+    return response.data;
+  } catch (error: any) {
+    return Promise.reject(error);
+  }
+}
+
+export default { GETRequest, GETRequestNoID, POSTRequest, GETTestEntry, SignUpUser };
