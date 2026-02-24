@@ -27,19 +27,19 @@ static void requestComplete(Request *request)
         const FrameMetadata &metadata = buffer->metadata();
         
         // Print the frame sequence number with the bytes 
-        std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesused: ";
+        std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesread: ";
 
         // unsigned int nplane = 0;
         for (auto &plane : buffer->planes())
         {
             // std::cout << plane.bytesused;
-            ssize_t bytes_read;
-            char buf[1024];
-            while ((bytes_read = read(plane.fd.get(), buf, sizeof(buf) - 1)) > 0) {
-                // buffer[bytes_read] = '\\0';
+            ssize_t bytesread;
+            char buf[65536];
+            while ((bytesread = read(plane.fd.get(), buf, sizeof(buf) - 1)) > 0) {
+                // buffer[bytesread] = '\\0';
                 std::cout << buf;
             }
-            std::cout << bytes_read;
+            std::cout << bytesread;
             // if (++nplane < metadata.planes().size()) std::cout << "/";
         }
 
