@@ -35,7 +35,9 @@ static void requestComplete(Request *request)
             // std::cout << plane.bytesused;
             ssize_t bytes_read;
             char buf[1024];
+                std::cout << "almost in";
             while ((bytes_read = read(plane.fd.get(), buf, sizeof(buf) - 1)) > 0) {
+                std::cout << "never in";
                 // buffer[bytes_read] = '\\0';
                 std::cout << buf;
             }
