@@ -107,4 +107,16 @@ int serialDataAvail(const int fd) {
     return static_cast<int>(serial_read.size());
 }
 
+int wiringPiSetupGpio() {
+    return 0;
+}
+void pinMode(int pin, int mode) {
+    (void) pin;
+    (void) mode;
+}
+void digitalWrite(int pin, int value) {
+    (void) pin;
+    (void) value;
+}
+
 #endif

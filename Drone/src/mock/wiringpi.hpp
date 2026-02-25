@@ -13,6 +13,11 @@
 #include <cerrno>
 #include <cstdarg>
 
+#define LOW 0
+#define HIGH 1
+#define INPUT 0
+#define OUTPUT 1
+
 void mock_push_serial_data(char data);
 std::queue<char> &mock_get_serial_write();
 int serialOpen(const char *device, int baud);
@@ -23,3 +28,7 @@ void serialPutchar(const int fd, const unsigned char c);
 void serialPuts(const int fd, const char *s);
 void serialPrintf(const int fd, const char *format, ...);
 int serialDataAvail(const int fd);
+
+int wiringPiSetupGpio();
+void pinMode(int pin, int mode);
+void digitalWrite(int pin, int value);
