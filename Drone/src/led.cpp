@@ -2,7 +2,7 @@
 
 LED::LED(int pin) {
     this->pin = pin;
-    wiringPiSetupGpio();
+    wiringPiSetupPinType(WPI_PIN_BCM);
     pinMode(pin, OUTPUT);
     off();
 }

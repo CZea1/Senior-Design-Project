@@ -1,5 +1,7 @@
 #ifndef HAS_WIRINGPI
 
+#include "wiringpi.hpp"
+
 #include <queue>
 #include <cstdio>
 #include <cerrno>
@@ -107,7 +109,7 @@ int serialDataAvail(const int fd) {
     return static_cast<int>(serial_read.size());
 }
 
-int wiringPiSetupGpio() {
+int wiringPiSetupPinType(enum WPIPinType pinType) {
     return 0;
 }
 void pinMode(int pin, int mode) {

@@ -8,7 +8,7 @@ int main(int argc, char *argv[]) {
     (void) argv;
     std::cout << "Hello world!" << std::endl;
 
-    LED my_led(6);
+    LED my_led(25);
 
     std::cout << "LED is " << (my_led.state() ? "On" : "Off") << std::endl;;
 
