@@ -25,46 +25,26 @@ static void requestComplete(Request *request)
     for (auto bufferPair : buffers) {
         FrameBuffer *buffer = bufferPair.second;
         const FrameMetadata &metadata = buffer->metadata();
+        Span<const FrameBuffer::Plane> planes = buffer->planes();
+
+        std::cout << sizeof(planes) << std::endl;
         
         // Print the frame sequence number with the bytes 
         std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesread: ";
 
-        // unsigned int nplane = 0;
-        for (auto &plane : buffer->planes())
+        unsigned int nplane = 0;
+        for (const FrameMetadata::Plane &plane : metadata.planes())
         {
-            // std::cout << plane.bytesused;
-            ssize_t bytesread;
-            char buf[65536];
-            while ((bytesread = read(plane.fd.get(), buf, sizeof(buf) - 1)) > 0) {
-                // buffer[bytesread] = '\\0';
-                std::cout << buf;
-            }
-            std::cout << bytesread;
-            // if (++nplane < metadata.planes().size()) std::cout << "/";
+            std::cout << plane.bytesused;
+            if (++nplane < metadata.planes().size()) std::cout << "/";
         }
 
         std::cout << std::endl;
+
+        // Write image data to disk
+        // Take image from frame buffer
+        
     }
-    
-    // Write image data to disk
-    // // Create new filesink class, pref move this out of this function so it doesnt make new instance every time
-    // FileSink fs = new FileSink(camera, buffers);
-    // // There is .dng and .ppm, dng is compressed and ppm is raw idk which one to do ? Can just set empty and will choose default
-    // // const std::string pattern = ".dng";
-    // int ret = fs->setFilePattern();
-    // if (ret != 0) {
-    //     return -EINVAL;
-    // }
-    // // Configure, give it a cameraconfiguration
-
-    // if(ret = fs->configure(camera->) < 0) return ret;
-
-    // // Map buffer, give it a framebuffer
-
-    // // Process request, give it a request
-
-    // // Write a buffer, give it a stream, framebuffer, and controllist
-
 
     // Can now reuse and requeue again  
     request->reuse(Request::ReuseBuffers);
