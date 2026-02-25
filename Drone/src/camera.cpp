@@ -27,7 +27,7 @@ static void requestComplete(Request *request)
         const FrameMetadata &metadata = buffer->metadata();
         Span<const FrameBuffer::Plane> planes = buffer->planes();
 
-        std::cout << sizeof(planes) << std::endl;
+        std::cout << "size of planes: " << sizeof(planes) << std::endl;
         
         // Print the frame sequence number with the bytes 
         std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesread: ";
