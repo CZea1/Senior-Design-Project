@@ -30,7 +30,9 @@ static void writeData(FrameBuffer *buffer)
     // size_t length;
     ssize_t length, s;
     struct stat sb;
+    std::cout << "before path" << std::endl;
     char *path = NULL;
+    std::cout << "past path" << std::endl;
     for (const FrameBuffer::Plane &plane : planes)
     {
         // Retreive the static plane descriptors
@@ -57,13 +59,16 @@ static void writeData(FrameBuffer *buffer)
         addr = mmap(NULL, length + offset - pa_offset, PROT_READ, MAP_PRIVATE, pfd, pa_offset);
         if (addr == MAP_FAILED)
             perror("mmap");
+        std::cout << "mmap" << std::endl;
 
         if(snprintf(path, length + offset - pa_offset, "/media/images/image%d.bin", image_num) < 0)
             perror("sprintf");
+        std::cout << "snprintf" << std::endl;
 
         sdfd = open(path, O_RDWR | O_CREAT);
         if (sdfd == -1)
             perror("open");
+        std::cout << "open" << std::endl;
             
         s = write(sdfd, (char*)addr + offset - pa_offset, length);
         if (s != length) {
@@ -83,18 +88,23 @@ static void writeData(FrameBuffer *buffer)
 // Event handling and callbacks
 static void requestComplete(Request *request)
 {
+    std::cout << "entered requestcomplete" << std::endl;
     // Avoid processing invalid data, for the enum there is 
     if (request->status() == Request::RequestCancelled) return;
+    std::cout << "past request cancelled" << std::endl;
 
     // If request is good, create a map of frame buffer instances associated with the stream 
     // Iterating through the map inspects each completed buffer in the request and access metadata
     const std::map<const Stream *, FrameBuffer *> &buffers = request->buffers();
+    std::cout << "past map of buffers" << std::endl;
 
     // Get the metadata from each buffer which has capture status, timestamp, and bytes 
     for (auto bufferPair : buffers) {
         FrameBuffer *buffer = bufferPair.second;
         const FrameMetadata &metadata = buffer->metadata();
+        std::cout << "before write data" << std::endl;
         writeData(buffer);
+        std::cout << "after write data" << std::endl;
         
         // Print the frame sequence number with the bytes 
         std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesread: ";
@@ -195,8 +205,6 @@ int main()
     const std::vector<std::unique_ptr<FrameBuffer>> &buffers = allocator->buffers(stream);
     std::vector<std::unique_ptr<Request>> requests;
 
-    std::cout << "why" << std::endl;
-
     // Fill the request vector by creating request amount from camera and associate each with a buffer 
     for (unsigned int i = 0; i < buffers.size(); ++i) {
         std::unique_ptr<Request> request = camera->createRequest();
@@ -217,14 +225,10 @@ int main()
         requests.push_back(std::move(request));
     }
 
-    std::cout << "why" << std::endl;
-
     // Camera emits the requestCompleted signal, for all the buffers that the request 
     // contains is done. Order is always same as queued in. Slot function is created to 
     // handle the signal 
     camera->requestCompleted.connect(requestComplete);
-
-    std::cout << "why" << std::endl;
 
     // Request queueing
     // Start the camera and queue requests to be processed !
