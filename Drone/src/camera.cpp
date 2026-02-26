@@ -21,7 +21,8 @@ static void writeData(FrameBuffer *buffer)
     // Obtain pixel data from memory
     // Get dmabuf file descriptors to map the plane memory and access its contents
     Span<const FrameBuffer::Plane> planes = buffer->planes();
-    int pfd, sdfd;
+    // int pfd, sdfd;
+    int pfd;
     void *addr;
     off_t offset, pa_offset;
     // size_t length;
@@ -54,8 +55,8 @@ static void writeData(FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             std::cout << "mmap failed" << std::endl;
 
-        sdfd = open("/media/images", O_RDWR);
-        s = write(sdfd, (char*)addr + offset - pa_offset, length);
+        // sdfd = open("/media/images", O_RDWR);
+        s = write(STDOUT_FILENO, (char*)addr + offset - pa_offset, length);
         if (s != length) {
             if (s == -1) {
                 std::cout << "write failed" << std::endl;
