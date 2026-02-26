@@ -2,6 +2,10 @@
 #include <iostream>
 #include <memory>
 #include <thread>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+
 
 #include <libcamera/libcamera.h>
 
@@ -10,6 +14,59 @@ using namespace std::chrono_literals;
 
 // Global shared pointer varaible for callbacks 
 static std::shared_ptr<Camera> camera;
+
+// Write image data to disk
+static void writeData(FrameBuffer *buffer) 
+{
+    // Obtain pixel data from memory
+    // Get dmabuf file descriptors to map the plane memory and access its contents
+    Span<const FrameBuffer::Plane> planes = buffer->planes();
+    int pfd, sdfd;
+    void *addr;
+    off_t offset, pa_offset;
+    // size_t length;
+    ssize_t length, s;
+    struct stat sb;
+    for (const FrameBuffer::Plane &plane : planes)
+    {
+        // Retreive the static plane descriptors
+        pfd = plane.fd.get();
+        if (pfd == -1)
+            std::cout << "File descriptor returned invalid on retreival" << std::endl;
+
+        // To obtain the file size
+        if (fstat(pfd, &sb) == -1)
+            std::cout << "File descriptor returned invalid file size" << std::endl;
+
+        offset = plane.offset;
+        pa_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
+        // Offset for mmap() must be page alligned 
+
+        if (offset >= sb.st_size) 
+            std::cout << "Offset is past end of file" << std::endl;
+        
+        length = plane.length;
+        if (offset + length > sb.st_size)
+            length = sb.st_size - offset;
+            // Can't display bytes past end of file
+
+        addr = mmap(NULL, length + offset - pa_offset, PROT_READ, MAP_PRIVATE, pfd, pa_offset);
+        if (addr == MAP_FAILED)
+            std::cout << "mmap failed" << std::endl;
+
+        sdfd = open("/dev/mmcblk0/mmcblk0p2", O_RDWR);
+        s = write(sdfd, (char*)addr + offset - pa_offset, length);
+        if (s != length) {
+            if (s == -1) {
+                std::cout << "write failed" << std::endl;
+            }
+
+            std::cout << "partial write" << std::endl;
+        }
+
+        munmap(addr, length + offset - pa_offset);
+    }
+}
 
 // Event handling and callbacks
 static void requestComplete(Request *request)
@@ -25,9 +82,7 @@ static void requestComplete(Request *request)
     for (auto bufferPair : buffers) {
         FrameBuffer *buffer = bufferPair.second;
         const FrameMetadata &metadata = buffer->metadata();
-        Span<const FrameBuffer::Plane> planes = buffer->planes();
-
-        std::cout << "size of planes: " << sizeof(planes) << std::endl;
+        writeData(buffer);
         
         // Print the frame sequence number with the bytes 
         std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesread: ";
@@ -40,9 +95,6 @@ static void requestComplete(Request *request)
         }
 
         std::cout << std::endl;
-
-        // Write image data to disk
-        // Take image from frame buffer
         
     }
 
