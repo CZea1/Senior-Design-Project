@@ -6,6 +6,8 @@
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <format>
+#include <filesystem>
+#include <fstream>
 
 
 #include <libcamera/libcamera.h>
@@ -16,6 +18,18 @@ using namespace std::chrono_literals;
 // Global shared pointer varaible for callbacks 
 static std::shared_ptr<Camera> camera;
 static int image_num;
+
+// Create a file to write to and enable permissions
+static void createFile(std::string path)
+{
+    std::ofstream(path).close();
+
+    try {
+        std::filesystem::permissions(path, std::filesystem::perms::all);
+    } catch (const std::filesystem::filesystem_error& e) {
+        std::cerr << "Error changing perms: " << e.what() << std::endl;
+    }
+}
 
 // Write image data to disk
 static void writeData(FrameBuffer *buffer) 
@@ -60,8 +74,9 @@ static void writeData(FrameBuffer *buffer)
             perror("mmap");
 
         path = std::format("/media/images/image{}.bin", image_num);
+        createFile(path);
 
-        sdfd = open(path.c_str(), O_RDWR | O_CREAT);
+        sdfd = open(path.c_str(), O_RDWR);
         if (sdfd == -1)
             perror("open");
             
