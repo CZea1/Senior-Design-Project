@@ -58,7 +58,9 @@ static void writeData(FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             perror("mmap");
 
-        sprintf(path, "/media/images/image%d.bin", image_num);
+        if(snprintf(path, length + offset - pa_offset, "/media/images/image%d.bin", image_num) < 0)
+            perror("sprintf");
+
         sdfd = open(path, O_RDWR | O_CREAT);
         if (sdfd == -1)
             perror("open");
