@@ -56,6 +56,9 @@ static void writeData(FrameBuffer *buffer)
             perror("mmap");
 
         sdfd = open("/media/images/image.bin", O_RDWR);
+        if (sdfd == -1)
+            perror("open");
+            
         s = write(sdfd, (char*)addr + offset - pa_offset, length);
         if (s != length) {
             if (s == -1) {
