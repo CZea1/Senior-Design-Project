@@ -33,18 +33,18 @@ static void writeData(FrameBuffer *buffer)
         // Retreive the static plane descriptors
         pfd = plane.fd.get();
         if (pfd == -1)
-            std::cout << "File descriptor returned invalid on retreival" << std::endl;
+            fprintf(stderr, "failed to retreive plane file descriptor\n");
 
         // To obtain the file size
         if (fstat(pfd, &sb) == -1)
-            std::cout << "File descriptor returned invalid file size" << std::endl;
+            perror("fstst\n");
 
         offset = plane.offset;
         pa_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
         // Offset for mmap() must be page alligned 
 
         if (offset >= sb.st_size) 
-            std::cout << "Offset is past end of file" << std::endl;
+            fprintf(stderr, "offset is past end of file\n");
         
         length = plane.length;
         if (offset + length > sb.st_size)
@@ -53,16 +53,16 @@ static void writeData(FrameBuffer *buffer)
 
         addr = mmap(NULL, length + offset - pa_offset, PROT_READ, MAP_PRIVATE, pfd, pa_offset);
         if (addr == MAP_FAILED)
-            std::cout << "mmap failed" << std::endl;
+            perror("mmap");
 
         sdfd = open("/media/images/image.bin", O_RDWR);
         s = write(sdfd, (char*)addr + offset - pa_offset, length);
         if (s != length) {
             if (s == -1) {
-                std::cout << "write failed" << std::endl;
+                perror("write");
             }
 
-            std::cout << "partial write" << std::endl;
+            fprintf(stderr, "partial write\n");
         }
 
         munmap(addr, length + offset - pa_offset);
