@@ -14,6 +14,7 @@ using namespace std::chrono_literals;
 
 // Global shared pointer varaible for callbacks 
 static std::shared_ptr<Camera> camera;
+static int image_num;
 
 // Write image data to disk
 static void writeData(FrameBuffer *buffer) 
@@ -30,7 +31,6 @@ static void writeData(FrameBuffer *buffer)
     ssize_t length, s;
     struct stat sb;
     char *path = NULL;
-    int image_num = 0;
     for (const FrameBuffer::Plane &plane : planes)
     {
         // Retreive the static plane descriptors
@@ -76,6 +76,7 @@ static void writeData(FrameBuffer *buffer)
         munmap(addr, length + offset - pa_offset);
         // num_planes++;
     }
+    image_num++;
     // std::cout << "num_planes: " << num_planes << std::endl;
 }
 
@@ -224,6 +225,7 @@ int main()
 
     // Request queueing
     // Start the camera and queue requests to be processed !
+    image_num = 0;
     camera->start();
     for (std::unique_ptr<Request> &request : requests)
         camera->queueRequest(request.get());
@@ -232,7 +234,7 @@ int main()
     // We only need to respond to the signals generated, create an event loop so that 
     // it will start capturing when the user wants to take an image.
     // For now to stop immediate termination, just pause for three seconds
-    std::this_thread::sleep_for(100ms);
+    std::this_thread::sleep_for(3000ms);
     // For example can potentially hold the thread until we get to waypoint
     // Capture a frame or a couple ? so we get a good frame that the front end can choose the 
     // best one. Hold thread again until next request. USE SIGNALS
