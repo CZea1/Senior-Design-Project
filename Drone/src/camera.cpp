@@ -54,7 +54,7 @@ static void writeData(FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             std::cout << "mmap failed" << std::endl;
 
-        sdfd = open("/dev/mmcblk0/mmcblk0p2", O_RDWR);
+        sdfd = open("/media/images", O_RDWR);
         s = write(sdfd, (char*)addr + offset - pa_offset, length);
         if (s != length) {
             if (s == -1) {
