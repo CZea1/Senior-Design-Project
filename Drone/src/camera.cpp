@@ -21,7 +21,7 @@ static void writeData(FrameBuffer *buffer)
     // Obtain pixel data from memory
     // Get dmabuf file descriptors to map the plane memory and access its contents
     Span<const FrameBuffer::Plane> planes = buffer->planes();
-    int num_planes = 0;
+    // int num_planes = 0;
     int pfd, sdfd;
     // int pfd;
     void *addr;
@@ -29,6 +29,7 @@ static void writeData(FrameBuffer *buffer)
     // size_t length;
     ssize_t length, s;
     struct stat sb;
+    int image_num = 0;
     for (const FrameBuffer::Plane &plane : planes)
     {
         // Retreive the static plane descriptors
@@ -56,7 +57,7 @@ static void writeData(FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             perror("mmap");
 
-        sdfd = open("/media/images/image.bin", O_RDWR);
+        sdfd = open("/media/images/image" + image_num + ".bin", O_RDWR | O_CREAT);
         if (sdfd == -1)
             perror("open");
             
@@ -65,14 +66,14 @@ static void writeData(FrameBuffer *buffer)
             if (s == -1) {
                 perror("write");
             }
-
             std::cerr << "partial write\n" << std::endl;
         }
 
         munmap(addr, length + offset - pa_offset);
-        num_planes++;
+        image_num++;
+        // num_planes++;
     }
-    std::cout << "num_planes: " << num_planes << std::endl;
+    // std::cout << "num_planes: " << num_planes << std::endl;
 }
 
 // Event handling and callbacks
