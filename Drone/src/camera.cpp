@@ -72,7 +72,7 @@ static void writeData(FrameBuffer *buffer)
         munmap(addr, length + offset - pa_offset);
         num_planes++;
     }
-    std::out << "num_planes: " << num_planes << std::endl;
+    std::cout << "num_planes: " << num_planes << std::endl;
 }
 
 // Event handling and callbacks
