@@ -17,7 +17,7 @@ export function Root() {
     { to: '/cropPictures', label: 'Pictures' },
   ] as const;
 
-  return (
+  return ( // merge only nav bar so far
     <div className="w-full min-h-auto flex flex-col">
       {/* Navigation Bar */}
       <nav className="bg-white px-6 py-4 border-b border-gray-200 sticky top-0 z-50 w-full">
