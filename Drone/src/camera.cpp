@@ -22,8 +22,9 @@ static int image_num;
 // Create a file to write to and enable permissions
 static void createFile(std::string path)
 {
-    std::ofstream(path).close();
-
+    std::ofstream(path) << "";
+    // std::filesystem::perms current_perms = std::filesystem::status(path).permissions();
+    // std::cout << "Current permissions: " << current_perms << std::endl;
     try {
         std::filesystem::permissions(path, std::filesystem::perms::all);
     } catch (const std::filesystem::filesystem_error& e) {
