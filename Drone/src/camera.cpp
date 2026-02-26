@@ -33,7 +33,7 @@ static void writeData(FrameBuffer *buffer)
         // Retreive the static plane descriptors
         pfd = plane.fd.get();
         if (pfd == -1)
-            fprintf(stderr, "failed to retreive plane file descriptor\n");
+            std::cerr << "failed to retreive plane file descriptor\n" << std::endl;
 
         // To obtain the file size
         if (fstat(pfd, &sb) == -1)
@@ -44,7 +44,7 @@ static void writeData(FrameBuffer *buffer)
         // Offset for mmap() must be page alligned 
 
         if (offset >= sb.st_size) 
-            fprintf(stderr, "offset is past end of file\n");
+            std::cerr << "offset is past end of file\n" << std::endl;
         
         length = plane.length;
         if (offset + length > sb.st_size)
@@ -62,7 +62,7 @@ static void writeData(FrameBuffer *buffer)
                 perror("write");
             }
 
-            fprintf(stderr, "partial write\n");
+            std::cerr << "partial write\n" << std::endl;
         }
 
         munmap(addr, length + offset - pa_offset);
@@ -198,8 +198,7 @@ int main()
         int ret = request->addBuffer(stream, buffer.get());
         if (ret < 0)
         {
-            std::cerr << "Can't set buffer for request"
-                << std::endl;
+            std::cerr << "Can't set buffer for request" << std::endl;
             return ret;
         }
 
