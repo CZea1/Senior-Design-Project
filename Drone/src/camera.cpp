@@ -29,6 +29,7 @@ static void writeData(FrameBuffer *buffer)
     // size_t length;
     ssize_t length, s;
     struct stat sb;
+    char *path = NULL;
     int image_num = 0;
     for (const FrameBuffer::Plane &plane : planes)
     {
@@ -57,7 +58,8 @@ static void writeData(FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             perror("mmap");
 
-        sdfd = open("/media/images/image" + std::to_string(image_num) + ".bin", O_RDWR | O_CREAT);
+        sprintf(path, "/media/images/image%d.bin", image_num);
+        sdfd = open(path, O_RDWR | O_CREAT);
         if (sdfd == -1)
             perror("open");
             
