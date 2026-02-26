@@ -57,7 +57,7 @@ static void writeData(FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             perror("mmap");
 
-        sdfd = open("/media/images/image" + image_num + ".bin", O_RDWR | O_CREAT);
+        sdfd = open("/media/images/image" + std::to_string(image_num) + ".bin", O_RDWR | O_CREAT);
         if (sdfd == -1)
             perror("open");
             
