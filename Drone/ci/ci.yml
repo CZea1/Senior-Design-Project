@@ -55,7 +55,7 @@ drone-test:
       artifacts: true
   before_script:
     - apt update -qq
-    - apt install -y make libgtest-dev
+    - apt install -y make libgtest-dev libturbojpeg0
   script:
     - cd Drone/build
     - for f in *_test; do if [[ -x "$f" ]]; then ./"$f"; fi; done
