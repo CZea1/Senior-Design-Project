@@ -12,6 +12,7 @@
 static std::queue<char> serial_read;
 static std::queue<char> serial_write;
 static bool open = false;
+static void (*flush_callback)() = nullptr;
 
 void mock_push_serial_data(char data) {
     serial_read.push(data);
@@ -19,6 +20,10 @@ void mock_push_serial_data(char data) {
 
 std::queue<char> &mock_get_serial_write() {
     return serial_write;
+}
+
+void mock_set_flush_callback(void (*callback)()) {
+    flush_callback = callback;
 }
 
 int serialOpen(const char *device, int baud) {
@@ -53,6 +58,10 @@ void serialFlush(const int fd) {
     if (fd != 12 || !open) {
         perror("Invalid file descriptor");
         return;
+    }
+
+    if (flush_callback) {
+        flush_callback();
     }
 }
 

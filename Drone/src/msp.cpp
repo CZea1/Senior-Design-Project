@@ -123,4 +123,5 @@ void MSPMessage::send(int fd) {
         serialPutchar(fd, message[i]);
         if (errno != 0) MSP_MSG_FAIL("serial communication error");
     }
+    serialFlush(fd);
 }
