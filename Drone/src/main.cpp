@@ -11,7 +11,7 @@
 #endif
 
 int main(int argc, char *argv[]) {
-    
+    int fd;
     #ifdef HAS_WIRINGPI
     (void) argc;
     (void) argv;
@@ -30,11 +30,12 @@ int main(int argc, char *argv[]) {
         port = std::stoi(port_s);
     } catch (...) {
         std::cerr << "enter a port as the second argument" << std::endl;
+        return 1;
     }
 
     FakeUART tcp_uart(host, port);
     mock_set_flush_callback([&tcp_uart]() { tcp_uart.handle_flush(); });   
-    int fd = serialOpen("", 0);
+    fd = serialOpen("", 0);
     #endif
 
 
