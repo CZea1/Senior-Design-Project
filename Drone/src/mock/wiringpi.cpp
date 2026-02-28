@@ -8,11 +8,13 @@
 #include <cstdarg>
 #include <set>
 #include <map>
+#include <functional>
+#include <iostream>
 
 static std::queue<char> serial_read;
 static std::queue<char> serial_write;
 static bool open = false;
-static void (*flush_callback)() = nullptr;
+static std::function<void()> flush_callback = nullptr;
 
 void mock_push_serial_data(char data) {
     serial_read.push(data);
@@ -22,7 +24,7 @@ std::queue<char> &mock_get_serial_write() {
     return serial_write;
 }
 
-void mock_set_flush_callback(void (*callback)()) {
+void mock_set_flush_callback(std::function<void()> callback) {
     flush_callback = callback;
 }
 

@@ -16,7 +16,7 @@
 #include "mock/wiringpi.hpp"
 #endif
 
-#define MSP_MSG_FAIL(reason) throw std::runtime_error("MSP message failed to send: " reason)
+#define MSP_MSG_FAIL(reason) throw std::runtime_error("MSP error: " reason)
 
 // https://github.com/iNavFlight/inav/wiki/MSP-V2#crc_dvb_s2-example
 uint8_t calc_crc(uint8_t crc, unsigned char byte) {
@@ -46,7 +46,7 @@ MSPMessage::MSPMessage(int fd) {
     char header[8];
     for (int i = 0; i < 8; i++) {
         header[i] = serialGetchar(fd);
-        if (errno != 0) MSP_MSG_FAIL("serial communication error");
+        if (errno != 0) MSP_MSG_FAIL("serial communication error (header)");
     }
     // make a buffer for the data
     payload_size = static_cast<uint16_t>(static_cast<uint8_t>(header[6]) |
@@ -54,11 +54,11 @@ MSPMessage::MSPMessage(int fd) {
     payload = new uint8_t[payload_size];
     for (size_t i = 0; i < payload_size; i++) {
         payload[i] = serialGetchar(fd);
-        if (errno != 0) MSP_MSG_FAIL("serial communication error");
+        if (errno != 0) MSP_MSG_FAIL("serial communication error (payload)");
     }
     // grab the crc
     uint8_t target_crc = static_cast<uint8_t>(serialGetchar(fd));
-    if (errno != 0) MSP_MSG_FAIL("serial communication error");
+    if (errno != 0) MSP_MSG_FAIL("serial communication error (crc)");
 
     // validate header
     // magic: mspv2

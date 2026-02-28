@@ -4,7 +4,9 @@
 
 #include <string>
 #include <thread>
-
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
 
 class FakeUART {
     private:
@@ -12,7 +14,10 @@ class FakeUART {
     int port;
     bool stop_flag;
     std::thread recv_thread;
-    struct addrinfo info;
+    sockaddr_in conn_addr;
+    int sock;
+    char *recv_buf;
+    int recv_buf_size;
 
     public:
     FakeUART(std::string host, int port);
