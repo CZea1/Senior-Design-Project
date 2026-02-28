@@ -13,6 +13,8 @@
 int main(int argc, char *argv[]) {
     
     #ifdef HAS_WIRINGPI
+    (void) argc;
+    (void) argv;
     std::cerr << "real UART connection isn't set up yet" << std::endl;
     return 1;
     #else
@@ -32,9 +34,9 @@ int main(int argc, char *argv[]) {
 
     FakeUART tcp_uart(host, port);
     mock_set_flush_callback([&tcp_uart]() { tcp_uart.handle_flush(); });   
+    int fd = serialOpen("", 0);
     #endif
 
-    int fd = serialOpen("", 0);
 
     MSPMessage msg(MSPType::MSP_TYPE_REQ, MSPFunction::MSP_API_VERSION, 0);
     msg.send(fd);
