@@ -33,10 +33,6 @@ static int image_num;
 static void writeData(const FrameBuffer *buffer) 
 {
     // Obtain pixel data from memory, color space is YUV 4:2:0
-    // Get dmabuf file descriptors to map the plane memory and access its contents
-    // Try to see if can just bo buffer->planes() in the for loop
-    // Plane 0 is Y, 1 is U, and 2 is V
-    Span<const FrameBuffer::Plane> planes = buffer->planes();
     int pfd;
     int plane_num = 0;
     void *addr;
@@ -45,10 +41,11 @@ static void writeData(const FrameBuffer *buffer)
     struct stat sb;
     std::string path;
     JPEGWriter writer;
-    uint8_t *Y = nullptr;
-    uint8_t *U = nullptr;
-    uint8_t *V = nullptr;
-    for (const FrameBuffer::Plane &plane : planes)
+    char *planes[3] = {};
+
+    // Get dmabuf file descriptors to map the plane memory and access its contents
+    // Plane 0 is Y, 1 is U, and 2 is V
+    for (const FrameBuffer::Plane &plane : buffer->planes())
     {
         // Retreive the static plane descriptors
         pfd = plane.fd.get();
@@ -75,18 +72,10 @@ static void writeData(const FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             perror("mmap");
             
-        if (plane_num == Y_P) {
-            std::cout << "herro" << std::endl;
-            std::memcpy(Y, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
-            std::cout << "you died" << std::endl;
-            // s = write(Y, (char*)addr + offset - pa_offset, length);
-        }
-        else if (plane_num == U_P) 
-            std::memcpy(U, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
-            // s = write(U, (char*)addr + offset - pa_offset, length);
-        else if (plane_num == V_P)
-            std::memcpy(V, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
-            // s = write(V, (char*)addr + offset - pa_offset, length);
+        std::cout << "herro" << std::endl;
+        std::memcpy(planes[plane_num], static_cast<char *>(addr) + offset - pa_offset, length);
+        std::cout << "you died" << std::endl;
+        // s = write(Y, (char*)addr + offset - pa_offset, length);
 
         munmap(addr, length + offset - pa_offset);
         plane_num++;
@@ -94,7 +83,8 @@ static void writeData(const FrameBuffer *buffer)
     image_num++;
     path = std::format("/media/images/image{}.bin", image_num);
     std::cout << "wow" << std::endl;  
-    writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(Y), Y_STRIDE, reinterpret_cast<char *>(U), U_STRIDE, reinterpret_cast<char *>(V), V_STRIDE, path);
+    // writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(planes[Y_P]), Y_STRIDE, reinterpret_cast<char *>(planes[Y_P]), U_STRIDE, reinterpret_cast<char *>(planes[V_P]), V_STRIDE, path);
+    writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[Y_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     std::cout << "nope" << std::endl;  
 }
 
