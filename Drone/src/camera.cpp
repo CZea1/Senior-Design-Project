@@ -73,7 +73,10 @@ static void writeData(FrameBuffer *buffer)
             perror("mmap");
 
         path = std::format("/media/images/image{}.bin", image_num);
-        std::ofstream file(path);
+        std::ofstream file(path);   
+
+        if (!file.is_open()) 
+            std::cerr << "error open file, perms?" << std::endl;
 
         sdfd = open(path.c_str(), O_RDWR);
         if (sdfd == -1)
