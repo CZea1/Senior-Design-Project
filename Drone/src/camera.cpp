@@ -17,25 +17,26 @@ using namespace std::chrono_literals;
 
 // Global shared pointer varaible for callbacks 
 static std::shared_ptr<Camera> camera;
+// Global int variable for image number cuz im dumb and dont know what shared pointers are
 static int image_num;
 
 // Create a file to write to and enable permissions
 static void createFile(std::string path)
 {
     std::ofstream(path) << "";
-    // std::filesystem::perms current_perms = std::filesystem::status(path).permissions();
-    // std::cout << "Current permissions: " << current_perms << std::endl;
-    try {
-        std::filesystem::permissions(path, std::filesystem::perms::all);
-    } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Error changing perms: " << e.what() << std::endl;
-    }
+    std::filesystem::perms current_perms = std::filesystem::status(path).permissions();
+    std::cout << "Current permissions: " << current_perms << std::endl;
+    // try {
+    //     std::filesystem::permissions(path, std::filesystem::perms::all);
+    // } catch (const std::filesystem::filesystem_error& e) {
+    //     std::cerr << "Error changing perms: " << e.what() << std::endl;
+    // }
 }
 
 // Write image data to disk
 static void writeData(FrameBuffer *buffer) 
 {
-    // Obtain pixel data from memory
+    // Obtain pixel data from memory, color space is YUV 4:2:0
     // Get dmabuf file descriptors to map the plane memory and access its contents
     Span<const FrameBuffer::Plane> planes = buffer->planes();
     // int num_planes = 0;
