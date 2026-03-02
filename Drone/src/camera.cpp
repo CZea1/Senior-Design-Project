@@ -8,7 +8,17 @@
 #include <format>
 #include <filesystem>
 #include <fstream>
+#include <image.hpp>
 
+#define WIDTH 2560
+#define HEIGHT 1440
+#define Y_STRIDE WIDTH
+#define U_STRIDE WIDTH/2
+#define V_STRIDE WIDTH/2
+
+#define Y 0
+#define U 1
+#define V 2
 
 #include <libcamera/libcamera.h>
 
@@ -31,37 +41,39 @@ static int image_num;
 // }
 
 // Write image data to disk
-static void writeData(FrameBuffer *buffer) 
+static void writeData(const FrameBuffer *buffer) 
 {
     // Obtain pixel data from memory, color space is YUV 4:2:0
     // Get dmabuf file descriptors to map the plane memory and access its contents
+    // Try to see if can just bo buffer->planes() in the for loop
+    // Plane 0 is Y, 1 is U, and 2 is V
     Span<const FrameBuffer::Plane> planes = buffer->planes();
-    // int num_planes = 0;
-    int pfd, sdfd;
-    // int pfd;
+    int pfd;
+    int plane_num = 0;
     void *addr;
     off_t offset, pa_offset;
-    // size_t length;
     ssize_t length, s;
     struct stat sb;
     std::string path;
+    JPEGWriter writer;
+    char* Y, U, V;
     for (const FrameBuffer::Plane &plane : planes)
     {
         // Retreive the static plane descriptors
         pfd = plane.fd.get();
         if (pfd == -1)
-            std::cerr << "failed to retreive plane file descriptor\n" << std::endl;
+            std::cerr << "failed to retreive plane file descriptor" << std::endl;
 
         // To obtain the file size
         if (fstat(pfd, &sb) == -1)
-            perror("fstst\n");
+            perror("fstst");
 
         offset = plane.offset;
         pa_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
         // Offset for mmap() must be page alligned 
 
         if (offset >= sb.st_size) 
-            std::cerr << "offset is past end of file\n" << std::endl;
+            std::cerr << "offset is past end of file" << std::endl;
         
         length = plane.length;
         if (offset + length > sb.st_size)
@@ -71,30 +83,27 @@ static void writeData(FrameBuffer *buffer)
         addr = mmap(NULL, length + offset - pa_offset, PROT_READ, MAP_PRIVATE, pfd, pa_offset);
         if (addr == MAP_FAILED)
             perror("mmap");
-
-        path = std::format("/media/images/image{}.bin", image_num);
-        std::ofstream file(path);   
-
-        if (!file.is_open()) 
-            std::cerr << "error open file, perms?" << std::endl;
-
-        sdfd = open(path.c_str(), O_RDWR);
-        if (sdfd == -1)
-            perror("open");
             
-        s = write(sdfd, (char*)addr + offset - pa_offset, length);
+        if (plane_num == Y) 
+            s = write(Y, (char*)addr + offset - pa_offset, length);
+        else if (plane_num == U)
+            s = write(U, (char*)addr + offset - pa_offset, length);
+        else if (plane_num == V)
+            s = write(V, (char*)addr + offset - pa_offset, length);
+
         if (s != length) {
             if (s == -1) {
                 perror("write");
             }
-            std::cerr << "partial write\n" << std::endl;
+            std::cerr << "partial write" << std::endl;
         }
 
         munmap(addr, length + offset - pa_offset);
-        // num_planes++;
+        plane_num++;
     }
     image_num++;
-    // std::cout << "num_planes: " << num_planes << std::endl;
+    path = std::format("/media/images/image{}.bin", image_num);
+    writer(WIDTH, HEIGHT, Y, Y_STRIDE, U, U_STRIDE, V, V_STRIDE, path);
 }
 
 // Event handling and callbacks
@@ -247,8 +256,8 @@ int main()
     // There is another thread created on start so that it decouples from main  
     // We only need to respond to the signals generated, create an event loop so that 
     // it will start capturing when the user wants to take an image.
-    // For now to stop immediate termination, just pause for three seconds
-    std::this_thread::sleep_for(3000ms);
+    // For now to stop immediate termination, just pause for 0.1 seconds
+    std::this_thread::sleep_for(100ms);
     // For example can potentially hold the thread until we get to waypoint
     // Capture a frame or a couple ? so we get a good frame that the front end can choose the 
     // best one. Hold thread again until next request. USE SIGNALS
