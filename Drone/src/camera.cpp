@@ -75,12 +75,13 @@ static void writeData(const FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             perror("mmap");
             
-        if (plane_num == Y_P) 
+        if (plane_num == Y_P) {
             std::cout << "herro" << std::endl;
             std::memcpy(Y, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
             std::cout << "you died" << std::endl;
             // s = write(Y, (char*)addr + offset - pa_offset, length);
-        else if (plane_num == U_P)
+        }
+        else if (plane_num == U_P) 
             std::memcpy(U, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
             // s = write(U, (char*)addr + offset - pa_offset, length);
         else if (plane_num == V_P)
