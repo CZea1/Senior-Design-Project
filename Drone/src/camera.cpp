@@ -21,17 +21,14 @@ static std::shared_ptr<Camera> camera;
 static int image_num;
 
 // Create a file to write to and enable permissions
-static void createFile(std::string path)
-{
-    std::ofstream(path) << "";
-    std::filesystem::perms current_perms = std::filesystem::status(path).permissions();
-    std::cout << "Current permissions: " << current_perms << std::endl;
-    // try {
-    //     std::filesystem::permissions(path, std::filesystem::perms::all);
-    // } catch (const std::filesystem::filesystem_error& e) {
-    //     std::cerr << "Error changing perms: " << e.what() << std::endl;
-    // }
-}
+// static void createFile(std::string path)
+// {
+//     // try {
+//     //     std::filesystem::permissions(path, std::filesystem::perms::all);
+//     // } catch (const std::filesystem::filesystem_error& e) {
+//     //     std::cerr << "Error changing perms: " << e.what() << std::endl;
+//     // }
+// }
 
 // Write image data to disk
 static void writeData(FrameBuffer *buffer) 
@@ -76,7 +73,7 @@ static void writeData(FrameBuffer *buffer)
             perror("mmap");
 
         path = std::format("/media/images/image{}.bin", image_num);
-        createFile(path);
+        std::ofstream file(path);
 
         sdfd = open(path.c_str(), O_RDWR);
         if (sdfd == -1)
