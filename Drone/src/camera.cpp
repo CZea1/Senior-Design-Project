@@ -76,7 +76,9 @@ static void writeData(const FrameBuffer *buffer)
             perror("mmap");
             
         if (plane_num == Y_P) 
+            std::cout << "herro" << std::endl;
             std::memcpy(Y, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
+            std::cout << "you died" << std::endl;
             // s = write(Y, (char*)addr + offset - pa_offset, length);
         else if (plane_num == U_P)
             std::memcpy(U, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
@@ -90,7 +92,9 @@ static void writeData(const FrameBuffer *buffer)
     }
     image_num++;
     path = std::format("/media/images/image{}.bin", image_num);
+    std::cout << "wow" << std::endl;  
     writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(Y), Y_STRIDE, reinterpret_cast<char *>(U), U_STRIDE, reinterpret_cast<char *>(V), V_STRIDE, path);
+    std::cout << "nope" << std::endl;  
 }
 
 // Event handling and callbacks
