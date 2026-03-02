@@ -73,7 +73,7 @@ static void writeData(const FrameBuffer *buffer)
             perror("mmap");
             
         std::cout << "herro" << std::endl;
-        std::memcpy(planes[plane_num], static_cast<char *>(addr) + offset - pa_offset, length);
+        std::memcpy(planes[plane_num], addr + offset - pa_offset, length);
         std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
 
