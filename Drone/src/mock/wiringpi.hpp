@@ -13,6 +13,17 @@
 #include <cerrno>
 #include <cstdarg>
 
+#define LOW 0
+#define HIGH 1
+#define INPUT 0
+#define OUTPUT 1
+
+enum WPIPinType {
+    WPI_PIN_BCM = 1,
+    WPI_PIN_WPI,
+    WPI_PIN_PHYS
+};
+
 void mock_push_serial_data(char data);
 std::queue<char> &mock_get_serial_write();
 int serialOpen(const char *device, int baud);
@@ -23,3 +34,7 @@ void serialPutchar(const int fd, const unsigned char c);
 void serialPuts(const int fd, const char *s);
 void serialPrintf(const int fd, const char *format, ...);
 int serialDataAvail(const int fd);
+
+int wiringPiSetupPinType(enum WPIPinType pinType);
+void pinMode(int pin, int mode);
+void digitalWrite(int pin, int value);
