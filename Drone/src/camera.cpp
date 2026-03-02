@@ -68,12 +68,12 @@ static void writeData(const FrameBuffer *buffer)
             length = sb.st_size - offset;
             // Can't display bytes past end of file
 
-        addr = mmap(NULL, length + offset - pa_offset, PROT_READ, MAP_PRIVATE, pfd, pa_offset);
+        addr = mmap(nullptr, length + offset - pa_offset, PROT_READ, MAP_SHARED, pfd, pa_offset);
         if (addr == MAP_FAILED)
             perror("mmap");
             
         // std::cout << "herro" << std::endl;
-        std::memcpy(planes[plane_num], static_cast<uint8_t *>(addr) + offset - pa_offset, length);
+        std::memcpy(planes[plane_num], addr, length);
         std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
 
