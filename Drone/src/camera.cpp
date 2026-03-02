@@ -243,8 +243,8 @@ int main()
     // There is another thread created on start so that it decouples from main  
     // We only need to respond to the signals generated, create an event loop so that 
     // it will start capturing when the user wants to take an image.
-    // For now to stop immediate termination, just pause for 0.1 seconds
-    std::this_thread::sleep_for(100ms);
+    // For now to stop immediate termination, just pause for 0.5 seconds
+    std::this_thread::sleep_for(500ms);
     // For example can potentially hold the thread until we get to waypoint
     // Capture a frame or a couple ? so we get a good frame that the front end can choose the 
     // best one. Hold thread again until next request. USE SIGNALS
