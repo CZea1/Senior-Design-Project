@@ -30,7 +30,7 @@ void JPEGWriter::write(
         std::string path) {
     char *planes[] = {y, u, v};
     int strides[] = {y_stride, u_stride, v_stride};
-    uint64_t size = 0;
+    unsigned long size = 0;
 
     tjCompressFromYUVPlanes(
         compressor,
