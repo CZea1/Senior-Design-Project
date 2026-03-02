@@ -2,23 +2,22 @@
 #include <iostream>
 #include <memory>
 #include <thread>
+#include <cstring>
+#include <format>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <sys/mman.h>
-#include <format>
-#include <filesystem>
-#include <fstream>
 #include <image.hpp>
 
 #define WIDTH 2560
 #define HEIGHT 1440
 #define Y_STRIDE WIDTH
-#define U_STRIDE WIDTH/2
-#define V_STRIDE WIDTH/2
+#define U_STRIDE (WIDTH/2)
+#define V_STRIDE (WIDTH/2)
 
-#define Y 0
-#define U 1
-#define V 2
+#define Y_P 0
+#define U_P 1
+#define V_P 2
 
 #include <libcamera/libcamera.h>
 
@@ -29,16 +28,6 @@ using namespace std::chrono_literals;
 static std::shared_ptr<Camera> camera;
 // Global int variable for image number cuz im dumb and dont know what shared pointers are
 static int image_num;
-
-// Create a file to write to and enable permissions
-// static void createFile(std::string path)
-// {
-//     // try {
-//     //     std::filesystem::permissions(path, std::filesystem::perms::all);
-//     // } catch (const std::filesystem::filesystem_error& e) {
-//     //     std::cerr << "Error changing perms: " << e.what() << std::endl;
-//     // }
-// }
 
 // Write image data to disk
 static void writeData(const FrameBuffer *buffer) 
@@ -52,11 +41,13 @@ static void writeData(const FrameBuffer *buffer)
     int plane_num = 0;
     void *addr;
     off_t offset, pa_offset;
-    ssize_t length, s;
+    ssize_t length;
     struct stat sb;
     std::string path;
     JPEGWriter writer;
-    char* Y, U, V;
+    uint8_t *Y = nullptr;
+    uint8_t *U = nullptr;
+    uint8_t *V = nullptr;
     for (const FrameBuffer::Plane &plane : planes)
     {
         // Retreive the static plane descriptors
@@ -84,26 +75,22 @@ static void writeData(const FrameBuffer *buffer)
         if (addr == MAP_FAILED)
             perror("mmap");
             
-        if (plane_num == Y) 
-            s = write(Y, (char*)addr + offset - pa_offset, length);
-        else if (plane_num == U)
-            s = write(U, (char*)addr + offset - pa_offset, length);
-        else if (plane_num == V)
-            s = write(V, (char*)addr + offset - pa_offset, length);
-
-        if (s != length) {
-            if (s == -1) {
-                perror("write");
-            }
-            std::cerr << "partial write" << std::endl;
-        }
+        if (plane_num == Y_P) 
+            std::memcpy(Y, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
+            // s = write(Y, (char*)addr + offset - pa_offset, length);
+        else if (plane_num == U_P)
+            std::memcpy(U, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
+            // s = write(U, (char*)addr + offset - pa_offset, length);
+        else if (plane_num == V_P)
+            std::memcpy(V, static_cast<uint8_t *>(addr) + offset - pa_offset, length);
+            // s = write(V, (char*)addr + offset - pa_offset, length);
 
         munmap(addr, length + offset - pa_offset);
         plane_num++;
     }
     image_num++;
     path = std::format("/media/images/image{}.bin", image_num);
-    writer(WIDTH, HEIGHT, Y, Y_STRIDE, U, U_STRIDE, V, V_STRIDE, path);
+    writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(Y), Y_STRIDE, reinterpret_cast<char *>(U), U_STRIDE, reinterpret_cast<char *>(V), V_STRIDE, path);
 }
 
 // Event handling and callbacks
