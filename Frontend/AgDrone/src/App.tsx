@@ -8,7 +8,7 @@ import '@aws-amplify/ui-react/styles.css';
 import './css/App.css'
 
 // Image assets
-import flightPath from './assets/flightPath.jpg'
+//import flightPath from './assets/flightPath.jpg'
 import cropHealth from './assets/cropHealth.jpg'
 import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
@@ -17,6 +17,9 @@ import androidLogo from './assets/android.webp'
 // API functions
 import api from './functions/APIRequests.ts';
 import Carousel from './fancy_animations/carousel.tsx';
+
+import MapInstance from './GoogleMapGen.tsx';
+
 
 export function App() {
   return (
@@ -47,7 +50,6 @@ export function HomePage() {
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
-        <img src={flightPath} className="flightPath" alt="Flight Path" />
       </Link>
 
       <Link to="/cropHealth">
@@ -85,7 +87,8 @@ export default withAuthenticator(Login);
 export function FlightPath() {
   return (
     <>
-    <h1>Flight Path Page</h1>
+    <h1>Field and Flight information</h1>
+    <MapInstance />
     </>
   );
 }
