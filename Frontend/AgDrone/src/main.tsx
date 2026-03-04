@@ -7,6 +7,8 @@ import { DataTransfer, DataManagerProvider } from './pages/DataTransfer.tsx';
 import './css/index.css'
 import './functions/displaySizeVars'
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { defaultStorage } from 'aws-amplify/utils';
+import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito';
 
 Amplify.configure({
   Auth: {
@@ -34,6 +36,9 @@ Amplify.configure({
 
 // You can get the current config object
 const currentConfig = Amplify.getConfig();
+
+//set token storage to local storage
+cognitoUserPoolsTokenProvider.setKeyValueStorage(defaultStorage);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
