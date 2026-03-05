@@ -69,7 +69,7 @@ def process_drone_image(image_path, output_dir, tile_size=640):
 
 # --- RUN THE SCRIPT ---
 # Change this to the path of one of the images you downloaded
-input_image = "DJI_0098.jpg" 
+input_image = "DJI_0272.jpg" 
 output_folder = "Auto_Labeled_Dataset"
 
 process_drone_image(input_image, output_folder)
