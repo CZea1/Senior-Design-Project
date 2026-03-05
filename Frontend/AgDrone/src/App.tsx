@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import {signIn} from './functions/authentication.ts';
 
 //CSS files
@@ -17,18 +17,53 @@ import api from './functions/APIRequests.ts';
 import Carousel from './fancy_animations/carousel.tsx';
 
 function App() {
+  const location = useLocation();
+  
+  const isActive = (path: string) => {
+    return location.pathname === path;
+  };
+
+  const navLinks = [
+    { to: '/', label: 'Dashboard' },
+    { to: '/flightPath', label: 'Flight Path' },
+    { to: '/cropHealth', label: 'Crop Health' },
+    { to: '/flightData', label: 'Flight Data' },
+    { to: '/cropPictures', label: 'Pictures' },
+  ] as const;
+
   return (
     <div className='routing'>
-          {/* Nav bar */}
-          <nav>
-            <Link to="/">Home</Link> |{" "}
-            <Link to="/flightPath">Flight Path</Link> |{" "}
-            <Link to="/cropHealth">Crop Health</Link> |{" "}
-            <Link to="/flightData">Flight Data</Link> |{" "}
-            <Link to="/cropPictures">Crop Pictures</Link>
-            <br />
-            <Link to="/login">Login</Link>
-          </nav>
+      {/* Navigation Bar */}
+      <nav className="navbar">
+        <div className="navbar-container">
+          {/* Logo/Brand */}
+          <Link to="/" className="navbar-brand">
+            <div className="navbar-logo"></div>
+            <span className="navbar-brand-text">AgriDrone</span>
+          </Link>
+
+          {/* Navigation Links */}
+          <div className="navbar-links">
+            {navLinks.map(({ to, label }) => (
+              <Link
+                key={to}
+                to={to}
+                className={`navbar-link ${isActive(to) ? 'navbar-link-active' : ''}`}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+
+          {/* User Account */}
+          <Link
+            to="/login"
+            className={`navbar-account ${isActive('/login') ? 'navbar-account-active' : ''}`}
+          >
+            Account
+          </Link>
+        </div>
+      </nav>
     </div>
   );
 }
