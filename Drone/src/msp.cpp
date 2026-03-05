@@ -9,8 +9,9 @@
 #include <cstdint>
 #include <stdexcept>
 
-#ifdef IS_PI
+#ifdef HAS_WIRINGPI
 #include <wiringPi.h>
+#include <wiringSerial.h>
 #else
 #include "mock/wiringpi.hpp"
 #endif

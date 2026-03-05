@@ -3,18 +3,19 @@ version: '3'
 
 tasks:
   build:
-    desc: "Build for local"
+    desc: "Build"
     dir: build
     cmds:
       - cmake ..
       - make
 
-  build-pi:
-    desc: "Build the project for Pi"
-    dir: build-pi
+  run:
+    desc: "Build and run"
+    deps:
+      - build
+    dir: build
     cmds:
-      - cmake -DCMAKE_TOOLCHAIN_FILE=pi-toolchain.cmake ..
-      - make
+      - ./pilot
 
   test:
     desc: "Build and run tests"
@@ -22,7 +23,7 @@ tasks:
       - build
     dir: build
     cmds:
-      - ./pilot_tests
+      - for f in *_test; do if [[ -x "$f" ]]; then ./"$f"; fi; done
 
   clean:
     desc: "Remove generated build files"

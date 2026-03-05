@@ -6,14 +6,23 @@
  *  used on any platform besides the Pi. It's used in tests to simulate data 
  *  transmitted over serial. Real WiringPi gets used on the Pi.
  */
-#ifndef _MOCK_WIRINGPI_HPP
-
-#define _MOCK_WIRINGPI_HPP
+#pragma once
 
 #include <queue>
 #include <cstdio>
 #include <cerrno>
 #include <cstdarg>
+
+#define LOW 0
+#define HIGH 1
+#define INPUT 0
+#define OUTPUT 1
+
+enum WPIPinType {
+    WPI_PIN_BCM = 1,
+    WPI_PIN_WPI,
+    WPI_PIN_PHYS
+};
 
 void mock_push_serial_data(char data);
 std::queue<char> &mock_get_serial_write();
@@ -26,4 +35,6 @@ void serialPuts(const int fd, const char *s);
 void serialPrintf(const int fd, const char *format, ...);
 int serialDataAvail(const int fd);
 
-#endif
+int wiringPiSetupPinType(enum WPIPinType pinType);
+void pinMode(int pin, int mode);
+void digitalWrite(int pin, int value);

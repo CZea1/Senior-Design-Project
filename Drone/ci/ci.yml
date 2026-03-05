@@ -3,7 +3,7 @@ drone-build:
   image: gcc:15.2.0
   before_script:
     - apt-get update -qq
-    - apt-get install -y make cmake libgtest-dev
+    - apt-get install -y make cmake libgtest-dev nlohmann-json3-dev
   script:
     - cd Drone
     - mkdir build && cd build
@@ -13,7 +13,7 @@ drone-build:
     paths:
       - Drone/build/Makefile
       - Drone/build/pilot
-      - Drone/build/pilot_tests
+      - Drone/build/*_test
       - Drone/build/libpilot_lib.a
       - Drone/build/CTestTestfile.cmake
     expire_in: 1 hour
@@ -27,14 +27,12 @@ drone-build:
 
 drone-build-pi:
   stage: build
-  image: gcc:15.2.0
-  before_script:
-    - apt-get update -qq
-    - apt-get install -y make cmake libgtest-dev gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
+  tags:
+    - pi
   script:
     - cd Drone
     - mkdir build-pi && cd build-pi
-    - cmake -DCMAKE_TOOLCHAIN_FILE=pi-toolchain.cmake ..
+    - cmake ..
     - make
   artifacts:
     paths:
@@ -57,10 +55,10 @@ drone-test:
       artifacts: true
   before_script:
     - apt update -qq
-    - apt install -y make libgtest-dev cmake
+    - apt install -y make libgtest-dev
   script:
     - cd Drone/build
-    - ./pilot_tests
+    - for f in *_test; do if [[ -x "$f" ]]; then ./"$f"; fi; done
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
@@ -72,7 +70,7 @@ drone-test:
 drone-pi-image:
   stage: build
   tags:
-    - pigen
+    - pi
   needs:
     - job: drone-build-pi
       artifacts: true
@@ -81,9 +79,9 @@ drone-pi-image:
     - cp build-pi/pilot image
     - cp build-pi/libpilot_lib.a image
     - ./ci/gen.sh
-    - cp rpi-image-gen/work/image-pilot/pilot.img /home/sdartifacts/artifacts/pilot.img
+    - /home/sd/.apps/google-cloud-sdk/bin/gsutil cp rpi-image-gen/work/image-pilot/pilot.img gs://csenneff-web-files/sdartifacts/main/pilot.img
   after_script:
-    - touch /home/sdartifacts/done
+    - touch /home/sd/done
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:

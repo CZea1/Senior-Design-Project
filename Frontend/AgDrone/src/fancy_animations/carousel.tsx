@@ -6,13 +6,14 @@ import cropPicture from '../assets/cropPicture1.jpg';
 
 import './css/carousel.css';
 
+// Carousel item is the picture to display along with title and description
 export interface CarouselItem {
   title: string;
   description: string;
-  id: number;
   icon?: React.ReactNode;
 }
 
+// Carousel Props is the actual carousel component
 export interface CarouselProps {
   items?: CarouselItem[];
   baseWidth?: number;
@@ -23,64 +24,94 @@ export interface CarouselProps {
   round?: boolean;
 }
 
+// Temporary placeholder items to demonstrate carousel functionality
 const DEFAULT_ITEMS: CarouselItem[] = [
   {
     title: 'Image 1',
     description: 'Longitude/latitude here',
-    id: 1,
+    //image source
     icon: <img src={cropPicture} className='crop' alt="Crop" draggable={false} onDragStart={(e) => e.preventDefault()} />
   },
   {
     title: 'Image 2',
     description: 'Longitude/latitude here',
-    id: 2,
     icon: <img src={cropPicture} className='crop' alt="Crop" draggable={false} onDragStart={(e) => e.preventDefault()} />
   },
   {
     title: 'Image 3',
     description: 'Longitude/latitude here',
-    id: 3,
     icon: <img src={cropPicture} className='crop' alt="Crop" draggable={false} onDragStart={(e) => e.preventDefault()} />
   },
   {
     title: 'Image 4',
     description: 'Longitude/latitude here',
-    id: 4,
     icon: <img src={cropPicture} className='crop' alt="Crop" draggable={false} onDragStart={(e) => e.preventDefault()} />
   },
   {
       title: 'Image 5',
       description: 'Longitude/latitude here',
-      id: 5,
       icon: <img src={cropPicture} className='crop' alt="Crop" draggable={false} onDragStart={(e) => e.preventDefault()} />
   }
 ];
 
+//how far the user has to drag before it counts as a swipe
 const DRAG_BUFFER = 0;
+
+//velocity threshold for swipe
 const VELOCITY_THRESHOLD = 500;
+
+//gap between items in the carousel
 const GAP = 160;
+
+//animation for carousel movement
 const SPRING_OPTIONS = { type: 'spring', stiffness: 300, damping: 30 };
 
 export default function Carousel({
+  //itemset to display, currently placeholder images
   items = DEFAULT_ITEMS,
+
+  //base width of the carousel
   baseWidth = 400,
+
+  //autoplay settings
   autoplay = false,
+
+  //delay between autoplay transitions, if enabled
   autoplayDelay = 3000,
+
+  //whether to pause autoplay on hover
   pauseOnHover = false,
+
+  //whether to loop the carousel (last item -> first item)
   loop = false,
+
+  //whether to make the carousel and items circular
   round = false
 }: CarouselProps): React.JSX.Element {
   // match CSS padding on .carousel-container (16px)
   const containerPadding = 16;
+
+  // width of each item in the carousel (makes it fill the space of the container when centered)
   const itemWidth = baseWidth - containerPadding * 2;
+
+  // total offset per item in the track, including gap (space between each picture is how much space it takes to display, plus the gap for transition)
   const trackItemOffset = itemWidth + GAP;
 
+  // if looping, duplicate first item at end for smooth transition
   const carouselItems = loop ? [...items, items[0]] : items;
+
+  // current index of the carousel, initialized to 0 (first item)
   const [currentIndex, setCurrentIndex] = useState<number>(0);
+
+  // motion value for x translation of the track
   const x = useMotionValue(0);
+
+  // total width of the track (number of items * offset per item - final gap)
   const trackWidth = carouselItems.length * trackItemOffset - GAP;
+
   const trackRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
+  // precise x translation to center active item
   const [preciseX, setPreciseX] = useState<number>(-(currentIndex * trackItemOffset));
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [zoomedIndex, setZoomedIndex] = useState<number | null>(null);
@@ -89,6 +120,7 @@ export default function Carousel({
 
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    //adds hover listeners to pause autoplay if enabled
     if (pauseOnHover && containerRef.current) {
       const container = containerRef.current;
       const handleMouseEnter = () => setIsHovered(true);
@@ -102,20 +134,31 @@ export default function Carousel({
     }
   }, [pauseOnHover]);
 
-  // use layout effect to measure DOM and compute the precise x translation so the active item's center aligns with the container's inner center. Runs before paint.
+  // use layout effect to measure DOM and compute the precise x translation so the active item's center aligns with the container's inner center.
   useLayoutEffect(() => {
     const activeEl = itemRefs.current[currentIndex];
     if (activeEl && containerRef.current) {
       const offsetLeft = activeEl.offsetLeft;
       const width = activeEl.offsetWidth;
+
   // use known container padding as the track's inset inside the container
   // item center is computed relative to the container's inner box
-  const trackInset = containerPadding; // matches `.carousel-container` padding
+  // matches `.carousel-container` padding
+  const trackInset = containerPadding;
+
+  // gets the center of the active item (image) relative to the container
+  // container padding + item offset + half the item's width
   const itemCenterFromContainer = trackInset + offsetLeft + width / 2;
+      //container's center is half its width
       const containerCenter = containerRef.current.clientWidth / 2;
+
+      //center point we want is the container center minus the item's center from the container
       const target = containerCenter - itemCenterFromContainer;
+
+      //reset our x position to this precise value
       setPreciseX(target);
     } else {
+      //fallback to basic calculation if no ref found
       setPreciseX(-(currentIndex * trackItemOffset));
     }
   }, [currentIndex, trackItemOffset, itemWidth]);
@@ -123,20 +166,30 @@ export default function Carousel({
   // compute a small correction (precise - baseline) and animate it in a wrapper
   const [correction, setCorrection] = useState<number>(0);
   useLayoutEffect(() => {
+    // baseline is the simple calculation without precise centering
+    // current index * offset per item
     const baseline = -(currentIndex * trackItemOffset);
+
+    // difference between precise centering and baseline
     setCorrection(preciseX - baseline);
   }, [preciseX, currentIndex, trackItemOffset]);
 
   useEffect(() => {
+    //if autoplay and we don't pause on hover (or we're not hovered), set interval to advance slides
     if (autoplay && (!pauseOnHover || !isHovered)) {
       const timer = setInterval(() => {
         setCurrentIndex(prev => {
-          if (prev === items.length - 1 && loop) {
+          //if looping and loop to duplicatelast slide, go to first slide
+          if (prev === carouselItems.length - 1 && loop) {
             return prev + 1;
           }
+
+          //otherwise advance normally, respecting bounds if not looping
           if (prev === carouselItems.length - 1) {
             return loop ? 0 : prev;
           }
+
+          // otherwise just advance
           return prev + 1;
         });
       }, autoplayDelay);
@@ -144,9 +197,11 @@ export default function Carousel({
     }
   }, [autoplay, autoplayDelay, isHovered, loop, items.length, carouselItems.length, pauseOnHover]);
 
+  // effective transition settings, disable animation during reset to avoid flicker
   const effectiveTransition = isResetting ? { duration: 0 } : SPRING_OPTIONS;
 
   const handleAnimationComplete = () => {
+    //if looping and we just animated to the duplicate last slide, reset to first slide instantly
     if (loop && currentIndex === carouselItems.length - 1) {
       setIsResetting(true);
       x.set(0);
@@ -155,18 +210,29 @@ export default function Carousel({
     }
   };
 
+  // Handle drag end to determine if we should change slides
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo): void => {
     const offset = info.offset.x;
     const velocity = info.velocity.x;
+
+    // if offset or velocity exceed thresholds (going forwards), change slides
     if (offset < -DRAG_BUFFER || velocity < -VELOCITY_THRESHOLD) {
-      if (loop && currentIndex === items.length - 1) {
+      //if looping and at last slide, go to first slide
+      if (loop && currentIndex === carouselItems.length - 1) {
         setCurrentIndex(currentIndex + 1);
+
+      //otherwise advance normally, respecting bounds if not looping
       } else {
         setCurrentIndex(prev => Math.min(prev + 1, carouselItems.length - 1));
       }
+
+    // if offset or velocity exceed thresholds (going backwards), change slides
     } else if (offset > DRAG_BUFFER || velocity > VELOCITY_THRESHOLD) {
+      //if looping and at first slide, go to last slide
       if (loop && currentIndex === 0) {
-        setCurrentIndex(items.length - 1);
+        setCurrentIndex(carouselItems.length - 1);
+
+      //otherwise go back normally, respecting bounds if not looping
       } else {
         setCurrentIndex(prev => Math.max(prev - 1, 0));
       }
@@ -176,6 +242,7 @@ export default function Carousel({
   const dragProps = loop
     ? {}
     : {
+      // if not looping, set drag constraints to prevent over-dragging
         dragConstraints: {
           left: -trackItemOffset * (carouselItems.length - 1),
           right: 0
@@ -185,6 +252,7 @@ export default function Carousel({
   // Button handlers to navigate slides
   const goNext = () => {
     setCurrentIndex(prev => {
+      //if at last slide, either loop to 0 or stay
       if (prev >= carouselItems.length - 1) {
         return loop ? 0 : prev;
       }
@@ -193,6 +261,7 @@ export default function Carousel({
   };
 
   const goPrev = () => {
+    //if at first slide, either loop to last or stay
     setCurrentIndex(prev => {
       if (prev <= 0) {
         return loop ? carouselItems.length - 1 : 0;
@@ -236,10 +305,18 @@ export default function Carousel({
           onAnimationComplete={handleAnimationComplete}
         >
         
+        {/* Renders each carousel item */}
         {carouselItems.map((item, index) => {
+          // Input range for X position of each item relative to the track
           const range = [-(index + 1) * trackItemOffset, -index * trackItemOffset, -(index - 1) * trackItemOffset];
+
+          // Y rotation output range for 3D effect
           const outputRange = [90, 0, -90];
+
+          // Map X motion value to Y rotation based on position
           const rawRotateY = useTransform(x, range, outputRange, { clamp: false });
+
+          // Use rawRotateY only when dragging for interactive effect
           const rotateY = isDragging ? rawRotateY : (0 as any);
           return (
             <motion.div
@@ -260,9 +337,13 @@ export default function Carousel({
               <div className={`carousel-item-header ${round ? 'round' : ''}`}>
                 <span
                   className="carousel-icon-container"
+
+                  // Click to zoom in on the image
                   onClick={() => setZoomedIndex(index)}
                   role="button"
                   tabIndex={0}
+
+                  // Change cursor to indicate zoomable
                   style={{ cursor: 'zoom-in' }}
                 >
                   {item.icon}
