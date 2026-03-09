@@ -73,7 +73,8 @@ static void writeData(const FrameBuffer *buffer)
             perror("mmap");
             
         // std::cout << "herro" << std::endl;
-        std::memcpy(planes[plane_num], addr, length);
+        // SEG FAULT HERE !
+        std::memcpy(&planes[plane_num], &addr, length);
         std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
 
@@ -84,7 +85,7 @@ static void writeData(const FrameBuffer *buffer)
     path = std::format("/media/images/image{}.bin", image_num);
     std::cout << "wow" << std::endl;  
     // writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(planes[Y_P]), Y_STRIDE, reinterpret_cast<char *>(planes[Y_P]), U_STRIDE, reinterpret_cast<char *>(planes[V_P]), V_STRIDE, path);
-    writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[Y_P], U_STRIDE, planes[V_P], V_STRIDE, path);
+    writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     std::cout << "nope" << std::endl;  
 }
 
