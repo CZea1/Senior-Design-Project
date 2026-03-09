@@ -73,6 +73,7 @@ static void writeData(const FrameBuffer *buffer)
         planes[plane_num] = (char *) mmap(nullptr, plane.length, PROT_READ, MAP_SHARED, pfd, plane.offset);
         if (planes[plane_num] == MAP_FAILED)
             perror("mmap");
+        plane_lengths[plane_num] = plane.length;
             
         // std::cout << "herro" << std::endl;
         // SEG FAULT HERE !
@@ -92,7 +93,6 @@ static void writeData(const FrameBuffer *buffer)
     std::cout << "nope" << std::endl;  
     for (int i = 0; i < 3; i++) {
         munmap(planes[i], plane_lengths[i]);
-        delete[] planes[i];
     }
 }
 
