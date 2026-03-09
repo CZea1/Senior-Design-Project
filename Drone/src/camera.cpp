@@ -241,8 +241,8 @@ int main()
     // Start the camera and queue requests to be processed !
     image_num = 0;
     libcamera::ControlList controls;
-    controls.set(libcamera::controls::AeEnable, true);
-    controls.set(libcamera::controls::Brightness, 0.25f);
+    controls.set(libcamera::controls::ExposureTimeMode, libcamera::controls::ExposureTimeModeManual);
+    controls.set(libcamera::controls::ExposureTime, 500000);
     camera->start(&controls);
     for (std::unique_ptr<Request> &request : requests)
         camera->queueRequest(request.get());
