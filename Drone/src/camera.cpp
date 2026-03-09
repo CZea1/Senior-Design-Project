@@ -12,8 +12,8 @@
 #define WIDTH 2560
 #define HEIGHT 1440
 #define Y_STRIDE WIDTH
-#define U_STRIDE WIDTH
-#define V_STRIDE WIDTH
+#define U_STRIDE (WIDTH/2)
+#define V_STRIDE (WIDTH/2)
 
 #define Y_P 0
 #define U_P 1
@@ -181,7 +181,8 @@ int main()
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
     std::cout << "Validated viewfinder configuration is: " << streamConfig.toString() << std::endl;
-    std::cout << "stream config stride: " << streamConfig.stride << std::endl;
+    // std::cout << "stream config stride: " << streamConfig.stride << std::endl;
+    // std::cout << "stide ?:" << PixelFormatInfo::info(streamConfig.pixelFormat).stride(2560, 0, 1) << std::endl;
 
     // Configure the camera
     camera->configure(config.get());
