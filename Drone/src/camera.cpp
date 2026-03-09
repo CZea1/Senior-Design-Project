@@ -41,7 +41,7 @@ static void writeData(const FrameBuffer *buffer)
     struct stat sb;
     std::string path;
     JPEGWriter writer;
-    char *planes[3];
+    unsigned char *planes[3];
 
     // Get dmabuf file descriptors to map the plane memory and access its contents
     // Plane 0 is Y, 1 is U, and 2 is V
@@ -74,7 +74,7 @@ static void writeData(const FrameBuffer *buffer)
             
         // std::cout << "herro" << std::endl;
         // SEG FAULT HERE !
-        planes[plane_num] = new char[length];
+        planes[plane_num] = new unsigned char[length];
         std::memcpy(planes[plane_num], (char*)addr, length);
         // std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
