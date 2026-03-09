@@ -242,7 +242,7 @@ int main()
     image_num = 0;
     libcamera::ControlList controls;
     controls.set(libcamera::controls::AeEnable, true);
-    controls.set(libcamera::controls::Brightness, 1.0f);
+    controls.set(libcamera::controls::Brightness, 0.25f);
     camera->start(&controls);
     for (std::unique_ptr<Request> &request : requests)
         camera->queueRequest(request.get());
