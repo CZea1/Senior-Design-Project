@@ -59,6 +59,8 @@ static void writeData(const FrameBuffer *buffer)
         offset = plane.offset;
         pa_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
         // Offset for mmap() must be page alligned 
+        size_t delta = offset - pa_offset;
+        size_t pa_length = delta + plane.length;
 
         if (offset >= sb.st_size) 
             std::cerr << "offset is past end of file" << std::endl;
@@ -68,18 +70,18 @@ static void writeData(const FrameBuffer *buffer)
             length = sb.st_size - offset;
             // Can't display bytes past end of file
 
-        addr = mmap(nullptr, length + offset - pa_offset, PROT_READ, MAP_SHARED, pfd, pa_offset);
+        addr = mmap(nullptr, pa_length, PROT_READ, MAP_SHARED, pfd, pa_offset);
         if (addr == MAP_FAILED)
             perror("mmap");
             
         // std::cout << "herro" << std::endl;
         // SEG FAULT HERE !
         planes[plane_num] = new char[length];
-        std::memcpy(planes[plane_num], (char*)addr, length);
+        std::memcpy(planes[plane_num] + delta, (char*)addr, length);
         // std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
 
-        munmap(addr, length + offset - pa_offset);
+        munmap(addr, pa_length);
         plane_num++;
     }
     image_num++;
@@ -176,7 +178,6 @@ int main()
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ? 4056 x 3040
     streamConfig.size.width = 4056;
     streamConfig.size.height = 3040;
-
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
