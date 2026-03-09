@@ -56,41 +56,15 @@ static void writeData(const FrameBuffer *buffer)
 
         std::cout << "plane offset: " << plane.offset << std::endl;
 
-        // offset = plane.offset;
-        // pa_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
-        // // Offset for mmap() must be page alligned 
-        // size_t delta = offset - pa_offset;
-        // size_t pa_length = delta + plane.length;
-
-        // if (offset >= sb.st_size) 
-        //     std::cerr << "offset is past end of file" << std::endl;
-        
-        // length = plane.length;
-        // if (offset + length > sb.st_size)
-        //     length = sb.st_size - offset;
-        //     // Can't display bytes past end of file
-
         planes[plane_num] = (char *) mmap(nullptr, plane.length, PROT_READ, MAP_SHARED, pfd, plane.offset);
         if (planes[plane_num] == MAP_FAILED)
             perror("mmap");
-        plane_lengths[plane_num] = plane.length;
-            
-        // std::cout << "herro" << std::endl;
-        // SEG FAULT HERE !
-        // planes[plane_num] = new char[plane.length];
-        // std::memcpy(planes[plane_num], (char*) addr, plane.length);
-        // // std::cout << "you died" << std::endl;
-        // // s = write(Y, (char*)addr + offset - pa_offset, length);
-
-        // munmap(addr, plane.length);
+        plane_lengths[plane_num] = plane.length;=
         plane_num++;
     }
     image_num++;
     path = std::format("images/image{}.jpg", image_num);
-    // std::cout << "wow" << std::endl;  
-    // writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(planes[Y_P]), Y_STRIDE, reinterpret_cast<char *>(planes[Y_P]), U_STRIDE, reinterpret_cast<char *>(planes[V_P]), V_STRIDE, path);
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
-    std::cout << "nope" << std::endl;  
     for (int i = 0; i < 3; i++) {
         munmap(planes[i], plane_lengths[i]);
     }
@@ -240,6 +214,7 @@ int main()
     // Start the camera and queue requests to be processed !
     image_num = 0;
     libcamera::ControlList controls;
+    // May have to adjust exposure time later cuz' outside has a big sun
     controls.set(libcamera::controls::ExposureTimeMode, libcamera::controls::ExposureTimeModeManual);
     controls.set(libcamera::controls::ExposureTime, 33000);
     camera->start(&controls);
