@@ -59,7 +59,7 @@ static void writeData(const FrameBuffer *buffer)
         planes[plane_num] = (char *) mmap(nullptr, plane.length, PROT_READ, MAP_SHARED, pfd, plane.offset);
         if (planes[plane_num] == MAP_FAILED)
             perror("mmap");
-        plane_lengths[plane_num] = plane.length;=
+        plane_lengths[plane_num] = plane.length;
         plane_num++;
     }
     image_num++;
