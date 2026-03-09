@@ -177,6 +177,8 @@ int main()
     streamConfig.size.width = 2560;
     streamConfig.size.height = 1440;
 
+    std::cout << "stream config stride: " << streamConfig.size.toString() << std::endl;
+
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
     std::cout << "Validated viewfinder configuration is: " << streamConfig.toString() << std::endl;
