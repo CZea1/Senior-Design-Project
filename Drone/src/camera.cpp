@@ -74,6 +74,7 @@ static void writeData(const FrameBuffer *buffer)
             
         // std::cout << "herro" << std::endl;
         // SEG FAULT HERE !
+        planes[plane_num] = new char[length];
         std::memcpy(planes[plane_num], (char*)addr, length);
         std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
@@ -87,6 +88,9 @@ static void writeData(const FrameBuffer *buffer)
     // writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(planes[Y_P]), Y_STRIDE, reinterpret_cast<char *>(planes[Y_P]), U_STRIDE, reinterpret_cast<char *>(planes[V_P]), V_STRIDE, path);
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     std::cout << "nope" << std::endl;  
+    delete [] planes[Y_P];
+    delete [] planes[U_P];
+    delete [] planes[V_P];
 }
 
 // Event handling and callbacks
