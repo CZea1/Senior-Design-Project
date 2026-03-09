@@ -1,0 +1,45 @@
+# This is a minimized config.txt specifically for our Pi that will keep power consumption
+# as low as possible. It renders the Pi unusuable for anything but running the drone software. 
+#
+# If you want to actually use the Pi, replace config.txt in the bootfs
+# partition of the flashed image with the default:
+# https://github.com/RPi-Distro/pi-gen/blob/bookworm-arm64/stage1/00-boot-files/files/config.txt
+
+# default config.txt stuff
+auto_initramfs=1
+disable_fw_kms_setup=1
+arm_64bit=1
+disable_overscan=1
+
+# no audio
+dtparam=audio=off
+
+# we've manually specified our camera at the bottom of this file
+camera_auto_detect=0
+
+# no displays
+display_auto_detect=0
+
+# turn off CPU boost
+arm_boost=0
+
+# lower CPU frequency
+arm_freq=600
+
+# minimum GPU mem
+gpu_mem=16
+
+# no wifi
+dtoverlay=disable-wifi
+
+# no bluetooth
+dtoverlay=disable-bt
+
+# big CMA should let us take full-res pictures
+# last time this crashed the Pi on boot. we shall see :)
+dtoverlay=vc4-kms-v3d,cma-128
+
+[all]
+# camera and UART is all our drone needs
+dtoverlay=imx477
+enable_uart=1
