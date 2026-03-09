@@ -83,7 +83,9 @@ static void writeData(const FrameBuffer *buffer)
         plane_num++;
     }
     image_num++;
-    path = std::format("/media/images/image{}.bin", image_num);
+    
+    // path = std::format("/media/images/image{}.bin", image_num);
+    path = "image.jpg";
     // std::cout << "wow" << std::endl;  
     // writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(planes[Y_P]), Y_STRIDE, reinterpret_cast<char *>(planes[Y_P]), U_STRIDE, reinterpret_cast<char *>(planes[V_P]), V_STRIDE, path);
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
