@@ -32,7 +32,7 @@ void JPEGWriter::write(
     int strides[] = {y_stride, u_stride, v_stride};
     unsigned long size = 0;
 
-    tjCompressFromYUVPlanes(
+    if (tjCompressFromYUVPlanes(
         compressor,
         (const unsigned char **) planes,
         width,
@@ -43,11 +43,13 @@ void JPEGWriter::write(
         &size,
         JPEG_QUALITY,
         0
-    );
+    ) != 0) {
+        throw std::runtime_error("libjpeg error: " + std::string(tjGetErrorStr2(compressor)));
+    }
 
     std::ofstream out_file(path, std::ios::out | std::ios::binary);
     if (!out_file) {
-        throw new std::runtime_error("couldn't open " + path + " for writing");
+        throw std::runtime_error("couldn't open " + path + " for writing");
     }
     out_file.write((const char *) out, size);
     out_file.close();
