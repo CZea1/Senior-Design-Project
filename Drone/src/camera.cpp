@@ -12,8 +12,8 @@
 #define WIDTH 2560
 #define HEIGHT 1440
 #define Y_STRIDE WIDTH
-#define U_STRIDE (WIDTH/2)
-#define V_STRIDE (WIDTH/2)
+#define U_STRIDE WIDTH
+#define V_STRIDE WIDTH
 
 #define Y_P 0
 #define U_P 1
