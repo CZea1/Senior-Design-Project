@@ -41,7 +41,7 @@ static void writeData(const FrameBuffer *buffer)
     struct stat sb;
     std::string path;
     JPEGWriter writer;
-    char *planes[3] = {};
+    char *planes[3];
 
     // Get dmabuf file descriptors to map the plane memory and access its contents
     // Plane 0 is Y, 1 is U, and 2 is V
