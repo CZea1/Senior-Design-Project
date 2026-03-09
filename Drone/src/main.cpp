@@ -1,12 +1,21 @@
 #include <iostream>
 #include <thread>
 
+#ifdef HAS_LIBCAMERA
+#include "camera.hpp"
+#endif
+
 #include "led.hpp"
 
 int main(int argc, char *argv[]) {
     (void) argc;
     (void) argv;
     std::cout << "Hello world!" << std::endl;
+
+    #ifdef HAS_LIBCAMERA
+    camera_init();
+    #endif
+    
 
     LED my_led(25);
 
