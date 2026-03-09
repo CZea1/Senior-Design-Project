@@ -9,8 +9,8 @@
 #include <sys/mman.h>
 #include <image.hpp>
 
-#define WIDTH 4056
-#define HEIGHT 3040
+#define WIDTH 2560
+#define HEIGHT 1440
 #define Y_STRIDE WIDTH
 #define U_STRIDE (WIDTH/2)
 #define V_STRIDE (WIDTH/2)
@@ -138,7 +138,7 @@ int main()
 
     // Iterate the available cameras in the system 
     for (auto const &camera : cm->cameras())
-    std::cout << camera->id() << std::endl;
+        std::cout << camera->id() << std::endl;
 
     // Detect the available cameras and obtain the first one detected
     // They are accessible by index 
@@ -174,8 +174,8 @@ int main()
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ? 4056 x 3040
-    streamConfig.size.width = 4056;
-    streamConfig.size.height = 3040;
+    streamConfig.size.width = 2560;
+    streamConfig.size.height = 1440;
 
 
     // Will return the adjusted config if not accepted or fail with invalid 
