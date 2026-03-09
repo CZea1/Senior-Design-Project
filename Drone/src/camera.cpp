@@ -35,13 +35,11 @@ static void writeData(const FrameBuffer *buffer)
     // Obtain pixel data from memory, color space is YUV 4:2:0
     int pfd;
     int plane_num = 0;
-    void *addr;
-    // off_t offset, pa_offset;
-    // ssize_t length;
     struct stat sb;
     std::string path;
     JPEGWriter writer;
     char *planes[3];
+    unsigned int plane_lengths[3];
 
     // Get dmabuf file descriptors to map the plane memory and access its contents
     // Plane 0 is Y, 1 is U, and 2 is V
@@ -72,18 +70,18 @@ static void writeData(const FrameBuffer *buffer)
         //     length = sb.st_size - offset;
         //     // Can't display bytes past end of file
 
-        addr = mmap(nullptr, plane.length, PROT_READ, MAP_SHARED, pfd, plane.offset);
-        if (addr == MAP_FAILED)
+        planes[plane_num] = (char *) mmap(nullptr, plane.length, PROT_READ, MAP_SHARED, pfd, plane.offset);
+        if (planes[plane_num] == MAP_FAILED)
             perror("mmap");
             
         // std::cout << "herro" << std::endl;
         // SEG FAULT HERE !
-        planes[plane_num] = new char[plane.length];
-        std::memcpy(planes[plane_num], (char*) addr, plane.length);
-        // std::cout << "you died" << std::endl;
-        // s = write(Y, (char*)addr + offset - pa_offset, length);
+        // planes[plane_num] = new char[plane.length];
+        // std::memcpy(planes[plane_num], (char*) addr, plane.length);
+        // // std::cout << "you died" << std::endl;
+        // // s = write(Y, (char*)addr + offset - pa_offset, length);
 
-        munmap(addr, plane.length);
+        // munmap(addr, plane.length);
         plane_num++;
     }
     image_num++;
@@ -92,9 +90,10 @@ static void writeData(const FrameBuffer *buffer)
     // writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(planes[Y_P]), Y_STRIDE, reinterpret_cast<char *>(planes[Y_P]), U_STRIDE, reinterpret_cast<char *>(planes[V_P]), V_STRIDE, path);
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     std::cout << "nope" << std::endl;  
-    delete [] planes[Y_P];
-    delete [] planes[U_P];
-    delete [] planes[V_P];
+    for (int i = 0; i < 3; i++) {
+        munmap(planes[i], plane_lengths[i]);
+        delete[] planes[i];
+    }
 }
 
 // Event handling and callbacks

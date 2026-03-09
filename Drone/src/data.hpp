@@ -172,6 +172,7 @@ struct DroneConfig {
     std::optional<long> next_flight;
     int return_battery;
     int samples;
+    int exposure_ms;
 };
 void to_json(nlohmann::json &j, const DroneConfig &conf);
 void from_json(const nlohmann::json &j, DroneConfig &conf);
