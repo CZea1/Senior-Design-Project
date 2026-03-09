@@ -240,7 +240,9 @@ int main()
     // Request queueing
     // Start the camera and queue requests to be processed !
     image_num = 0;
-    camera->start();
+    libcamera::ControlList controls;
+    controls.set(libcamera::controls::AE_ENABLE, true);
+    camera->start(&controls);
     for (std::unique_ptr<Request> &request : requests)
         camera->queueRequest(request.get());
 
