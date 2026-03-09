@@ -77,7 +77,7 @@ static void writeData(const FrameBuffer *buffer)
         // std::cout << "herro" << std::endl;
         // SEG FAULT HERE !
         planes[plane_num] = new char[length];
-        std::memcpy(planes[plane_num], (char*) (addr + delta), length);
+        std::memcpy(planes[plane_num], (char*) (addr) + delta, length);
         // std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
 
