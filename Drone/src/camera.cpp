@@ -36,8 +36,8 @@ static void writeData(const FrameBuffer *buffer)
     int pfd;
     int plane_num = 0;
     void *addr;
-    off_t offset, pa_offset;
-    ssize_t length;
+    // off_t offset, pa_offset;
+    // ssize_t length;
     struct stat sb;
     std::string path;
     JPEGWriter writer;
