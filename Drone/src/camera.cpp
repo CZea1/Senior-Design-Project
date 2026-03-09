@@ -164,7 +164,7 @@ int main()
 
     // Configure da camera 
     // There are different enumerations for StreamRole, Raw, StillImage, VideoRecording, ViewFinder
-    std::unique_ptr<CameraConfiguration> config = camera->generateConfiguration( { StreamRole::StillImage } );
+    std::unique_ptr<CameraConfiguration> config = camera->generateConfiguration( { StreamRole::StillCapture } );
 
     // The generated camera configuration has a stream configuration for each role, the size
     // and format is adjusted for each instance.
