@@ -76,7 +76,7 @@ static void writeData(const FrameBuffer *buffer)
         // SEG FAULT HERE !
         planes[plane_num] = new char[length];
         std::memcpy(planes[plane_num], (char*)addr, length);
-        std::cout << "you died" << std::endl;
+        // std::cout << "you died" << std::endl;
         // s = write(Y, (char*)addr + offset - pa_offset, length);
 
         munmap(addr, length + offset - pa_offset);
@@ -84,7 +84,7 @@ static void writeData(const FrameBuffer *buffer)
     }
     image_num++;
     path = std::format("/media/images/image{}.bin", image_num);
-    std::cout << "wow" << std::endl;  
+    // std::cout << "wow" << std::endl;  
     // writer.write(WIDTH, HEIGHT, reinterpret_cast<char *>(planes[Y_P]), Y_STRIDE, reinterpret_cast<char *>(planes[Y_P]), U_STRIDE, reinterpret_cast<char *>(planes[V_P]), V_STRIDE, path);
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     std::cout << "nope" << std::endl;  
@@ -177,11 +177,11 @@ int main()
     streamConfig.size.width = 2560;
     streamConfig.size.height = 1440;
 
-    std::cout << "stream config stride: " << streamConfig.stride << std::endl;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
     std::cout << "Validated viewfinder configuration is: " << streamConfig.toString() << std::endl;
+    std::cout << "stream config stride: " << streamConfig.stride << std::endl;
 
     // Configure the camera
     camera->configure(config.get());
