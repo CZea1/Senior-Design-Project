@@ -9,8 +9,8 @@
 #include <sys/mman.h>
 #include <image.hpp>
 
-#define WIDTH 2560
-#define HEIGHT 1440
+#define WIDTH 4056
+#define HEIGHT 3040
 #define Y_STRIDE WIDTH
 #define U_STRIDE (WIDTH/2)
 #define V_STRIDE (WIDTH/2)
