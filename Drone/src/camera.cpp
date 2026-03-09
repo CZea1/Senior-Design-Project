@@ -240,7 +240,10 @@ int main()
     // Request queueing
     // Start the camera and queue requests to be processed !
     image_num = 0;
-    camera->start();
+    libcamera::ControlList controls;
+    controls.set(libcamera::controls::ExposureTimeMode, libcamera::controls::ExposureTimeModeManual);
+    controls.set(libcamera::controls::ExposureTime, 500000);
+    camera->start(&controls);
     for (std::unique_ptr<Request> &request : requests)
         camera->queueRequest(request.get());
 
