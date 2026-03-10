@@ -26,9 +26,6 @@ arm_boost=0
 # lower CPU frequency
 arm_freq=600
 
-# minimum GPU mem
-gpu_mem=16
-
 # no wifi
 dtoverlay=disable-wifi
 
