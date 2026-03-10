@@ -8,5 +8,9 @@
 mmdebstrap:
   packages:
     - libcamera-tools
+    - raspberrypi-sys-mods
+    - rpi-systemd-config
+    - rpicam-apps-lite
+    - v4l-utils
   customize-hooks:
     - install -m 644 config.txt $1/boot/firmware/
