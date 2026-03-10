@@ -66,7 +66,7 @@ static void writeData(const FrameBuffer *buffer)
         plane_num++;
     }
     image_num++;
-    path = std::format("images/image{}.jpg", image_num);
+    path = std::format("/data/image{}.jpg", image_num);
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     for (int i = 0; i < 3; i++) {
         munmap(planes[i], plane_lengths[i]);
