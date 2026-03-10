@@ -14,3 +14,4 @@ mmdebstrap:
     - v4l-utils
   customize-hooks:
     - install -m 644 config.txt $1/boot/firmware/
+    - install -m 644 cmdline.txt $1/boot/firmware/
