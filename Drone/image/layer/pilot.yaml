@@ -17,7 +17,7 @@ mmdebstrap:
     - libturbojpeg0
     - logrotate
     - libc6
-    - libcamera0.6
+    - libcamera-dev
   customize-hooks:
     - |
       export PILOT_USER="$IGconf_device_user1"
