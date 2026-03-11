@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cerrno>
 #include <cstdarg>
+#include <functional>
 
 #define LOW 0
 #define HIGH 1
@@ -25,7 +26,9 @@ enum WPIPinType {
 };
 
 void mock_push_serial_data(char data);
+void mock_set_flush_callback(std::function<void()> callback);
 std::queue<char> &mock_get_serial_write();
+
 int serialOpen(const char *device, int baud);
 char serialGetchar(int fd);
 void serialFlush(const int fd);
