@@ -1,3 +1,9 @@
+<<<<<<< HEAD
+=======
+#ifdef HAS_LIBCAMERA
+#include "camera.hpp"
+
+>>>>>>> 09ab36a72acb76e125419d18c039e940310f7263
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -63,7 +69,11 @@ static void writeData(const FrameBuffer *buffer)
         plane_num++;
     }
     image_num++;
+<<<<<<< HEAD
     path = std::format("images/image{}.jpg", image_num);
+=======
+    path = std::format("/data/image{}.jpg", image_num);
+>>>>>>> 09ab36a72acb76e125419d18c039e940310f7263
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     for (int i = 0; i < 3; i++) {
         munmap(planes[i], plane_lengths[i]);
@@ -106,7 +116,11 @@ static void requestComplete(Request *request)
 
 }
 
+<<<<<<< HEAD
 int main()
+=======
+int camera_init()
+>>>>>>> 09ab36a72acb76e125419d18c039e940310f7263
 {
     // Code to follow
     // Create the camera manager which is a pointer that needs to be released before it is deleted 
@@ -242,3 +256,7 @@ int main()
     return 0;
 }
 
+<<<<<<< HEAD
+=======
+#endif
+>>>>>>> 09ab36a72acb76e125419d18c039e940310f7263

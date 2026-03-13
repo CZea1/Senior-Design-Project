@@ -1,0 +1,227 @@
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Modal Content */
+.modal-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  min-width: 300px;
+  max-width: 500px;
+}
+
+/* Error Message */
+.error-message {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  border: 1px solid #f5c6cb;
+}
+
+/* Address Input */
+.address-input {
+  width: 80%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* Buttons */
+.btn-primary {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  cursor: wait;
+}
+
+.btn-success {
+  padding: 12px 24px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-right: 15px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.btn-danger {
+  padding: 12px 24px;
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.btn-warning {
+  padding: 8px 16px;
+  background-color: #ffc107;
+  color: #000;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.btn-secondary {
+  padding: 12px 24px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* Control Panel */
+.control-panel {
+  padding: 15px;
+  background-color: #f8f9fa;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
+/* Address Section */
+.address-section {
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.address-info {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.address-coordinates {
+  color: #666;
+  margin-left: 10px;
+}
+
+/* Instructions */
+.instruction-text {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+/* Success Message */
+.success-message {
+  color: #28a745;
+  font-weight: bold;
+  margin-left: 15px;
+  font-size: 16px;
+}
+
+/* Dark Mode Styles */
+@media (prefers-color-scheme: dark) {
+  .modal-overlay {
+    background-color: rgba(0, 0, 0, 0.8);
+  }
+  .modal-content {
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+  }
+  .modal-content h3,
+  .modal-content h4 {
+    color: #ffffff;
+  }
+  .modal-content p {
+    color: #b0b0b0;
+  }
+  .error-message {
+    background-color: #5a1a1a;
+    color: #ffb3b3;
+    border: 1px solid #8b2e2e;
+  }
+  .address-input {
+    background-color: #1a1a1a;
+    border: 1px solid #555;
+    color: #e0e0e0;
+  }
+  .address-input::placeholder {
+    color: #888;
+  }
+  .control-panel {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+  }
+  .control-panel h4 {
+    color: #ffffff;
+  }
+  .control-panel p {
+    color: #b0b0b0;
+  }
+  .address-section {
+    border-bottom: 1px solid #444;
+  }
+  .address-info {
+    color: #e0e0e0;
+  }
+  .address-coordinates {
+    color: #999;
+  }
+  .instruction-text {
+    color: #999;
+  }
+  .btn-primary {
+    background-color: #0d6efd;
+  }
+  .btn-primary:hover {
+    background-color: #0b5ed7;
+  }
+  .btn-success {
+    background-color: #198754;
+  }
+  .btn-success:hover {
+    background-color: #157347;
+  }
+  .btn-danger {
+    background-color: #bb2d3b;
+  }
+  .btn-danger:hover {
+    background-color: #a02834;
+  }
+  .btn-warning {
+    background-color: #ffc107;
+    color: #000;
+  }
+  .btn-warning:hover {
+    background-color: #ffca2c;
+  }
+  .btn-secondary {
+    background-color: #495057;
+  }
+  .btn-secondary:hover {
+    background-color: #3d4449;
+  }
+  .success-message {
+    color: #4ade80;
+  }
+}

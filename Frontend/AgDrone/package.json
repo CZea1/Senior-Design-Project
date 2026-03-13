@@ -35,7 +35,8 @@
     "react-dom": "^19.2.1",
     "react-oidc-context": "^3.3.0",
     "react-router-dom": "^7.9.5",
-    "uri-js": "^4.4.1"
+    "uri-js": "^4.4.1",
+    "@react-google-maps/api": "^2.20.7"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.0.2",
