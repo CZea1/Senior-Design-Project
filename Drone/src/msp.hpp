@@ -18,7 +18,13 @@ enum MSPType {
  */
 #define X_FUNCTIONS \
     X(MSP_INVALID, 0) /* custom, indicates message we can't handle */ \
-    X(MSP_API_VERSION, 1)
+    X(MSP_API_VERSION, 1) /* provides the MSP protocol version and the INAV API version */ \
+    X(MSP_WP, 2) /* get/set a single waypoint from the mission plan */ \
+    X(MSP_SET_WP, 3) /* sets a single waypoint in the mission plan */ \
+    X(MSP_RAW_GPS, 4) /* provides raw gps data (fix status, coordinates, altitude, speed, course) */ \
+    X(MSP2_INAV_ANALOG, 5) /* provides detailed analog sensor readings (battery) */ \
+    X(MSP2_INAV_STATUS, 6) /* provides comprehensive flight controller status (arming) */
+
 
 enum MSPFunction {
 #define X(name, id) name = id,
