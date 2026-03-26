@@ -144,7 +144,7 @@ async function PUT_UpdateScheduleFlight(flightID: number, payload: FlightDataObj
 async function PUT_UpdateFlightDataEntry(flightID: number, flightData: FlightDataObject["flightData"]) {
   let accessToken = await currentSession();
   try {
-    await axios.put<null>(`${api}/flights/${flightID}/flightData/${flightData.flightDataID}`, flightData, {
+    await axios.put<null>(`${api}/flights/${flightID}/flightData/${flightData.flightDataId}`, flightData, {
       headers: {
         "Authorization": "Bearer " + accessToken
       }
