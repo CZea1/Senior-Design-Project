@@ -4,11 +4,11 @@ public record CreateLocationImageDto(long FlightDataId, long LocationId, byte[] 
 
 public record LocationImageResponseDto(
     long LocationImageId,
+    long FlightId,
     long FlightDataId,
     long LocationId,
-    string OriginalImagePath,
-    string? ProcessedImagePath,
+    string Base64ImageData,
+    string ContentType,
     string? AnalysisResult,
     DateTime CreatedTimestamp,
-    DateTime ProcessedTimestamp
-    );
+    DateTime? ProcessedTimestamp);

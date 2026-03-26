@@ -32,59 +32,43 @@ namespace AutomationDrone.API.Controllers
                 return userId;
             }
         }
-
-        public class ImageUploadRequest
-        {
-            public IFormFile[] Files {get; set;} = [];
-            public long[] FlightDataId { get; set; } = [];
-            public long[] LocationId { get; set; } = [];
-        }
         
-        //* Image Transfer Endpoints *//
-        [HttpPost("{flightId:long}/images")]
-        public async Task<IActionResult> AddImagesForFlightAsync(
+        //* POST: api/image/{flightId}/images *//
+        [HttpPost("{flightId:long}/images}")]
+        public async Task<IActionResult> AddImageForFlightAsyc(
             long flightId,
-            [FromForm] ImageUploadRequest uploadRequest,
+            [FromForm] IFormFile file,
+            [FromForm] long flightDataId,
+            [FromForm] long locationId,
             CancellationToken ct)
         {
+            if(file == null ||  file.Length == 0)
+                return BadRequest("No file provided.");
             
-            var files =  uploadRequest.Files;
-            var flightDataId = uploadRequest.FlightDataId;
-            var locationId = uploadRequest.LocationId;
+            using var ms = new MemoryStream();
+            await file.CopyToAsync(ms, ct);
             
-            if(files.Length != flightDataId.Length || files.Length != locationId.Length)
-            {
-                return BadRequest("Files, FlightDataId, and LocationId arrays must have the same length.");
-            }
-
-            var dtoList = new List<CreateLocationImageDto>();
-
-            // Loop through each file and create corresponding DTO
-            for (int i = 0; i < files.Length; i++)
-            {
-                // Read file into byte array
-                using var ms = new MemoryStream();
-                await files[i].CopyToAsync(ms, ct);
-                var fileBytes = ms.ToArray();
-
-                // Create DTO
-                var dto = new CreateLocationImageDto(
-                    flightDataId[i],
-                    locationId[i],
-                    fileBytes,
-                    files[i].ContentType
-                );
-
-                dtoList.Add(dto);
-            }
+            var dto = new CreateLocationImageDto(
+                flightDataId,
+                locationId,
+                ms.ToArray(),
+                file.ContentType);
 
             var success = await _imageService.AddImagesForFlightAsync(
-                CurrentUserId, 
-                flightId, 
-                dtoList, 
+                CurrentUserId,
+                flightId,
+                dto,
                 ct);
+            
+            return success ? Created() : BadRequest("Failed to upload _imageService. Verify data.");
+        }
 
-            return success ? Ok() : BadRequest("Failed to create images.");
+        //* GET: api/image/{flightId}/images *//
+        [HttpGet("{flightId:long}/images")]
+        public async Task<IActionResult> GetImagesForFlightAsync(long flightId, CancellationToken ct)
+        {
+            var images = await _imageService.GetImagesForFlightAsync(CurrentUserId, flightId, ct);
+            return Ok(images);
         }
     }
 }
