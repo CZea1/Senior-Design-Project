@@ -38,7 +38,7 @@ public class ImageService :  IImageService
          * Example folder location: /drone-images/flights/{flightId}/{flightDataId}/{locationId}/original.jpg
          *                          /drone-images/flights/{flightId}/{flightDataId}/{locationId}/processed.jpg
          */
-        public async Task<bool> AddImagesForFlightAsync(string userId, long flightId, IEnumerable<CreateLocationImageDto> dtoArray, CancellationToken ct = default)
+        public async Task<bool> AddImagesForFlightAsync(string userId, long flightId, CreateLocationImageDto dtoArray, CancellationToken ct = default)
         {
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if(!flightOwnershipStatus) return false;
@@ -115,5 +115,11 @@ public class ImageService :  IImageService
                 // TODO: Send images to AI service code goes here
             }
             return true;
+        }
+
+        // TODO: Comlete Implementation (including return value) 
+        public async Task<IEnumerable<LocationImageResponseDto>> GetImagesForFlightAsync(string userId, long flightId, CancellationToken ct = default)
+        {
+            return null;
         }
 }
