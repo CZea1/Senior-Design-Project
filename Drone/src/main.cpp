@@ -12,6 +12,7 @@
 
 #ifndef HAS_WIRINGPI
 #include "mock/tcp_uart.hpp"
+#include "mock/controller.hpp"
 #endif
 
 int main(int argc, char *argv[]) {
@@ -45,8 +46,9 @@ int main(int argc, char *argv[]) {
     FakeUART tcp_uart(host, port);
     mock_set_flush_callback([&tcp_uart]() { tcp_uart.handle_flush(); });   
     fd = serialOpen("", 0);
-    #endif
 
+    FakeController controller;
+    #endif
 
     MSPMessage msg(MSPType::MSP_TYPE_REQ, MSPFunction::MSP_API_VERSION, 0);
     msg.send(fd);
