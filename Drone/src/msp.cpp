@@ -55,11 +55,11 @@ MSPMessage::MSPMessage(int fd) {
     payload = new uint8_t[payload_size];
     for (size_t i = 0; i < payload_size; i++) {
         payload[i] = serialGetchar(fd);
-        if (errno != 0) MSP_MSG_FAIL("serial communication error (payload)" + std::string(strerror(errno)));
+        if (errno != 0) MSP_MSG_FAIL("serial communication error (payload) " + std::string(strerror(errno)));
     }
     // grab the crc
     uint8_t target_crc = static_cast<uint8_t>(serialGetchar(fd));
-    if (errno != 0) MSP_MSG_FAIL("serial communication error (crc)" + std::string(strerror(errno)));
+    if (errno != 0) MSP_MSG_FAIL("serial communication error (crc) " + std::string(strerror(errno)));
 
     // validate header
     // magic: mspv2
