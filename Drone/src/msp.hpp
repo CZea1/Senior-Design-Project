@@ -56,7 +56,7 @@ struct MSP_WP {
     //Request Payload: 
     uint8_t waypointIndex; //Index of the waypoint to retreieve (0 to NAX_MAX_WAYPOINTS - 1)
     //Reply Payload:
-    uint8_t waypointIndex; //Index of the returned waypoint
+//  uint8_t waypointIndex; //Index of the returned waypoint
     uint8_t action;        //Enum navWaypointActions_e Waypoint action type
     int32_t latitude;      //Latitude coordinate
     int32_t longitude;     //Longitude coordinate
