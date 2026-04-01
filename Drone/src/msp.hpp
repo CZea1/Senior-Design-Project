@@ -38,6 +38,12 @@ static inline const std::map<uint16_t, const char *> MSP_FUNCTION_NAMES = {
 #undef X
 };
 
+struct MSP_INVALID {
+    uint8_t mspProtocolVersion;
+    uint8_t apiVersionMajor;
+    uint8_t apiVersionMinor;
+};
+
 class MSPMessage {
     public:
     MSPMessage(MSPType type, MSPFunction function, uint16_t size);

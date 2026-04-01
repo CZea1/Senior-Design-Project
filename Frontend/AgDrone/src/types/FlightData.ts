@@ -2,7 +2,7 @@ export type FlightDataObject = {
     flightId: number;
     flightDateAndTime: string;
     flightData: {
-        flightDataID: number;
+        flightDataId: number;
         startBattery: number;
         endBattery: number;
         flightStartTime: string;
