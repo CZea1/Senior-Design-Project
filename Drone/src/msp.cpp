@@ -8,6 +8,7 @@
 #include <cerrno>
 #include <cstdint>
 #include <stdexcept>
+#include <cstring>
 
 #ifdef HAS_WIRINGPI
 #include <wiringPi.h>
@@ -46,7 +47,7 @@ MSPMessage::MSPMessage(int fd) {
     char header[8];
     for (int i = 0; i < 8; i++) {
         header[i] = serialGetchar(fd);
-        if (errno != 0) MSP_MSG_FAIL("serial communication error (header)");
+        if (errno != 0) MSP_MSG_FAIL("serial communication error (header) " + std::string(strerror(errno)));
     }
     // make a buffer for the data
     payload_size = static_cast<uint16_t>(static_cast<uint8_t>(header[6]) |
@@ -54,11 +55,11 @@ MSPMessage::MSPMessage(int fd) {
     payload = new uint8_t[payload_size];
     for (size_t i = 0; i < payload_size; i++) {
         payload[i] = serialGetchar(fd);
-        if (errno != 0) MSP_MSG_FAIL("serial communication error (payload)");
+        if (errno != 0) MSP_MSG_FAIL("serial communication error (payload)" + std::string(strerror(errno)));
     }
     // grab the crc
     uint8_t target_crc = static_cast<uint8_t>(serialGetchar(fd));
-    if (errno != 0) MSP_MSG_FAIL("serial communication error (crc)");
+    if (errno != 0) MSP_MSG_FAIL("serial communication error (crc)" + std::string(strerror(errno)));
 
     // validate header
     // magic: mspv2
@@ -121,7 +122,7 @@ void MSPMessage::send(int fd) {
     // blast it
     for (uint16_t i = 0; i < 9 + payload_size; i++) {
         serialPutchar(fd, message[i]);
-        if (errno != 0) MSP_MSG_FAIL("serial communication error");
+        if (errno != 0) MSP_MSG_FAIL("serial communication error" + std::string(strerror(errno)));
     }
     serialFlush(fd);
 }
