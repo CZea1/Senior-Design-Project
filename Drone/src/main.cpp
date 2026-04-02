@@ -24,6 +24,7 @@ int main(int argc, char *argv[]) {
     #ifdef HAS_LIBCAMERA
     camera_init(); 
     #endif
+    fd = 3;
     #else
     if (argc != 3) {
         std::cerr << "to use fake UART mode, specify a host and port"
