@@ -15,6 +15,9 @@ namespace AutomationDrone.Core.Models
         public required string UserId { get; set; }
 
         [JsonIgnore]
+        public bool IsAnalyzed { get; set; } = false;
+
+        [JsonIgnore]
         public ICollection<FlightData> FlightData { get; set; } = [];
     }
 }

@@ -1,7 +1,6 @@
 ﻿using AutomationDrone.Core.DTOs;
 using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
-using AutomationDrone.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -43,11 +42,11 @@ namespace AutomationDrone.API.Controllers
             return Ok(flights);
         }
 
-        // GET api/flights/{id}
-        [HttpGet("{id:long}")]
-        public async Task<ActionResult<Flight>> GetFlight(long id, CancellationToken ct)
+        // GET api/flights/{flightId}
+        [HttpGet("{flightId:long}")]
+        public async Task<ActionResult<Flight>> GetFlight(long flightId, CancellationToken ct)
         {
-            var flight = await _flightService.GetFlightAsync(CurrentUserId, id, IncludeChildren: true, ct);
+            var flight = await _flightService.GetFlightAsync(CurrentUserId, flightId, IncludeChildren: true, ct);
             if(flight is null) return Unauthorized();
             return Ok(flight);
         }
@@ -57,10 +56,10 @@ namespace AutomationDrone.API.Controllers
         public async Task<ActionResult<Flight>> CreateFlight([FromBody] FlightCreateDto flightCreateDto, CancellationToken ct)
         {
             var flight = await _flightService.CreateFlightAsync(CurrentUserId, flightCreateDto, ct);
-            return CreatedAtAction(nameof(GetFlight), new { id = flight.FlightId }, flight);
+            return CreatedAtAction(nameof(GetFlight), new { flightId = flight.FlightId }, flight);
         }
 
-        // PUT api/flights/{id}
+        // PUT api/flights/{flightId}
         [HttpPut("{flightId:long}")]
         public async Task<ActionResult> UpdateFlightAsync(long flightId, [FromBody] FlightUpdateDto flightUpdateDto, CancellationToken ct)
         {
@@ -139,5 +138,7 @@ namespace AutomationDrone.API.Controllers
             var location = await _flightService.GetLocationAsync(CurrentUserId, flightId, flightDataId, locationId, ct);
             return location is null ? NotFound() : Ok(location);
         }
+
+        
     }
 }
