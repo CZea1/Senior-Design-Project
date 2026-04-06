@@ -35,6 +35,33 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.ToTable("AppUsers");
                 });
 
+            modelBuilder.Entity("AutomationDrone.Core.Models.Field", b =>
+                {
+                    b.Property<long>("FieldId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("FieldId"));
+
+                    b.Property<string>("FieldLocations")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("FieldName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("FieldId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Fields");
+                });
+
             modelBuilder.Entity("AutomationDrone.Core.Models.Flight", b =>
                 {
                     b.Property<long>("FlightId")
@@ -45,6 +72,9 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
 
                     b.Property<DateTime>("FlightDateAndTime")
                         .HasColumnType("timestamptz");
+
+                    b.Property<bool>("IsAnalyzed")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -129,6 +159,53 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("AutomationDrone.Core.Models.LocationImage", b =>
+                {
+                    b.Property<long>("LocationImageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("LocationImageId"));
+
+                    b.Property<string>("AnalysisResult")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamptz");
+
+                    b.Property<long>("FlightDataId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("FlightId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("LocationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("OriginalImagePath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProcessedImagePath")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ProcessedTimestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("LocationImageId");
+
+                    b.HasIndex("FlightDataId");
+
+                    b.HasIndex("LocationId")
+                        .IsUnique();
+
+                    b.ToTable("LocationImages");
+                });
+
             modelBuilder.Entity("AutomationDrone.Core.Models.FlightData", b =>
                 {
                     b.HasOne("AutomationDrone.Core.Models.Flight", "Flight")
@@ -151,6 +228,25 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.Navigation("FlightData");
                 });
 
+            modelBuilder.Entity("AutomationDrone.Core.Models.LocationImage", b =>
+                {
+                    b.HasOne("AutomationDrone.Core.Models.FlightData", "FlightData")
+                        .WithMany()
+                        .HasForeignKey("FlightDataId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AutomationDrone.Core.Models.Location", "Location")
+                        .WithOne("LocationImage")
+                        .HasForeignKey("AutomationDrone.Core.Models.LocationImage", "LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FlightData");
+
+                    b.Navigation("Location");
+                });
+
             modelBuilder.Entity("AutomationDrone.Core.Models.Flight", b =>
                 {
                     b.Navigation("FlightData");
@@ -159,6 +255,11 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
             modelBuilder.Entity("AutomationDrone.Core.Models.FlightData", b =>
                 {
                     b.Navigation("Locations");
+                });
+
+            modelBuilder.Entity("AutomationDrone.Core.Models.Location", b =>
+                {
+                    b.Navigation("LocationImage");
                 });
 #pragma warning restore 612, 618
         }
