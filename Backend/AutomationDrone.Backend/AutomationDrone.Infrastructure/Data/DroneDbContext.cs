@@ -21,8 +21,33 @@ namespace AutomationDrone.Infrastructure.Data
             //*** AppUser table ***//
             var appUser = modelBuilder.Entity<AppUser>();
             appUser.HasKey(u => u.UserId);
-            appUser.Property(u => u.UserId).HasColumnType("text");
+            appUser.Property(u => u.UserId).HasMaxLength(128);
             appUser.Property(u => u.FlightCount).HasColumnType("integer");
+            
+            //*** Field Table ***//
+            // JSON field configuration
+            var jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            };
+            
+            var field = modelBuilder.Entity<Field>();
+            field.HasKey(f => f.FieldId);
+            field.Property(f => f.FieldId).ValueGeneratedOnAdd();
+            
+            field.Property(f => f.UserId).IsRequired().HasMaxLength(128);
+            
+            field.Property(f => f.FieldName).IsRequired().HasMaxLength(256);
+            
+            field.Property(f => f.ImagePath).IsRequired().HasMaxLength(512);
+
+            field.Property(f => f.FieldBoundaries)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, jsonOptions),
+                    v => JsonSerializer.Deserialize<List<FieldBoundary>>(v, jsonOptions) ?? new List<FieldBoundary>())
+                .HasColumnType("jsonb");
+            
+            field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
 
 
             //*** Flight table ***//
@@ -82,27 +107,6 @@ namespace AutomationDrone.Infrastructure.Data
             // Indexes
             location.HasIndex(l => l.UserId);                                     // Index UserId in Location table
             location.HasIndex(l => l.FlightDataId);                               // Index FlightDataId in Location table
-            
-            //*** Field Table ***//
-            // JSON field configuration
-            var jsonOptions = new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-            };
-            
-            var field = modelBuilder.Entity<Field>();
-            field.HasKey(f => f.FieldId);
-            field.Property(f => f.FieldId).ValueGeneratedOnAdd();
-            
-            field.Property(f => f.FieldName).HasColumnType("text").IsRequired();
-
-            field.Property(f => f.FieldLocations)
-                .HasConversion(
-                    v => JsonSerializer.Serialize(v, jsonOptions),
-                    v => JsonSerializer.Deserialize<List<FieldLocation>>(v, jsonOptions) ?? new List<FieldLocation>())
-                .HasColumnType("jsonb");
-            
-            field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
             
             //** Flight Image Data **//
             var imageLocation = modelBuilder.Entity<LocationImage>();
