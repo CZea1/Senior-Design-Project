@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using System.Text.Json;
 using AutomationDrone.Core.DTOs;
 using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
+using AutomationDrone.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,6 +38,25 @@ namespace AutomationDrone.API.Controllers
         }
         
         //* Field Endpoints *//
+        // POST api/field
+        [HttpPost]
+        public async Task<ActionResult<Field>> CreateField(
+            [FromForm] string fieldData,
+            [FromForm] IFormFile image,
+            CancellationToken ct)
+        {
+            var dto = JsonSerializer.Deserialize<FieldCreateDto>(fieldData);
+            if(dto is null) return BadRequest("Invalid field data.");
+            
+            var field = await _fieldService.AddFieldAsync(
+                CurrentUserId, 
+                dto, 
+                image.OpenReadStream(), 
+                image.FileName, 
+                ct);
+            return CreatedAtAction(nameof(GetField), new { fieldId = field.FieldId }, field);
+        }
+        
         // GET api/field
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Field>>> ListFields(CancellationToken ct)
@@ -49,25 +70,47 @@ namespace AutomationDrone.API.Controllers
         public async Task<ActionResult<Field>> GetField(long fieldId, CancellationToken ct)
         {
             var field = await _fieldService.GetFieldAsync(CurrentUserId, fieldId, ct);
-            if(field == null) return NotFound();
+            if(field is null) return NotFound();
             return Ok(field);
         }
         
-        // POST api/field
-        [HttpPost]
-        public async Task<ActionResult<Field>> CreateField([FromBody] FieldCreateDto fieldCreateDto, CancellationToken ct)
+        // GET api/field/{fieldId}/image
+        [HttpGet("fieldId:long/image")]
+        public async Task<ActionResult> GetFieldImage(long fieldId, CancellationToken ct)
         {
-            var field = await _fieldService.AddFieldAsync(CurrentUserId, fieldCreateDto, ct);
-            return CreatedAtAction(nameof(GetField), new { fieldId = field.FieldId }, field);
+            var field = await _fieldService.GetFieldAsync(CurrentUserId, fieldId, ct);
+            if(field is null) return NotFound();
+            
+            if(!System.IO.File.Exists(field.ImagePath))
+                return NotFound("Image file not found");
+            
+            var extension = Path.GetExtension(field.ImagePath);
+            var contentType = Utils.GetContentTypeFromExtension(extension);
+            var fileStream = new FileStream(field.ImagePath, FileMode.Open,  FileAccess.Read);
+
+            return File(fileStream, contentType);
         }
         
         // PUT api/field/{fieldId}
         [HttpPut("{fieldId:long}")]
-        public async Task<ActionResult> UpdateField(long fieldId, [FromBody] FieldUpdateDto fieldUpdateDto, CancellationToken ct)
+        public async Task<ActionResult> UpdateField(
+            long fieldId, 
+            [FromForm] string fieldData,
+            [FromForm] IFormFile? image,
+            CancellationToken ct)
         {
-            return await _fieldService.UpdateFieldAsync(CurrentUserId, fieldId, fieldUpdateDto, ct)
-            ? NoContent() 
-            : NotFound();
+            
+            var dto = JsonSerializer.Deserialize<FieldUpdateDto>(fieldData);
+            if(dto is null) return BadRequest("Invalid field data.");
+            
+            var result = await _fieldService.UpdateFieldAsync(
+                CurrentUserId, 
+                fieldId, dto, 
+                image?.OpenReadStream(),
+                image?.FileName,
+                ct);
+            
+            return result ? NoContent() : NotFound();
         }
         
         // DELETE api/field/{fieldId}

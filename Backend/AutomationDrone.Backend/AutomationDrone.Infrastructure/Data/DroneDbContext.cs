@@ -44,7 +44,13 @@ namespace AutomationDrone.Infrastructure.Data
             field.Property(f => f.FieldBoundaries)
                 .HasConversion(
                     v => JsonSerializer.Serialize(v, jsonOptions),
-                    v => JsonSerializer.Deserialize<List<FieldBoundary>>(v, jsonOptions) ?? new List<FieldBoundary>())
+                    v => JsonSerializer.Deserialize<List<Coordinate>>(v, jsonOptions) ?? new List<Coordinate>())
+                .HasColumnType("jsonb");
+            
+            field.Property(f => f.FieldIntersections)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, jsonOptions),
+                    v => JsonSerializer.Deserialize<List<Coordinate>>(v, jsonOptions) ?? new List<Coordinate>())
                 .HasColumnType("jsonb");
             
             field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
