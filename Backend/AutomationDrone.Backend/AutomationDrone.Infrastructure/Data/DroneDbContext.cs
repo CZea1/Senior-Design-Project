@@ -11,7 +11,7 @@ namespace AutomationDrone.Infrastructure.Data
             public DbSet<AppUser> AppUsers { get; set; }
             public DbSet<Flight> Flights { get; set; }
             public DbSet<FlightData> FlightData { get; set; }
-            public DbSet<Location> Locations { get; set; }
+            public DbSet<Intersection> Locations { get; set; }
             public DbSet<Field> Fields { get; set; }
             public DbSet<LocationImage> LocationImages { get; set; }
 
@@ -101,7 +101,7 @@ namespace AutomationDrone.Infrastructure.Data
             
 
             //*** Location table ***//
-            var location = modelBuilder.Entity<Location>();
+            var location = modelBuilder.Entity<Intersection>();
             location.HasKey(l => l.LocationId);
             location.Property(l => l.LocationId).ValueGeneratedOnAdd();
 
@@ -111,7 +111,7 @@ namespace AutomationDrone.Infrastructure.Data
             location.Property(l => l.Timestamp).HasColumnType("timestamptz");
 
             location.HasOne(l => l.FlightData)
-                    .WithMany(fd => fd.Locations)
+                    .WithMany(fd => fd.Intersections)
                     .HasForeignKey(l => l.FlightDataId)
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();

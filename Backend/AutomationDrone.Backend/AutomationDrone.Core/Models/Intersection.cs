@@ -7,19 +7,15 @@ using System.Threading.Tasks;
 
 namespace AutomationDrone.Core.Models
 {
-    public class Location
+    public class Intersection
     {
         public long LocationId { get; set; }
+        public long FlightDataId { get; set; }
+        public required string UserId { get; set; }
+        public DateTime Timestamp { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
-
         public double? AltitudeInMeters { get; set; }
-
-        // For ordering data by time stamp
-        public DateTime Timestamp { get; set; }
-
-        public required string UserId { get; set; }
-        public long FlightDataId { get; set; }
 
         [JsonIgnore]
         public FlightData? FlightData { get; set; }

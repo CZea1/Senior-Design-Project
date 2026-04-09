@@ -27,6 +27,6 @@ namespace AutomationDrone.Core.Models
         [JsonIgnore]
         public FlightData? FlightData { get; set; }
         [JsonIgnore]
-        public Location? Location { get; set; }
+        public Intersection? Location { get; set; }
     }
 }

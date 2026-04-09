@@ -142,121 +142,6 @@ namespace AutomationDrone.Infrastructure.Services
             return true;
         }
 
-        // Flight Data
-
-        /*
-         * Function:
-         *          - Create new flight data entry for a specific flight
-         *          - Return null if flight not found
-         *          - Return null if flight does not belong to user
-         * Parameters:
-         *          - userId - The ID of the user creating the flight data
-         *          - flightId - The ID of the flight to associate the data with
-         *          - flightDataCreateDto - DTO containing flight data creation information
-         */
-        public async Task<FlightData?> CreateFlightDataAsync(string userId, long flightId, FlightDataCreateDto flightDataCreateDto, CancellationToken ct = default)
-        {
-            var flight = await _db.Flights.AsNoTracking().FirstOrDefaultAsync(f => f.FlightId == flightId, cancellationToken: ct);
-            var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
-            if (flight is null || !flightOwnershipStatus) return null;
-
-            var flightData = new FlightData
-            { FlightId = flightId,
-              StartBattery = flightDataCreateDto.StartBattery,
-              EndBattery = flightDataCreateDto.EndBattery,
-              FlightStartTime = flightDataCreateDto.FlightStartTime,
-              FlightEndTime = flightDataCreateDto.FlightEndTime,
-              UserId = userId
-            };
-
-            _db.FlightData.Add(flightData);
-            await _db.SaveChangesAsync(ct);
-            return flightData;
-        }
-
-        /*
-         * Function:
-         *          - Retrieve flight data by its ID
-         *          - Return null if flight data not found
-         * Parameters:
-         *          - userId - The ID of the user requesting the flight data
-         *          - flightId - The ID of the flight associated with the data
-         *          - flightDataId - The ID of the flight data to retrieve
-         */
-        public async Task<FlightData?> GetFlightDataAsync(string userId, long flightId, long flightDataId, CancellationToken ct = default)
-        {
-            var flightDataOwnershipStatus = await _ownership.FlightDataBelongsToUser(userId, flightDataId, ct);
-            if(!flightDataOwnershipStatus) return null;
-
-            return await _db.FlightData.AsNoTracking()
-                .Include(fd => fd.Locations)
-                .FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId && fd.FlightId == flightId, ct);
-        }
-
-        /*
-         * Function:
-         *          - List all flight data entries for a specific flight
-         * Parameters:
-         *          - userId - The ID of the user requesting the flight data list
-         *          - flightId - The ID of the flight associated with the data
-         */
-        public async Task<IReadOnlyList<FlightData>> ListFlightDataAsync(string userId, long flightId, CancellationToken ct = default)
-        {
-            var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
-            if(!flightOwnershipStatus) return Array.Empty<FlightData>();
-
-            return await _db.FlightData.AsNoTracking()
-                .Where(fd => fd.FlightId == flightId)
-                .OrderBy(fd => fd.FlightStartTime)
-                .ToListAsync(ct);
-        }
-
-        /*
-         * Function:
-         *          - Update flight data details
-         *          - Return false if flight data not found
-         *          - Return null if flight data does not belong to user
-         * Parameters:
-         *          - userId - The ID of the user requesting the update
-         *          - flightId - The ID of the flight associated with the data
-         *          - flightDataId - The ID of the flight data to update
-         */
-        public async Task<bool> UpdateFlightDataAsync(string userId, long flightId, long flightDataId, FlightDataUpdateDto flightDataToUpdateDto, CancellationToken ct = default)
-        {
-            var flightData = await _db.FlightData.FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId && fd.FlightId == flightId, ct);
-            var flightDataOwnershipStatus = await _ownership.FlightDataBelongsToUser(userId, flightDataId, ct);
-            if (flightData is null || !flightDataOwnershipStatus) return false;
-
-            flightData.StartBattery = flightDataToUpdateDto.StartBattery;
-            flightData.EndBattery = flightDataToUpdateDto.EndBattery;
-            flightData.FlightStartTime = flightDataToUpdateDto.FlightStartTime;
-            flightData.FlightEndTime = flightDataToUpdateDto.FlightEndTime;
-
-            await _db.SaveChangesAsync(ct);
-            return true;
-        }
-
-        /*
-         * Function:
-         *          - Delete flight data by its ID
-         *          - Return false if flight data not found
-         *          - Return null if flight data does not belong to user
-         * Parameters:
-         *          - userId - The ID of the user requesting the deletion
-         *          - flightId - The ID of the flight associated with the data
-         *          - flightDataId - The ID of the flight data to delete
-         */
-        public async Task<bool> DeleteFlightDataAsync(string userId, long flightId, long flightDataId, CancellationToken ct = default)
-        {
-            var flightData = await _db.FlightData.FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId && fd.FlightId == flightId, ct);
-            var flightDataOwnershipStatus = await _ownership.FlightDataBelongsToUser(userId, flightDataId, ct);
-            if (flightData is null || !flightDataOwnershipStatus) return false;
-
-            _db.FlightData.Remove(flightData);
-            await _db.SaveChangesAsync(ct);
-            return true;
-        }
-
         // Locations
 
         /*
@@ -277,7 +162,7 @@ namespace AutomationDrone.Infrastructure.Services
             var flightOwnershipStatus = await _ownership.FlightDataBelongsToUser(userId, flightDataid,  ct);
             if (flightData is null || !flightOwnershipStatus) return false;
 
-            var locations = loc.Select(p => new Location
+            var locations = loc.Select(p => new Intersection
             {
                 Latitude = p.Latitude,
                 Longitude = p.Longitude,
@@ -300,7 +185,7 @@ namespace AutomationDrone.Infrastructure.Services
          *          - flightId - The ID of the flight associated with the data
          *          - flightDataId - The ID of the flight data to retrieve locations from
          */
-        public async Task<Location?> GetLocationAsync(string userId, long flightId, long flightDataId, long locationId, CancellationToken ct = default)
+        public async Task<Intersection?> GetLocationAsync(string userId, long flightId, long flightDataId, long locationId, CancellationToken ct = default)
         {
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if(!flightOwnershipStatus) return null;
