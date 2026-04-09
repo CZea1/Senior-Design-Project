@@ -29,29 +29,27 @@ namespace AutomationDrone.Infrastructure.Services
          *          - userId - The ID of the user creating the flight
          *          - flightCreateDto - DTO containing flight creation data
          */
-        public async Task<Flight> CreateFlightAsync(string userId, FlightCreateDto flightCreateDto, CancellationToken ct = default)
+        public async Task<Flight> CreateFlightAsync(string userId, long fieldId, FlightCreateDto flightCreateDto, CancellationToken ct = default)
         {
             var user = await _db.AppUsers.FindAsync(userId);
 
-            if(user == null)
-            {
-                // Create user entry if app db does not contain user
-                user = new AppUser{ UserId = userId, FlightCount = 1 };
-                _db.AppUsers.Add(user);
-            }
-            else
-            {
-                // Increment flight count for existing user
-                user.FlightCount++;
-            }
-
             var flight = new Flight 
             { 
+                FieldId = fieldId,
+                UserId = user.UserId,
                 FlightDateAndTime = flightCreateDto.FlightDateAndTime, 
-                UserId = user.UserId 
+                FlightName = "temp"
             };
 
+            flight.FlightName = string.IsNullOrEmpty(flightCreateDto.FlightName)
+                ? $"flight_{flight.FlightId}"
+                : flightCreateDto.FlightName;
+
             _db.Flights.Add(flight);
+            
+            // Increment flight count for existing user
+            user.FlightCount++;
+            
             await _db.SaveChangesAsync(ct);
             return flight;
         }
@@ -68,14 +66,9 @@ namespace AutomationDrone.Infrastructure.Services
         {
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if (!flightOwnershipStatus) return null;
-
-            IQueryable<Flight> query = _db.Flights.AsNoTracking();
-            if (includeChildren)
-            {
-                query = query.Include(f => f.FlightData)
-                    .ThenInclude(fd => fd.Locations);
-            }
-            return await query.FirstOrDefaultAsync(f => f.FlightId == flightId, ct);
+            
+            return await _db.Flights.AsNoTracking()
+                .FirstOrDefaultAsync(f => f.FlightId == flightId, ct);
         }
 
         /*

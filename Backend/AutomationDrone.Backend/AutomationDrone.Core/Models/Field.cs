@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace AutomationDrone.Core.Models
 {
     public class Field
@@ -8,6 +10,9 @@ namespace AutomationDrone.Core.Models
         public required List<Coordinate> FieldBoundaries { get; set; }
         public required List<Coordinate> FieldIntersections { get; set; }
         public required string ImagePath { get; set; }
+        
+        [JsonIgnore]
+        public ICollection<Flight> Flights { get; set; }
     }
     
     public class Coordinate

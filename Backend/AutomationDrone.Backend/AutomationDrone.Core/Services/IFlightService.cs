@@ -6,7 +6,7 @@ namespace AutomationDrone.Core.Services
     public interface IFlightService
     {
         // Flight Methods
-        Task<Flight> CreateFlightAsync(string userId, FlightCreateDto flightCreateDto, CancellationToken ct = default);
+        Task<Flight> CreateFlightAsync(string userId, long fieldId, FlightCreateDto flightCreateDto, CancellationToken ct = default);
         Task<Flight?> GetFlightAsync(string userId, long flightId, bool IncludeChildren = true, CancellationToken ct = default);
         Task<IReadOnlyList<Flight>> ListFlightsAsync(string userId, CancellationToken ct = default);
         Task<bool> UpdateFlightAsync(string userId, long flightId, FlightUpdateDto flightUpdateDto, CancellationToken ct = default);

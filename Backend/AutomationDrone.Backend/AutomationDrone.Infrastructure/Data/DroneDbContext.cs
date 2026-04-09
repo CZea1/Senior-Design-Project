@@ -52,6 +52,11 @@ namespace AutomationDrone.Infrastructure.Data
                     v => JsonSerializer.Serialize(v, jsonOptions),
                     v => JsonSerializer.Deserialize<List<Coordinate>>(v, jsonOptions) ?? new List<Coordinate>())
                 .HasColumnType("jsonb");
+
+            field.HasMany(f => f.Flights)
+                .WithOne(f => f.Field)
+                .HasForeignKey(f => f.FieldId)
+                .OnDelete(DeleteBehavior.Cascade);
             
             field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
 
@@ -60,6 +65,9 @@ namespace AutomationDrone.Infrastructure.Data
             var flight = modelBuilder.Entity<Flight>();
             flight.HasKey(f => f.FlightId);
             flight.Property(f => f.FlightId).ValueGeneratedOnAdd();
+
+            flight.Property(f => f.FieldId).IsRequired();
+            flight.HasIndex(f => f.UserId);
             
             flight.Property(f => f.FlightDateAndTime).HasColumnType("timestamptz");
             
