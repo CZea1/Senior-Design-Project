@@ -1,0 +1,17 @@
+# METABEGIN
+# X-Env-Layer-Name: hw_base
+# X-Env-Layer-Category: system
+# X-Env-Layer-Desc: Configures base hardware and dependencies we need.
+# X-Env-Layer-Requires: rpi-user-credentials,systemd-net-min
+# METAEND
+---
+mmdebstrap:
+  packages:
+    - libcamera-tools
+    - raspberrypi-sys-mods
+    - rpi-systemd-config
+    - rpicam-apps-lite
+    - v4l-utils
+  customize-hooks:
+    - install -m 644 config.txt $1/boot/firmware/
+    - install -m 644 cmdline.txt $1/boot/firmware/

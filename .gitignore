@@ -697,3 +697,7 @@ Properties/ServiceReferences/
 **/publish_folder/
 
 .idea
+
+# Directories containing collected images
+**/NEED/
+**/drone-images

@@ -143,7 +143,7 @@ export function FlightData() {
       flightId: 141,
       flightDateAndTime: new Date().toISOString(),
       flightData: {
-          flightDataID: 8,
+          flightDataId: 8,
           startBattery: 0,
           endBattery: 0,
           flightStartTime: "00:00:43.880",
@@ -182,7 +182,7 @@ export function FlightData() {
 
       <p><button onClick={async () => { 
         const flightId = newFlight.flightId
-        const flightDataId = newFlight.flightData.flightDataID
+        const flightDataId = newFlight.flightData.flightDataId
 
         try {
           setFlightDataState(await api.GET_FlightDataEntry(flightId, flightDataId));
@@ -193,7 +193,7 @@ export function FlightData() {
 
       <p><button onClick={async () => {
         const flightId = newFlight.flightId
-        const flightDataId = newFlight.flightData.flightDataID
+        const flightDataId = newFlight.flightData.flightDataId
         const locationId = newFlight.locations[0].locationId
 
         try {
@@ -252,7 +252,7 @@ export function FlightData() {
 
       <p><button onClick={async () => { 
         try {
-          const data = await api.POST_CreateNewLocationData(newFlight.flightId, newFlight.flightData.flightDataID, newFlight.locations);
+          const data = await api.POST_CreateNewLocationData(newFlight.flightId, newFlight.flightData.flightDataId, newFlight.locations);
           console.log("POST New Location Data Response:", data);
         } catch (err) {
           console.error("Error POSTing new location data:", err);

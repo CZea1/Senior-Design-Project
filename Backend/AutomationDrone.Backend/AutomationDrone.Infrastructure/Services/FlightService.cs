@@ -3,9 +3,11 @@ using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
 using AutomationDrone.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace AutomationDrone.Infrastructure.Services
 {
+
     public class FlightService : IFlightService
     {
         private readonly DroneDbContext _db;
@@ -15,7 +17,6 @@ namespace AutomationDrone.Infrastructure.Services
             _db = db;
             _ownership = ownership;
         }
-
         // Flights
 
         /*
@@ -63,13 +64,13 @@ namespace AutomationDrone.Infrastructure.Services
          *          - userId - The ID of the user requesting the flight
          *          - flightId - The ID of the flight to retrieve
          */
-        public async Task<Flight?> GetFlightAsync(string userId, long flightId, bool IncludeChildren = true, CancellationToken ct = default)
+        public async Task<Flight?> GetFlightAsync(string userId, long flightId, bool includeChildren = true, CancellationToken ct = default)
         {
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if (!flightOwnershipStatus) return null;
 
             IQueryable<Flight> query = _db.Flights.AsNoTracking();
-            if (IncludeChildren)
+            if (includeChildren)
             {
                 query = query.Include(f => f.FlightData)
                     .ThenInclude(fd => fd.Locations);
@@ -123,7 +124,7 @@ namespace AutomationDrone.Infrastructure.Services
          */
         public async Task<bool> DeleteFlightAsync(string userId, long flightId, CancellationToken ct = default)
         {
-            var flight = _db.Flights.FirstOrDefault(f => f.FlightId == flightId);
+            var flight = await _db.Flights.FirstOrDefaultAsync(f => f.FlightId == flightId, ct);
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if (flight is null || !flightOwnershipStatus) return false;
 

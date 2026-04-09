@@ -9,6 +9,8 @@ namespace AutomationDrone.API.Configuration
         {
             services.AddScoped<IFlightService, FlightService>();
             services.AddScoped<IUserOwnershipService, UserOwnershipService>();
+            services.AddScoped<IFieldService, FieldService>();
+            services.AddScoped<IImageService, ImageService>();
 
             return services;
         }
