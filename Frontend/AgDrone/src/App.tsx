@@ -1,6 +1,6 @@
-import {  useState } from 'react'
-import { useLocation } from 'react-router';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+// Changed Link to NavLink, removed useLocation
+import { Link, NavLink } from 'react-router-dom';
 import type { WithAuthenticatorProps } from '@aws-amplify/ui-react';
 import { withAuthenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
@@ -9,7 +9,6 @@ import '@aws-amplify/ui-react/styles.css';
 import './css/App.css'
 
 // Image assets
-//import flightPath from './assets/flightPath.jpg'
 import cropHealth from './assets/cropHealth.jpg'
 import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
@@ -21,55 +20,35 @@ import Carousel from './fancy_animations/carousel.tsx';
 
 import MapInstance from './GoogleMapGen.tsx';
 import { FlightDataObject } from './types/FlightData.ts';
+
 export function App() {
-  const location = useLocation();
-  
-  const isActive = (path: string) => {
-    return location.pathname === path;
-  };
-
-  const navLinks = [
-    { to: '/', label: 'Dashboard' },
-    { to: '/flightPath', label: 'Flight Path' },
-    { to: '/cropHealth', label: 'Crop Health' },
-    { to: '/flightData', label: 'Flight Data' },
-    { to: '/cropPictures', label: 'Pictures' },
-  ] as const;
-
   return (
     <div className='routing'>
       {/* Navigation Bar */}
       <nav className="navbar">
         <div className="navbar-container">
-          {/* Logo/Brand */}
-          <Link to="/" className="navbar-brand">
+          {/* Logo/Brand - Updated to /homePage */}
+          <Link to="/homePage" className="navbar-brand">
             <div className="navbar-logo"></div>
             <span className="navbar-brand-text">AgriDrone</span>
           </Link>
 
-          {/* Navigation Links */}
+          {/* Navigation Links - Unrolled and using NavLink */}
           <div className="navbar-links">
-            {navLinks.map(({ to, label }) => (
-              <Link
-                key={to}
-                to={to}
-                className={`navbar-link ${isActive(to) ? 'navbar-link-active' : ''}`}
-              >
-                {label}
-              </Link>
-            ))}
+            <NavLink to="/homePage" className="navbar-link">Home</NavLink>
+            <NavLink to="/flightPath" className="navbar-link">Flight Path</NavLink>
+            <NavLink to="/cropHealth" className="navbar-link">Crop Health</NavLink>
+            <NavLink to="/flightData" className="navbar-link">Flight Data</NavLink>
+            <NavLink to="/cropPictures" className="navbar-link">Crop Pictures</NavLink>
+            <NavLink to="/dataTransfer" className="navbar-link">Data Transfer</NavLink>
           </div>
 
-          {/* User Account */}
-          <Link
-            to="/login"
-            className={`navbar-account ${isActive('/login') ? 'navbar-account-active' : ''}`}
-          >
-            Account
-          </Link>
+          {/* User Account / Login - Updated to / */}
+          <NavLink to="/" className="navbar-account">
+            Login
+          </NavLink>
         </div>
       </nav>
-
     </div>
   );
 }

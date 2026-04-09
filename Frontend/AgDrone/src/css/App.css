@@ -81,7 +81,7 @@
 }
 
 .navbar-link:hover {
-  color: #111827;
+  color: #000000;
 }
 
 .navbar-link-active {
@@ -107,6 +107,7 @@
 
 .navbar-account:hover {
   background-color: #e5e7eb;
+  color: #000000;
 }
 
 .navbar-account-active {
@@ -114,8 +115,9 @@
   color: white;
 }
 
-.navbar-account-active:hover {
+.navbar-account.active:hover {
   background-color: #15803d;
+  color: white;
 }
 
 /* Responsive Design */
