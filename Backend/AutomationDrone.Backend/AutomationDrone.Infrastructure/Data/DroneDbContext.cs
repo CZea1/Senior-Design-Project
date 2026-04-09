@@ -88,8 +88,8 @@ namespace AutomationDrone.Infrastructure.Data
             flightData.Property(fd => fd.EndBattery).HasColumnType("integer");
 
             flightData.HasOne(fd => fd.Flight)
-                      .WithMany(f => f.FlightData)
-                      .HasForeignKey(fd => fd.FlightId)
+                      .WithOne(f => f.FlightData)
+                      .HasForeignKey<FlightData>(fd => fd.FlightId)
                       .OnDelete(DeleteBehavior.Cascade)
                       .IsRequired();
             

@@ -34,11 +34,20 @@ namespace AutomationDrone.API.Controllers
         }
 
         //* Flight Endpoints *//
-        // GET api/flights
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Flight>>> ListFlights(CancellationToken ct)
+        
+        // POST api/flights/field/{fieldId}
+        [HttpPost("field/{fieldId:long}")]
+        public async Task<ActionResult<Flight>> CreateFlight([FromBody] FlightCreateDto flightCreateDto, long fieldId, CancellationToken ct)
         {
-            var flights = await _flightService.ListFlightsAsync(CurrentUserId, ct);
+            var flight = await _flightService.CreateFlightAsync(CurrentUserId, fieldId, flightCreateDto, ct);
+            return CreatedAtAction(nameof(GetFlight), new { flightId = flight.FlightId }, flight);
+        }
+        
+        // GET api/flights/field/{fieldId}
+        [HttpGet("field/{fieldId:long}")]
+        public async Task<ActionResult<IEnumerable<Flight>>> ListFlights(long fieldId, CancellationToken ct)
+        {
+            var flights = await _flightService.ListFlightsByFieldAsync(CurrentUserId, fieldId, ct);
             return Ok(flights);
         }
 
@@ -50,13 +59,13 @@ namespace AutomationDrone.API.Controllers
             if(flight is null) return Unauthorized();
             return Ok(flight);
         }
-
-        // POST api/flights
-        [HttpPost]
-        public async Task<ActionResult<Flight>> CreateFlight([FromBody] FlightCreateDto flightCreateDto, CancellationToken ct)
+        
+        // GET api/flights
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Flight>>> ListFlightsByUser(CancellationToken ct)
         {
-            var flight = await _flightService.CreateFlightAsync(CurrentUserId, flightCreateDto, ct);
-            return CreatedAtAction(nameof(GetFlight), new { flightId = flight.FlightId }, flight);
+            var flights = await _flightService.ListFlightsByUserAsync(CurrentUserId, ct);
+            return Ok(flights);
         }
 
         // PUT api/flights/{flightId}

@@ -14,6 +14,8 @@ namespace AutomationDrone.Core.Models
     public class FlightData
     {
         public long FlightDataId { get; set; }
+        public required long FlightId { get; set; }
+        public required string UserId { get; set; }
 
         [Range(0,100)]
         public int StartBattery { get; set; }
@@ -23,11 +25,8 @@ namespace AutomationDrone.Core.Models
         public TimeOnly FlightStartTime { get; set; }
         public TimeOnly FlightEndTime { get; set; }
 
-        public required string UserId { get; set; }
-        public long FlightId { get; set; }
-
         [JsonIgnore]
-        public Flight? Flight { get; set; }
+        public Flight Flight { get; set; }
 
         // Many Locations per FlightData
         public ICollection<Location> Locations { get; set; } = new List<Location>();

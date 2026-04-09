@@ -3,7 +3,6 @@ using AutomationDrone.Core.Models;
 using AutomationDrone.Core.Services;
 using AutomationDrone.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 
 namespace AutomationDrone.Infrastructure.Services
 {
@@ -31,26 +30,25 @@ namespace AutomationDrone.Infrastructure.Services
          */
         public async Task<Flight> CreateFlightAsync(string userId, long fieldId, FlightCreateDto flightCreateDto, CancellationToken ct = default)
         {
-            var user = await _db.AppUsers.FindAsync(userId);
-
+            var user = await _db.AppUsers.FindAsync(userId, ct);
+            if(user is null) throw new Exception($"User {userId} not found");
+            
+            // Increment flight count for existing user
+            user.FlightCount++;
+            
             var flight = new Flight 
             { 
                 FieldId = fieldId,
                 UserId = user.UserId,
                 FlightDateAndTime = flightCreateDto.FlightDateAndTime, 
-                FlightName = "temp"
+                FlightName = string.IsNullOrEmpty(flightCreateDto.FlightName)
+                    ? $"flight_{user.FlightCount}"
+                    : flightCreateDto.FlightName
             };
-
-            flight.FlightName = string.IsNullOrEmpty(flightCreateDto.FlightName)
-                ? $"flight_{flight.FlightId}"
-                : flightCreateDto.FlightName;
-
-            _db.Flights.Add(flight);
-            
-            // Increment flight count for existing user
-            user.FlightCount++;
             
             await _db.SaveChangesAsync(ct);
+            Console.WriteLine($"Added flight {flight.FlightId}");
+                
             return flight;
         }
 
@@ -73,15 +71,32 @@ namespace AutomationDrone.Infrastructure.Services
 
         /*
          * Function:
+         *          - List all flights for field
+         * Parameters:
+         *          -
+         *          -
+         */
+        public async Task<IReadOnlyList<Flight>> ListFlightsByFieldAsync(string userId, long fieldId, CancellationToken ct = default)
+        {
+            
+            return await _db.Flights.AsNoTracking()
+                .Where(f => f.FieldId == fieldId)
+                .OrderByDescending(f => f.FlightDateAndTime)
+                .ToListAsync(ct);
+        }
+
+        /*
+         * Function:
          *          - List all flights for a user
          * Parameters:
          *          - userId - The ID of the user requesting the flight list
          */
-        public async Task<IReadOnlyList<Flight>> ListFlightsAsync(string userId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<Flight>> ListFlightsByUserAsync(string userId, CancellationToken ct = default)
         {
             return await _db.Flights.AsNoTracking()
                 .Where(f => f.UserId == userId)
-                .OrderByDescending(f => f.FlightDateAndTime).ToListAsync(ct);
+                .OrderByDescending(f => f.FlightDateAndTime)
+                .ToListAsync(ct);
         }
 
         /*
@@ -100,7 +115,8 @@ namespace AutomationDrone.Infrastructure.Services
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if (flight is null || !flightOwnershipStatus) return false;
             
-            flight.FlightDateAndTime = flightUpdateDto.FlightDateAndTime;
+            if(flightUpdateDto.FlightName is not null) flight.FlightName = flightUpdateDto.FlightName;
+            if(flightUpdateDto.FlightDateAndTime is not null) flight.FlightDateAndTime = flightUpdateDto.FlightDateAndTime.Value;
             
             await _db.SaveChangesAsync(ct);
             return true;
