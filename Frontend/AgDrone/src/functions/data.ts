@@ -263,4 +263,12 @@ export class DataManager {
         }
         return `${this.selectedDrive.mountpoint}/data/out/${flightId}/images/${imageId}.jpg`;
     }
+
+    public async imageBytesFor(flightId: number, imageId: number): Promise<Buffer> {
+        if (!this.selectedDrive) {
+            throw new Error("no drive selected");
+        }
+        const path = this.imagePathFor(flightId, imageId);
+        return await window.fs.readFileBytes(path);
+    }
 }
