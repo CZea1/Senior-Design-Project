@@ -65,7 +65,7 @@ public class ImageService :  IImageService
             await File.WriteAllBytesAsync(filePath, imageDto.ImageBytes, ct);
 
             // Create LocationImage entity
-            var locationImage = new LocationImage
+            var locationImage = new IntersectionImage
             {
                 OriginalImagePath = filePath,
                 UserId = userId,
