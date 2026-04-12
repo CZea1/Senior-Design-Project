@@ -6,17 +6,16 @@
          * based on specified base path. It can handle either 
          * Field Image or Intersection Image provided Id and appropriate base path
          */
-        public static async Task<string> SaveImageAsync(string baseUploadPath, string Id, Stream imageStream, string fileName)
+        public static async Task<string> SaveImageAsync(string directory, string name, Stream imageStream, string fileName)
         {
-            var directory = Path.Combine(baseUploadPath, Id);
             Directory.CreateDirectory(directory);
-            
+    
             var extension = Path.GetExtension(fileName);
-            var filePath = Path.Combine(directory, $"image{extension}");
-            
+            var filePath = Path.Combine(directory, $"{name}{extension}");
+    
             await using var fileStream = new FileStream(filePath, FileMode.Create);
             await imageStream.CopyToAsync(fileStream);
-            
+    
             return filePath;
         }
         

@@ -172,7 +172,7 @@ namespace AutomationDrone.Infrastructure.Services
                 FlightDataId = flightDataid
             }).ToList();
             
-            _db.Locations.AddRange(locations);
+            _db.Intersections.AddRange(locations);
             await _db.SaveChangesAsync(ct);
             return true;
         }
@@ -190,7 +190,7 @@ namespace AutomationDrone.Infrastructure.Services
             var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
             if(!flightOwnershipStatus) return null;
 
-            return await _db.Locations.FirstOrDefaultAsync(l => l.LocationId == locationId && l.FlightDataId == flightDataId, ct);
+            return await _db.Intersections.FirstOrDefaultAsync(l => l.IntersectionId == locationId && l.FlightDataId == flightDataId, ct);
         }
     }
 }

@@ -11,7 +11,7 @@ namespace AutomationDrone.Infrastructure.Data
             public DbSet<AppUser> AppUsers { get; set; }
             public DbSet<Flight> Flights { get; set; }
             public DbSet<FlightData> FlightData { get; set; }
-            public DbSet<Intersection> Locations { get; set; }
+            public DbSet<Intersection> Intersections { get; set; }
             public DbSet<Field> Fields { get; set; }
 
 

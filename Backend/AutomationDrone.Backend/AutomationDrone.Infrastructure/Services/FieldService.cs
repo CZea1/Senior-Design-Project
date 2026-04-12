@@ -70,8 +70,8 @@ namespace AutomationDrone.Infrastructure.Services
                 ? $"field_{field.FieldId}" :  dto.FieldName;
 
             field.ImagePath = await SaveImageAsync(
-                _baseImagePath,
-                field.FieldId.ToString(),
+                Path.Combine(_baseImagePath, field.FieldId.ToString()),
+                "image",
                 imageStream,
                 fileName);
             
