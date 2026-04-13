@@ -21,9 +21,9 @@ namespace AutomationDrone.Infrastructure.Services
             return await _db.FlightData.AnyAsync(fd => fd.FlightDataId == flightDataId && fd.UserId == userId, ct);
         }
 
-        public async Task<bool> LocationBelongsToUser(string userId, long locationId, CancellationToken ct = default)
+        public async Task<bool> LocationBelongsToUser(string userId, long intersectionId, CancellationToken ct = default)
         {
-            return await _db.Locations.AnyAsync(l => l.LocationId == locationId && l.UserId == userId, ct);
+            return await _db.Intersections.AnyAsync(l => l.IntersectionId == intersectionId && l.UserId == userId, ct);
         }
     }
 }

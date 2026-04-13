@@ -141,56 +141,5 @@ namespace AutomationDrone.Infrastructure.Services
             await _db.SaveChangesAsync(ct);
             return true;
         }
-
-        // Locations
-
-        /*
-         * Function:
-         *          - Add multiple location points to a specific flight data entry
-         *          - Return false if flight data not found
-         *          - Return null if flight data does not belong to user
-         * Parameters:
-         *          - userId - The ID of the user adding the location points
-         *          - flightId - The ID of the flight associated with the data
-         *          - flightDataId - The ID of the flight data to add locations to
-         *          - loc - Collection of LocationDto representing the location points to add
-         */
-        public async Task<bool> AddLocationsAsync(string userId, long flightId, long flightDataid, IEnumerable<LocationDto> loc, CancellationToken ct = default)
-        {
-            var flightData = await _db.FlightData.AsNoTracking()
-                .FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataid && fd.FlightId == flightId, ct);
-            var flightOwnershipStatus = await _ownership.FlightDataBelongsToUser(userId, flightDataid,  ct);
-            if (flightData is null || !flightOwnershipStatus) return false;
-
-            var locations = loc.Select(p => new Intersection
-            {
-                Latitude = p.Latitude,
-                Longitude = p.Longitude,
-                AltitudeInMeters = p.AltitudeInMeters,
-                Timestamp = p.Timestamp,
-                UserId = userId,
-                FlightDataId = flightDataid
-            }).ToList();
-            
-            _db.Intersections.AddRange(locations);
-            await _db.SaveChangesAsync(ct);
-            return true;
-        }
-
-        /*
-         * Function:
-         *          - List all location points for a specific flight data entry
-         * Parameters:
-         *          - userId - The ID of the user requesting the location points
-         *          - flightId - The ID of the flight associated with the data
-         *          - flightDataId - The ID of the flight data to retrieve locations from
-         */
-        public async Task<Intersection?> GetLocationAsync(string userId, long flightId, long flightDataId, long locationId, CancellationToken ct = default)
-        {
-            var flightOwnershipStatus = await _ownership.FlightBelongsToUser(userId, flightId, ct);
-            if(!flightOwnershipStatus) return null;
-
-            return await _db.Intersections.FirstOrDefaultAsync(l => l.IntersectionId == locationId && l.FlightDataId == flightDataId, ct);
-        }
     }
 }

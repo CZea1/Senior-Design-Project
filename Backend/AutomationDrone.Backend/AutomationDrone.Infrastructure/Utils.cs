@@ -1,4 +1,6 @@
-﻿namespace AutomationDrone.Infrastructure
+﻿using AutomationDrone.Core.Models;
+
+namespace AutomationDrone.Infrastructure
 {
     public static class Utils
     {
@@ -18,33 +20,41 @@
     
             return filePath;
         }
-        
+
+        public static Stream GetIntersectionImage(string imagePath)
+        {
+            if (!File.Exists(imagePath))
+                throw new FileNotFoundException($"Image not found at {imagePath}");
+
+            return new FileStream(imagePath, FileMode.Open, FileAccess.Read);
+        }
+
         /* Helper method to get file extension from content type
          * Used in Services/FlightService.cs when receiving images
          * from client
          */
-        public static string GetFileExtension(string contentType)
-        {
-            return contentType switch
+            public static string GetFileExtension(string contentType)
             {
-                "image/jpeg" => ".jpg",
-                "image/png" => ".png",
-                _ => ".bin"
-            };
-        }
+                return contentType switch
+                {
+                    "image/jpeg" => ".jpg",
+                    "image/png" => ".png",
+                    _ => ".bin"
+                };
+            }
 
-        /* Helper method to get content type from file extension
-         * Used in Services/ImageService.cs when returning images
-         * to client
-         */
-        public static string GetContentTypeFromExtension(string extension)
-        {
-            return extension.ToLower() switch
+            /* Helper method to get content type from file extension
+             * Used in Services/ImageService.cs when returning images
+             * to client
+             */
+            public static string GetContentTypeFromExtension(string extension)
             {
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".png" => "image/png",
-                _ => "application/octet-stream"
-            };
-        }
+                return extension.ToLower() switch
+                {
+                    ".jpg" or ".jpeg" => "image/jpeg",
+                    ".png" => "image/png",
+                    _ => "application/octet-stream"
+                };
+            }
     }
 }

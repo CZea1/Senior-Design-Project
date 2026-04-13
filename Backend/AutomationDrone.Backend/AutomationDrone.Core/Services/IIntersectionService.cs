@@ -22,9 +22,19 @@ public interface IIntersectionService
         CancellationToken ct = default
         );
     
-    Task<IEnumerable<Intersection>> GetIntersectionsAsync(
+    Task<IReadOnlyList<Intersection>> GetIntersectionsAsync(
         string userId, 
         long flightDataId,
         CancellationToken ct = default
         );
+    
+    Task<Stream?> GetIntersectionImageAsync(
+        string userId, 
+        long intersectionId,
+        bool processed,
+        CancellationToken ct = default
+    );
+    
+    Task ForwardIntersectionProcessingAsync(long flightDataId,
+        CancellationToken ct = default);
 }

@@ -4,6 +4,7 @@ using AutomationDrone.Core.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace AutomationDrone.API.Controllers
 {
@@ -14,10 +15,12 @@ namespace AutomationDrone.API.Controllers
     {
         private readonly IFlightService _flightService;
         private readonly IFlightDataService _flightDataService;
-        public FlightsController(IFlightService flightService, IFlightDataService flightDataService)
+        private readonly IIntersectionService _intersectionService;
+        public FlightsController(IFlightService flightService, IFlightDataService flightDataService, IIntersectionService intersectionService)
         {
             _flightService = flightService;
             _flightDataService = flightDataService;
+            _intersectionService = intersectionService;
         }
 
         // Get the current authenticated user's UserId from the JWT token
@@ -97,9 +100,9 @@ namespace AutomationDrone.API.Controllers
         
         // POST api/flights/{flightId}/flightData
         [HttpPost("{flightId:long}/flightData")]
-        public async Task<ActionResult<FlightData>> CreateFlightData(long flightId, [FromBody] FlightDataDtos.FlightDataCreateDto flightDataCreateDrto, CancellationToken ct)
+        public async Task<ActionResult<FlightData>> CreateFlightData(long flightId, [FromBody] FlightDataDtos.FlightDataCreateDto flightDataCreateDto, CancellationToken ct)
         {
-            var flightData = await _flightDataService.CreateFlightDataAsync(CurrentUserId, flightId, flightDataCreateDrto, ct);
+            var flightData = await _flightDataService.CreateFlightDataAsync(CurrentUserId, flightId, flightDataCreateDto, ct);
             
             if (flightData is null) return NotFound("Flight not found");
             
@@ -146,23 +149,80 @@ namespace AutomationDrone.API.Controllers
 
         //* Intersection Endpoints *//
         
-        // POST api/flights/{flightId}/flightData/{flightDataId}/locations
-        [HttpPost("{flightId:long}/flightData/{flightDataId:long}/locations")]
-        public async Task<ActionResult> AddLocation(long flightId, long flightDataId, [FromBody] IEnumerable<LocationDto> locations, CancellationToken ct)
+        // POST api/flights/flightData/{flightDataId}/intersections
+        [HttpPost("flightData/{flightDataId:long}/intersections")]
+        public async Task<ActionResult> AddLocation(
+            long flightDataId, 
+            [FromForm] string intersectionData,
+            [FromForm] IFormFile[] images,
+            CancellationToken ct)
         {
-            return await _flightService.AddLocationsAsync(CurrentUserId, flightId, flightDataId, locations, ct)
-                ? NoContent()
-                : NotFound();
+            var dto = JsonSerializer.Deserialize<List<IntersectionCreateDto>>(intersectionData);
+            if(dto is null) return BadRequest("Invalid intersection data");
+            
+            var streams = images.Select(i => i.OpenReadStream()).ToList();
+            var fileNames = images.Select(i => i.FileName).ToList();
+
+            try
+            {
+                return await _intersectionService.AddIntersectionsAsync(CurrentUserId, flightDataId, dto, streams, fileNames, ct)
+                    ? NoContent()
+                    : NotFound();
+            }
+            finally
+            {
+                streams.ForEach(stream => stream.Dispose());
+            }
         }
 
-        // GET api/flights/{flightId}/flightData/{flightDataId}/locations/{locationId}
-        [HttpGet("{flightId:long}/flightData/{flightDataId:long}/locations/{locationId:long}")]
-        public async Task<ActionResult<Intersection>> GetLocation(long flightId, long flightDataId, long locationId, CancellationToken ct)
+        // GET api/flights/flightData/{flightDataId}/intersections
+        [HttpGet("flightData/{flightDataId:long}/intersections")]
+        public async Task<ActionResult<Intersection>> GetLocation(long flightDataId, CancellationToken ct)
         {
-            var location = await _flightService.GetLocationAsync(CurrentUserId, flightId, flightDataId, locationId, ct);
-            return location is null ? NotFound() : Ok(location);
+            var intersections = await _intersectionService.GetIntersectionsAsync(CurrentUserId, flightDataId, ct);
+            return Ok(intersections);
         }
 
+        // GET api/flights/intersections/images/{processed}
+        [HttpGet("intersections/{intersectionId:long}/image/{processed:bool}")]
+        public async Task<ActionResult<Stream>> GetIntersectionImage(long intersectionId, bool processed,
+            CancellationToken ct)
+        {
+            var imageStream =
+                await _intersectionService.GetIntersectionImageAsync(CurrentUserId, intersectionId, processed, ct);
+            if (imageStream is null) return NotFound("Intersection image not found");
+            
+            return Ok(imageStream);
+        }
+        
+        // PUT api/flights/flightData/{flightDataId} *** This is probably to be used for AI, not client ***
+        [HttpPut("flightData/{flightDataId:long}/intersections")]
+        public async Task<ActionResult<bool>> ProcessIntersectionData(
+            long flightDataId, 
+            [FromForm] string intersectionData,
+            [FromForm] IFormFile[] images,
+            CancellationToken ct)
+        {
+            var intersections = JsonSerializer.Deserialize<List<IntersectionUpdateDto>>(intersectionData);
+            if (intersections is null) return BadRequest("Invalid intersection data");
+            
+            var streams = images.Select(i => i.OpenReadStream()).ToList();
+            var fileNames = images.Select(i => i.FileName).ToList();
+
+            try
+            {
+                return await _intersectionService.ProcessIntersectionsAsync(flightDataId, intersections,
+                    streams, fileNames, ct)
+                    ? NoContent()
+                    : NotFound();
+            }
+            finally
+            {
+                streams.ForEach(stream => stream.Dispose());
+            }
+            
+            
+        }
         
     }
 }
