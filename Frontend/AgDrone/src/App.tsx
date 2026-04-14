@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+// Changed Link to NavLink, removed useLocation
+import { Link, NavLink } from 'react-router-dom';
 import type { WithAuthenticatorProps } from '@aws-amplify/ui-react';
 import { withAuthenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
@@ -8,7 +9,6 @@ import '@aws-amplify/ui-react/styles.css';
 import './css/App.css'
 
 // Image assets
-//import flightPath from './assets/flightPath.jpg'
 import cropHealth from './assets/cropHealth.jpg'
 import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
@@ -21,21 +21,34 @@ import Carousel from './fancy_animations/carousel.tsx';
 import MapInstance from './GoogleMapGen.tsx';
 import { FlightDataObject } from './types/FlightData.ts';
 
-
 export function App() {
   return (
     <div className='routing'>
-          {/* Nav bar */}
-          <nav>
-            <Link to="/homePage">Home</Link> |{" "}
-            <Link to="/flightPath">Flight Path</Link> |{" "}
-            <Link to="/cropHealth">Crop Health</Link> |{" "}
-            <Link to="/flightData">Flight Data</Link> |{" "}
-            <Link to="/cropPictures">Crop Pictures</Link> |{" "}
-            <Link to="/dataTransfer">Data Transfer</Link>
-            <br />
-            <Link to="/">Login</Link>
-          </nav>
+      {/* Navigation Bar */}
+      <nav className="navbar">
+        <div className="navbar-container">
+          {/* Logo/Brand - Updated to /homePage */}
+          <Link to="/homePage" className="navbar-brand">
+            <div className="navbar-logo"></div>
+            <span className="navbar-brand-text">AI-IADSSCHHM</span>
+          </Link>
+
+          {/* Navigation Links - Unrolled and using NavLink */}
+          <div className="navbar-links">
+            <NavLink to="/homePage" className="navbar-link">Home</NavLink>
+            <NavLink to="/flightPath" className="navbar-link">Flight Path</NavLink>
+            <NavLink to="/cropHealth" className="navbar-link">Crop Health</NavLink>
+            <NavLink to="/flightData" className="navbar-link">Flight Data</NavLink>
+            <NavLink to="/cropPictures" className="navbar-link">Crop Pictures</NavLink>
+            <NavLink to="/dataTransfer" className="navbar-link">Data Transfer</NavLink>
+          </div>
+
+          {/* User Account / Login - Updated to / */}
+          <NavLink to="/" className="navbar-account">
+            Login
+          </NavLink>
+        </div>
+      </nav>
     </div>
   );
 }
@@ -47,7 +60,7 @@ export function HomePage() {
 
     <h2>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h2>
 
-    <h1> <strong>AgDrone Control Panel </strong></h1>
+    <h1> <strong>AI-IADSSCHHM Control Panel </strong></h1>
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
