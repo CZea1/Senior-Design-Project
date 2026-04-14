@@ -30,7 +30,7 @@ export function App() {
           {/* Logo/Brand - Updated to /homePage */}
           <Link to="/homePage" className="navbar-brand">
             <div className="navbar-logo"></div>
-            <span className="navbar-brand-text">AgriDrone</span>
+            <span className="navbar-brand-text">AI-IADSSCHHM</span>
           </Link>
 
           {/* Navigation Links - Unrolled and using NavLink */}
@@ -60,7 +60,7 @@ export function HomePage() {
 
     <h2>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h2>
 
-    <h1> <strong>AgDrone Control Panel </strong></h1>
+    <h1> <strong>AI-IADSSCHHM Control Panel </strong></h1>
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
