@@ -154,8 +154,9 @@ namespace AutomationDrone.Infrastructure.Services
             if (imageStream is not null && fileName is not null)
             {
                 field.ImagePath = await SaveImageAsync(
-                    _baseImagePath,
-                    field.FieldId.ToString(),
+                    Path.Combine(_baseImagePath,
+                    field.FieldId.ToString()),
+                    "image",
                     imageStream,
                     fileName);
             }
@@ -181,12 +182,18 @@ namespace AutomationDrone.Infrastructure.Services
                 Console.WriteLine($"Field not found with id {fieldId}");
                 return false;
             }
-            
-            Console.WriteLine($"Deleting field {field.FieldId}");
+
+            // Delete the image directory
+            var imageDirectory = Path.Combine(_baseImagePath, field.FieldId.ToString());
+            if (Directory.Exists(imageDirectory))
+            {
+                Directory.Delete(imageDirectory, true);
+            }
+
             _db.Fields.Remove(field);
             await _db.SaveChangesAsync(ct);
-            
-            Console.WriteLine("Field deleted");
+
+            Console.WriteLine($"Deleted field {field.FieldId}");
             return true;
         }
     }

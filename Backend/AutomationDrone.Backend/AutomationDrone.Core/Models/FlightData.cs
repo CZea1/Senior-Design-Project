@@ -19,8 +19,7 @@ namespace AutomationDrone.Core.Models
 
         [JsonIgnore]
         public Flight Flight { get; set; }
-
-        [JsonIgnore]
+        
         public ICollection<Intersection> Intersections { get; set; } = new List<Intersection>();
     }
 }

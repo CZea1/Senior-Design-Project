@@ -40,6 +40,7 @@ namespace AutomationDrone.API.Controllers
         //* Field Endpoints *//
         // POST api/field
         [HttpPost]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult<Field>> CreateField(
             [FromForm] string fieldData,
             [FromForm] IFormFile image,
@@ -75,7 +76,7 @@ namespace AutomationDrone.API.Controllers
         }
         
         // GET api/field/{fieldId}/image
-        [HttpGet("fieldId:long/image")]
+        [HttpGet("{fieldId:long}/image")]
         public async Task<ActionResult> GetFieldImage(long fieldId, CancellationToken ct)
         {
             var field = await _fieldService.GetFieldAsync(CurrentUserId, fieldId, ct);
@@ -93,6 +94,7 @@ namespace AutomationDrone.API.Controllers
         
         // PUT api/field/{fieldId}
         [HttpPut("{fieldId:long}")]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult> UpdateField(
             long fieldId, 
             [FromForm] string fieldData,

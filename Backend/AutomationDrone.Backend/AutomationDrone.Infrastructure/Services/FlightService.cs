@@ -33,9 +33,6 @@ namespace AutomationDrone.Infrastructure.Services
             var user = await _db.AppUsers.FindAsync(userId, ct);
             if(user is null) throw new Exception($"User {userId} not found");
             
-            // Increment flight count for existing user
-            user.FlightCount++;
-            
             var flight = new Flight 
             { 
                 FieldId = fieldId,
@@ -45,6 +42,11 @@ namespace AutomationDrone.Infrastructure.Services
                     ? $"flight_{user.FlightCount}"
                     : flightCreateDto.FlightName
             };
+            
+            _db.Flights.Add(flight);
+            
+            // Increment flight count for existing user
+            user.FlightCount++;
             
             await _db.SaveChangesAsync(ct);
             Console.WriteLine($"Added flight {flight.FlightId}");

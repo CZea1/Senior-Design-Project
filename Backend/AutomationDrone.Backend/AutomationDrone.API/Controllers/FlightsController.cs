@@ -57,7 +57,7 @@ namespace AutomationDrone.API.Controllers
             
             return Ok(flights);
         }
-
+        
         // GET api/flights/{flightId}
         [HttpGet("{flightId:long}")]
         public async Task<ActionResult<Flight>> GetFlight(long flightId, CancellationToken ct)
@@ -119,7 +119,7 @@ namespace AutomationDrone.API.Controllers
         }
         
         // GET api/flights/{flightId}/flightData/{flightDataId}
-        [HttpGet("{flightId:long}/flightData/Intersections/{flightDataId:long}")]
+        [HttpGet("{flightId:long}/flightData/{flightDataId:long}/Intersections")]
         public async Task<ActionResult<FlightData>> GetFlightDataAndIntersections(long flightId, long flightDataId, CancellationToken ct)
         {
             var flightData = await _flightDataService.GetFlightDataWithIntersectionsAsync(CurrentUserId, flightId, flightDataId, ct);
@@ -151,6 +151,7 @@ namespace AutomationDrone.API.Controllers
         
         // POST api/flights/flightData/{flightDataId}/intersections
         [HttpPost("flightData/{flightDataId:long}/intersections")]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult> AddLocation(
             long flightDataId, 
             [FromForm] string intersectionData,
@@ -197,6 +198,7 @@ namespace AutomationDrone.API.Controllers
         
         // PUT api/flights/flightData/{flightDataId} *** This is probably to be used for AI, not client ***
         [HttpPut("flightData/{flightDataId:long}/intersections")]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult<bool>> ProcessIntersectionData(
             long flightDataId, 
             [FromForm] string intersectionData,
