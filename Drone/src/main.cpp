@@ -12,6 +12,7 @@
 
 #ifndef HAS_WIRINGPI
 #include "mock/tcp_uart.hpp"
+#include "mock/controller.hpp"
 #endif
 
 int main(int argc, char *argv[]) {
@@ -23,14 +24,13 @@ int main(int argc, char *argv[]) {
     #ifdef HAS_LIBCAMERA
     camera_init(); 
     #endif
-    return 0;
+    fd = 3;
     #else
     if (argc != 3) {
         std::cerr << "to use fake UART mode, specify a host and port"
             << " (for example, " << argv[0] << " localhost 1234)" << std::endl;
         return 1;
     }
-
     std::string host = argv[1];
     std::string port_s = argv[2];
     int port;
@@ -44,6 +44,8 @@ int main(int argc, char *argv[]) {
     FakeUART tcp_uart(host, port);
     mock_set_flush_callback([&tcp_uart]() { tcp_uart.handle_flush(); });   
     fd = serialOpen("", 0);
+
+    FakeController controller;
     #endif
 
 
