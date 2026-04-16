@@ -12,12 +12,12 @@ namespace AutomationDrone.Tests.TestUtils
      * Utils class for creating test data to be used across 
      * various test classes
      */
-    internal class TestDataFactory
+    /*internal class TestDataFactory
     {
 
-        // 
+        //
         public static AppUser TestUser1(
-            string userId = "test-user-1") 
+            string userId = "test-user-1")
             => new() { UserId = userId };
 
         public static AppUser TestUser2(
@@ -72,5 +72,6 @@ namespace AutomationDrone.Tests.TestUtils
                 TestLocation1(),
                 TestLocation2()
             ];
-}
+            
+}*/
 }
