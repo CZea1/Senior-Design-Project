@@ -1,16 +1,23 @@
+using System.Text.Json.Serialization;
+
 namespace AutomationDrone.Core.Models
 {
     public class Field
     {
-        public required string UserId { get; set; }
         public long FieldId { get; set; }
+        public required string UserId { get; set; }
         public required string FieldName { get; set; }
-        public List<FieldLocation> FieldLocations { get; set; } = [];
+        public required List<Coordinate> FieldBoundaries { get; set; }
+        public required List<Coordinate> FieldIntersections { get; set; }
+        public required string ImagePath { get; set; }
+        
+        [JsonIgnore]
+        public ICollection<Flight> Flights { get; set; }
     }
     
-    public class FieldLocation
+    public class Coordinate
     {
-        public double Latitude { get; set; }
-        public double Longitude { get; set; }
+        public required double Latitude { get; set; }
+        public required double Longitude { get; set; }
     }
 }
