@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom';
-import {signIn} from './functions/authentication.ts';
+import { useState } from 'react';
+// Changed Link to NavLink, removed useLocation
+import { Link, NavLink } from 'react-router-dom';
+import type { WithAuthenticatorProps } from '@aws-amplify/ui-react';
+import { withAuthenticator } from '@aws-amplify/ui-react';
+import '@aws-amplify/ui-react/styles.css';
 
-//CSS files
+// CSS files
 import './css/App.css'
 
 // Image assets
-import flightPath from './assets/flightPath.jpg'
 import cropHealth from './assets/cropHealth.jpg'
 import flightData from './assets/flightData.jpg'
 import cropPicture1 from './assets/cropPicture1.jpg'
@@ -16,24 +18,40 @@ import androidLogo from './assets/android.webp'
 import api from './functions/APIRequests.ts';
 import Carousel from './fancy_animations/carousel.tsx';
 
-function App() {
+import MapInstance from './GoogleMapGen.tsx';
+import { FlightDataObject } from './types/FlightData.ts';
+
+export function App() {
   return (
     <div className='routing'>
-          {/* Nav bar */}
-          <nav>
-            <Link to="/">Home</Link> |{" "}
-            <Link to="/flightPath">Flight Path</Link> |{" "}
-            <Link to="/cropHealth">Crop Health</Link> |{" "}
-            <Link to="/flightData">Flight Data</Link> |{" "}
-            <Link to="/cropPictures">Crop Pictures</Link>
-            <br />
-            <Link to="/login">Login</Link>
-          </nav>
+      {/* Navigation Bar */}
+      <nav className="navbar">
+        <div className="navbar-container">
+          {/* Logo/Brand - Updated to /homePage */}
+          <Link to="/homePage" className="navbar-brand">
+            <div className="navbar-logo"></div>
+            <span className="navbar-brand-text">AI-IADSSCHHM</span>
+          </Link>
+
+          {/* Navigation Links - Unrolled and using NavLink */}
+          <div className="navbar-links">
+            <NavLink to="/homePage" className="navbar-link">Home</NavLink>
+            <NavLink to="/flightPath" className="navbar-link">Flight Path</NavLink>
+            <NavLink to="/cropHealth" className="navbar-link">Crop Health</NavLink>
+            <NavLink to="/flightData" className="navbar-link">Flight Data</NavLink>
+            <NavLink to="/cropPictures" className="navbar-link">Crop Pictures</NavLink>
+            <NavLink to="/dataTransfer" className="navbar-link">Data Transfer</NavLink>
+          </div>
+
+          {/* User Account / Login - Updated to / */}
+          <NavLink to="/" className="navbar-account">
+            Login
+          </NavLink>
+        </div>
+      </nav>
     </div>
   );
 }
-
-export default App;
 
 export function HomePage() {
   return (
@@ -42,11 +60,10 @@ export function HomePage() {
 
     <h2>The Bot did not think about his motors turning on before he tried turning them on. Don't be like The Bot</h2>
 
-    <h1> <strong>AgDrone Control Panel </strong></h1>
+    <h1> <strong>AI-IADSSCHHM Control Panel </strong></h1>
 
     <span className="frontPageDataContainer">
       <Link to="/flightPath">
-        <img src={flightPath} className="flightPath" alt="Flight Path" />
       </Link>
 
       <Link to="/cropHealth">
@@ -69,41 +86,23 @@ export function HomePage() {
   );
 }
 
-export function Login() {
-  let username: Buffer<ArrayBufferLike>;
-  let password: Buffer<ArrayBufferLike>;
-
-  const onSubmit = async () => {
-    console.log(Electron.safeStorage.decryptString(username), Electron.safeStorage.decryptString(password));
-    signIn(Electron.safeStorage.decryptString(username), Electron.safeStorage.decryptString(password));
-  };
-
+export function Login({ signOut, user }: WithAuthenticatorProps) {
   return (
     <>
     <h1>Login page</h1>
-    <form method="POST" onSubmit={onSubmit}>
-      <div className="usernamePassword" style={{marginBottom: "4px"}}>
-      <label>
-        <input name="username/email" placeholder="Username/Email" onChange={e => (username = Electron.safeStorage.encryptString(e.target.value))} />
-        <br></br>
-        <input type="password" name="password" placeholder="Password" onChange={e => (password = Electron.safeStorage.encryptString(e.target.value))} />
-        <br></br>
-      </label>
-      </div>
-
-      <button type="submit">
-        Submit
-      </button>
-
-    </form>
+        <h1>Welcome, {user?.username}</h1>
+        <button onClick={signOut}>Sign Out</button>
     </>
   );
-}
+};
+
+export default withAuthenticator(Login);
 
 export function FlightPath() {
   return (
     <>
-    <h1>Flight Path Page</h1>
+    <h1>Field and Flight information</h1>
+    <MapInstance />
     </>
   );
 }
@@ -117,36 +116,138 @@ export function CropHealth() {
 }
 
 export function FlightData() {
-  const [flightDataState, setFlightDataState] = useState<any>();
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [flightDataState, setFlightDataState] = useState<FlightDataObject | FlightDataObject[] | FlightDataObject["flightData"] | FlightDataObject["locations"] | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    api.GETTestEntry()
-      .then((data) => {
-        if (mounted) setFlightDataState(data);
-      })
-      .catch((err) => {
-        if (mounted) setError(String(err));
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
+  let newFlight: FlightDataObject = {
+      flightId: 141,
+      flightDateAndTime: new Date().toISOString(),
+      flightData: {
+          flightDataId: 8,
+          startBattery: 0,
+          endBattery: 0,
+          flightStartTime: "00:00:43.880",
+          flightEndTime: "00:00:43.880"
+      },
+      locations: [{
+        locationId: 4,
+        latitude: 40.7128,
+        longitude: -74.0060,
+        altitudeInMeters: 100,
+        timestamp: "00:00:43.880",
+      }]
+    }
 
-    return () => {
-      mounted = false;
-    };
-  }, []);
   return (
   <>
     <h1>Flight Data Page</h1>
 
     <div className='flightData'>
       <h2>Flight 1</h2>
-      {loading && <p>Loading...</p>}
-      {!loading && error && <p>Error: {error}</p>}
-      {!loading && !error && flightDataState && <pre>{ JSON.stringify(flightDataState, null, 2) }</pre>}
+      <button onClick={ async () => { 
+        try {
+          setFlightDataState(await api.GETRequest());
+        } catch (err) {
+          console.error("Error fetching flight data:", err);
+        }
+      }}>List All Flights</button>
+
+      <button onClick={ async () => { 
+        try {
+          setFlightDataState(await api.GET_FlightEntry(newFlight.flightId));
+        } catch (err) {
+          console.error("Error fetching flight " + newFlight.flightId + " flight data:", err);
+        }
+      }}>GET specific flights entry</button>
+
+      <p><button onClick={async () => { 
+        const flightId = newFlight.flightId
+        const flightDataId = newFlight.flightData.flightDataId
+
+        try {
+          setFlightDataState(await api.GET_FlightDataEntry(flightId, flightDataId));
+        } catch (err) {
+          console.error("Error fetching flight data entry:", err);
+        }
+      }}>GET Flight Data</button></p>
+
+      <p><button onClick={async () => {
+        const flightId = newFlight.flightId
+        const flightDataId = newFlight.flightData.flightDataId
+        const locationId = newFlight.locations[0].locationId
+
+        try {
+          setFlightDataState(await api.GET_FlightLocationData(flightId, flightDataId, locationId));
+        } catch (err) {
+          console.error("Error fetching flight location data:", err);
+        }
+      }}>GET Location Data</button></p>
+
+
+      <p> {
+        JSON.stringify(flightDataState).replace("},{", "},\n{").replace("[", "\n[")
+      }
+      </p>
+    </div>
+
+    <div className='flightData'>
+      <h2>Create A Test Flight</h2>
+      <button onClick={async () => { 
+        try {
+          const data = await api.POST_CreateNewFlight(newFlight.flightDateAndTime);
+          console.log("POST New Flight Response:", data);
+          newFlight.flightId = data.flightId
+          console.log("New Flight ID:", newFlight.flightId);
+        } catch (err) {
+          console.error("Error POSTing new flight:", err);
+        }
+      }}>POST New Flight using internal test data</button>
+
+      <p><button onClick={async () => { 
+        try {
+          const data = await api.POST_CreateNewFlightData(newFlight.flightId, newFlight.flightData);
+          console.log("POST New Flight Data Response:", data);
+        } catch (err) {
+          console.error("Error POSTing new flight data:", err);
+        }
+      }}>POST New Flight Data using internal test data</button></p>
+
+      <p><button onClick={async () => {
+        try {
+          await api.PUT_UpdateScheduleFlight(newFlight.flightId, newFlight);
+          console.log("PUT Update Schedule Flight Response: success");
+        } catch (err) {
+          console.error("Error PUTting schedule flight:", err);
+        }
+      }}>PUT Update Scheduled Flight using test data</button></p>
+
+      <p><button onClick={async () => { 
+        try {
+          await api.PUT_UpdateFlightDataEntry(newFlight.flightId, newFlight.flightData);
+          console.log("PUT Update Flight Data Response: success");
+        } catch (err) {
+          console.error("Error PUTting flight data:", err);
+        }
+      }}>PUT Flight Data using test data</button></p>
+
+      <p><button onClick={async () => { 
+        try {
+          const data = await api.POST_CreateNewLocationData(newFlight.flightId, newFlight.flightData.flightDataId, newFlight.locations);
+          console.log("POST New Location Data Response:", data);
+        } catch (err) {
+          console.error("Error POSTing new location data:", err);
+        }
+      }}>POST New Location Data using test data</button></p>
+
+      <p><button onClick={async () => { 
+        let flightIdToDelete = 141
+        try {
+          const data = await api.DELETE_Flight(flightIdToDelete);
+          console.log("DELETE Flight Response:", data);
+        } catch (err) {
+          console.error("Error deleting flight:", err);
+        }
+      }}>DELETE Test Flight</button></p>
+      <p></p>
     </div>
     </>
   );

@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import path from 'node:path'
 import electron from 'vite-plugin-electron/simple'
 import react from '@vitejs/plugin-react'
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -22,13 +23,15 @@ export default defineConfig({
         ? undefined
         : {},
     }),
+    nodePolyfills({
+      include: ['buffer', 'process', 'util', 'stream'], 
+      globals: {
+        Buffer: true,
+        global: true,
+        process: true,
+      },
+    })
   ],
-  resolve: {
-    alias: {
-      // Ensure `buffer` resolves to our small ESM shim to avoid dynamic require errors
-      'buffer': path.resolve(__dirname, 'src/shims/buffer-shim.ts'),
-    },
-  },
   optimizeDeps: {
     // Pre-bundle these to avoid runtime dynamic-require issues in the renderer
     include: [
@@ -38,5 +41,11 @@ export default defineConfig({
   },
   define: {
     global: {},
-  }
+  },
+  build: {
+    minify: false,
+    rollupOptions: {
+      external: ['drivelist'], 
+    },
+  },
 })

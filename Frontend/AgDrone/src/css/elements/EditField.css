@@ -1,0 +1,48 @@
+div.editField {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    margin: 4px;
+    justify-content: flex-start;
+}
+
+div.editField code {
+    background-color: black;
+    border-radius: 8px;
+    border: 1px solid black;
+    text-decoration: underline;
+    color: white;
+    padding: 4px 8px;
+    width: 120px;
+    box-sizing: border-box;
+}
+
+div.editField input {
+    background-color: black;
+    border-radius: 8px;
+    border: 1px solid black;
+    text-decoration: underline;
+    color: white;
+    width: 120px;
+    font-family: monospace;
+    text-align: center;
+    padding: 4px 8px;
+    border-width: 1px;
+    box-sizing: border-box;
+}
+
+div.editField button {
+    background-color: black;
+    border-radius: 8px;
+    border: 1px solid black;
+    text-decoration: underline;
+    color: white;
+    width: 120px;
+    font-family: monospace;
+    text-align: center;
+    padding: 4px 8px;
+    border-width: 1px;
+    box-sizing: border-box;
+    margin: 0;
+}

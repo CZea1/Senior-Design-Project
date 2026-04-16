@@ -8,6 +8,10 @@ Requires:
 - `gcc`
 - `libgtest-dev` (Google Test)
 
+Optional (*mocks will be used if these aren't installed*):
+- `wiringpi`
+- `libcamera-dev`
+
 ### Build (local architecture)
 ```sh
 # One-time setup:
