@@ -35,7 +35,7 @@ backend-api-test:
 backend-api-deploy:
   stage: deploy
   tags:
-    - deploy          # only runs on your server's runner
+    - deploy
   needs:
     - backend-api-test
   variables:
@@ -44,20 +44,13 @@ backend-api-deploy:
     API_PROJECT: "Backend/AutomationDrone.Backend/AutomationDrone.API/AutomationDrone.API.csproj"
     INFRA_PROJECT: "Backend/AutomationDrone.Backend/AutomationDrone.Infrastructure/AutomationDrone.Infrastructure.csproj"
   script:
-    # Publish a self-contained release build
     - dotnet publish "$API_PROJECT" -c Release -o "$PUBLISH_DIR"
-
-    # Apply EF migrations (uses connection string from appsettings on server or a CI variable)
     - cd Backend/AutomationDrone.Backend
-    - dotnet ef database update --project AutomationDrone.Infrastructure --startup-project AutomationDrone.API
+    - ASPNETCORE_ENVIRONMENT=Development dotnet ef database update --project AutomationDrone.Infrastructure --startup-project AutomationDrone.API
     - cd "$CI_PROJECT_DIR"
-
-    # Stop the service, sync files, start it back up
     - sudo systemctl stop automationdrone.service
     - rsync -a --delete "$PUBLISH_DIR/" "$DEPLOY_DIR/"
     - sudo systemctl start automationdrone.service
-
-    # Verify it came up
     - sleep 5
     - sudo systemctl status automationdrone.service --no-pager
   rules:
