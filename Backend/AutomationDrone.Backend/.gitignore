@@ -1,0 +1,4 @@
+AutomationDrone.API/data/flights/*
+!AutomationDrone.API/data/flights/.gitkeep
+AutomationDrone.API/data/fields/*
+!AutomationDrone.API/data/fields/.gitkeep
