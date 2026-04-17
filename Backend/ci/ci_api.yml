@@ -50,7 +50,7 @@ backend-api-deploy:
     - ASPNETCORE_ENVIRONMENT=Development dotnet ef database update --project AutomationDrone.Infrastructure --startup-project AutomationDrone.API
     - cd "$CI_PROJECT_DIR"
     - sudo systemctl stop automationdrone.service
-    - rsync -a --delete "$PUBLISH_DIR/" "$DEPLOY_DIR/"
+    - rsync -rlptD --delete --omit-dir-times "$PUBLISH_DIR/" "$DEPLOY_DIR/"
     - sudo systemctl start automationdrone.service
     - sleep 5
     - sudo systemctl status automationdrone.service --no-pager
