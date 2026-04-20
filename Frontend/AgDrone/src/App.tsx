@@ -16,10 +16,12 @@ import androidLogo from './assets/android.webp'
 
 // API functions
 import api from './functions/APIRequests.ts';
-import Carousel from './fancy_animations/carousel.tsx';
 
+//tools
+import Carousel from './fancy_animations/carousel.tsx';
 import MapInstance from './GoogleMapGen.tsx';
 import { FlightDataObject } from './types/FlightData.ts';
+import { useDataManager } from './pages/DataTransfer.tsx';
 
 export function App() {
   return (
@@ -117,6 +119,12 @@ export function CropHealth() {
 
 export function FlightData() {
   const [flightDataState, setFlightDataState] = useState<FlightDataObject | FlightDataObject[] | FlightDataObject["flightData"] | FlightDataObject["locations"] | null>(null);
+  const [selectedFlightId, setSelectedFlightId] = useState<string>('');
+  const [selectedFlightDataId, setSelectedFlightDataId] = useState<string>('');
+  const [selectedIntersectionId, setSelectedIntersectionId] = useState<string>('');
+  const defaultFlightId = 141;
+  const defaultFlightDataId = 8;
+  const defaultIntersectionId = 1;
 
   let newFlight: FlightDataObject = {
       flightId: 141,
@@ -137,12 +145,49 @@ export function FlightData() {
       }]
     }
 
+  const parsedFlightId = Number.parseInt(selectedFlightId, 10);
+  const activeFlightId = Number.isNaN(parsedFlightId) ? defaultFlightId : parsedFlightId;
+  const parsedFlightDataId = Number.parseInt(selectedFlightDataId, 10);
+  const activeFlightDataId = Number.isNaN(parsedFlightDataId) ? defaultFlightDataId : parsedFlightDataId;
+  const parsedIntersectionId = Number.parseInt(selectedIntersectionId, 10);
+  const activeIntersectionId = Number.isNaN(parsedIntersectionId) ? defaultIntersectionId : parsedIntersectionId;
+
   return (
   <>
     <h1>Flight Data Page</h1>
 
     <div className='flightData'>
-      <h2>Flight 1</h2>
+      <h2>Flight {activeFlightId}</h2>
+      <p>
+        <label htmlFor="flight-id-input">Select Flight Number: </label>
+        <input
+          id="flight-id-input"
+          type="number"
+          min={1}
+          value={selectedFlightId}
+          onChange={(event) => setSelectedFlightId(event.target.value)}
+        />
+      </p>
+      <p>
+        <label htmlFor="flight-data-id-input">Select Flight Data ID: </label>
+        <input
+          id="flight-data-id-input"
+          type="number"
+          min={1}
+          value={selectedFlightDataId}
+          onChange={(event) => setSelectedFlightDataId(event.target.value)}
+        />
+      </p>
+      <p>
+        <label htmlFor="intersection-id-input">Select Intersection ID: </label>
+        <input
+          id="intersection-id-input"
+          type="number"
+          min={1}
+          value={selectedIntersectionId}
+          onChange={(event) => setSelectedIntersectionId(event.target.value)}
+        />
+      </p>
       <button onClick={ async () => { 
         try {
           setFlightDataState(await api.GETRequest());
@@ -153,15 +198,15 @@ export function FlightData() {
 
       <button onClick={ async () => { 
         try {
-          setFlightDataState(await api.GET_FlightEntry(newFlight.flightId));
+          setFlightDataState(await api.GET_FlightEntry(activeFlightId));
         } catch (err) {
-          console.error("Error fetching flight " + newFlight.flightId + " flight data:", err);
+          console.error("Error fetching flight " + activeFlightId + " flight data:", err);
         }
       }}>GET specific flights entry</button>
 
       <p><button onClick={async () => { 
-        const flightId = newFlight.flightId
-        const flightDataId = newFlight.flightData.flightDataId
+        const flightId = activeFlightId
+        const flightDataId = activeFlightDataId
 
         try {
           setFlightDataState(await api.GET_FlightDataEntry(flightId, flightDataId));
@@ -171,9 +216,9 @@ export function FlightData() {
       }}>GET Flight Data</button></p>
 
       <p><button onClick={async () => {
-        const flightId = newFlight.flightId
-        const flightDataId = newFlight.flightData.flightDataId
-        const locationId = newFlight.locations[0].locationId
+        const flightId = activeFlightId
+        const flightDataId = activeFlightDataId
+        const locationId = activeIntersectionId
 
         try {
           setFlightDataState(await api.GET_FlightLocationData(flightId, flightDataId, locationId));
@@ -195,8 +240,8 @@ export function FlightData() {
         try {
           const data = await api.POST_CreateNewFlight(newFlight.flightDateAndTime);
           console.log("POST New Flight Response:", data);
-          newFlight.flightId = data.flightId
-          console.log("New Flight ID:", newFlight.flightId);
+          setSelectedFlightId(String(data.flightId));
+          console.log("New Flight ID:", data.flightId);
         } catch (err) {
           console.error("Error POSTing new flight:", err);
         }
@@ -204,7 +249,7 @@ export function FlightData() {
 
       <p><button onClick={async () => { 
         try {
-          const data = await api.POST_CreateNewFlightData(newFlight.flightId, newFlight.flightData);
+          const data = await api.POST_CreateNewFlightData(activeFlightId, newFlight.flightData);
           console.log("POST New Flight Data Response:", data);
         } catch (err) {
           console.error("Error POSTing new flight data:", err);
@@ -213,7 +258,7 @@ export function FlightData() {
 
       <p><button onClick={async () => {
         try {
-          await api.PUT_UpdateScheduleFlight(newFlight.flightId, newFlight);
+          await api.PUT_UpdateScheduleFlight(activeFlightId, newFlight);
           console.log("PUT Update Schedule Flight Response: success");
         } catch (err) {
           console.error("Error PUTting schedule flight:", err);
@@ -222,7 +267,7 @@ export function FlightData() {
 
       <p><button onClick={async () => { 
         try {
-          await api.PUT_UpdateFlightDataEntry(newFlight.flightId, newFlight.flightData);
+          await api.PUT_UpdateFlightDataEntry(activeFlightId, newFlight.flightData);
           console.log("PUT Update Flight Data Response: success");
         } catch (err) {
           console.error("Error PUTting flight data:", err);
@@ -231,7 +276,7 @@ export function FlightData() {
 
       <p><button onClick={async () => { 
         try {
-          const data = await api.POST_CreateNewLocationData(newFlight.flightId, newFlight.flightData.flightDataId, newFlight.locations);
+          const data = await api.POST_CreateNewLocationData(activeFlightId, activeFlightDataId, newFlight.locations);
           console.log("POST New Location Data Response:", data);
         } catch (err) {
           console.error("Error POSTing new location data:", err);
@@ -239,7 +284,7 @@ export function FlightData() {
       }}>POST New Location Data using test data</button></p>
 
       <p><button onClick={async () => { 
-        let flightIdToDelete = 141
+        const flightIdToDelete = activeFlightId
         try {
           const data = await api.DELETE_Flight(flightIdToDelete);
           console.log("DELETE Flight Response:", data);
@@ -247,7 +292,40 @@ export function FlightData() {
           console.error("Error deleting flight:", err);
         }
       }}>DELETE Test Flight</button></p>
-      <p></p>
+      <br></br>
+      <p>DRONE -&gt; FRONTEND HERE</p>
+      <p><button onClick={async () => {
+        const dataManager = useDataManager();
+        const imagePaths = [];
+        const intersectionLocations = [];
+        try {
+          const droneLogs = await dataManager.getLogs(activeFlightId);
+
+          //iterate over all of the logs, and check if we have an image taken in that log. If so, find that image data, and add it to
+          //the array of all image data for this flight (this will probably be too long, but can work for testing purposes).
+          for (let i = 0; i < droneLogs.length; i++) {
+            if (droneLogs[i].image_captured != undefined) {
+              intersectionLocations.push({
+                intersectionId: i,
+                flightDataId: activeFlightDataId,
+                timestamp: droneLogs[i].time,
+                latitude: droneLogs[i].drone_status?.location.latitude!,
+                longitude: droneLogs[i].drone_status?.location.longitude!,
+                altitudeInMeters: droneLogs[i].drone_status?.location.altitude,
+                originalImagePath: dataManager.imagePathFor(activeFlightId, droneLogs[i].image_captured!.id),
+                isProcessed: false,
+              });
+
+              imagePaths.push(dataManager.imageBytesFor(activeFlightId, droneLogs[i].image_captured!.id));
+              await POST_CreateNewIntersectionWithImages(activeFlightDataId, intersectionLocations, imagePaths)
+            }
+          }
+        } catch (err) {
+          console.error("Error getting picture from drone:", err);
+        }
+      }}>upload flight images</button></p>
+      <br></br>
+      <p>FRONTEND -&gt; BACKEND HERE</p>
     </div>
     </>
   );
