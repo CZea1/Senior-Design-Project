@@ -32,3 +32,7 @@ contextBridge.exposeInMainWorld('fs', {
 contextBridge.exposeInMainWorld('drivelist', {
   list: () => ipcRenderer.invoke('drivelist:list'),
 });
+
+contextBridge.exposeInMainWorld('electronAPI', {
+  captureMapRegion: (rect: Electron.Rectangle) => ipcRenderer.invoke('capture-map-region', rect),
+});

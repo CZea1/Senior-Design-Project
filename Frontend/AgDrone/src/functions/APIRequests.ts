@@ -57,7 +57,6 @@ async function GET_FieldThumbnail(fieldId: number): Promise<string> {
 
 async function GETRequest(): Promise<FlightObject[]> {
   let accessToken = await currentSession();
-  console.log("Access Token:", accessToken);
   try {
     const response = await axios.get<FlightObject[]>(`${api}/flights`, {
       headers: {

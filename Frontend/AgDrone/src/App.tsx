@@ -26,6 +26,8 @@ import { IntersectionObject } from './types/IntersectionObject.ts';
 import { FieldObject } from './types/FieldObject.ts';
 import { cloneTestFlight, cloneTestFlightDataEntry, cloneTestFieldDataEntry } from './functions/apiTestDataFunctions.ts';
 import { useDataManager } from './pages/DataTransfer.tsx';
+import FieldsShowAndSchedule from './FieldsShowAndSchedule.tsx';
+
 
 export function App() {
   return (
@@ -105,10 +107,13 @@ export function Login({ signOut, user }: WithAuthenticatorProps) {
 export default withAuthenticator(Login);
 
 export function FlightPath() {
+
   return (
     <>
     <h1>Field and Flight information</h1>
-    <MapInstance />
+    <MapInstance> 
+
+    </MapInstance>
     </>
   );
 }
@@ -175,6 +180,9 @@ export function FlightData() {
 
   return (
   <>
+    <div>
+       <FieldsShowAndSchedule />
+    </div>
     <div>
       <div><h1>Flight Data Page</h1>
       <p><button onClick={() => {
@@ -600,6 +608,75 @@ export function FlightData() {
           const imageUrl = await api.GET_IntersectionImage(activeIntersectionId, true);
           setIntersectionImageUrl(imageUrl);
           updateResponsePreview({ intersectionId: activeIntersectionId, processed: true, imageUrl });
+          console.log("GET Processed Intersection Image Response:", imageUrl);
+        } catch (err) {
+          console.error("Error fetching processed intersection image:", err);
+        }
+      }}>GET Processed Intersection Image</button></p>
+
+      {intersectionImageUrl && (
+        <div>
+          <h3>Intersection Image Preview</h3>
+          <img src={intersectionImageUrl} alt="Intersection" style={{ maxWidth: "320px", borderRadius: "8px" }} />
+        </div>
+      )}
+    </div>
+
+    <div className='flightData'>
+      <h2>Location Buttons</h2>
+      <p><button onClick={async () => {
+        const flightId = newFlight.flightId;
+        const flightDataId = flightDataEntry.flightDataId;
+
+        try {
+          const data = await api.GET_FlightIntersectionData(flightId, flightDataId);
+          setFlightDataEntry(data);
+          setFlightDataState(data);
+          updateResponsePreview(data);
+        } catch (err) {
+          console.error("Error fetching flight intersection data:", err);
+        }
+      }}>GET Location Data</button></p>
+
+      <p><button onClick={async () => {
+        try {
+          const intersections = await api.GET_FlightDataIntersections(flightDataEntry.flightDataId);
+          setFlightDataEntry((prev) => ({ ...prev, intersections }));
+          setFlightDataState(intersections);
+          updateResponsePreview(intersections);
+        } catch (err) {
+          console.error("Error fetching flight data intersections by flightDataId:", err);
+        }
+      }}>GET Intersections by Flight Data ID</button></p>
+
+      <p><button onClick={async () => {
+        const firstIntersectionId = flightDataEntry.intersections[0]?.intersectionId;
+        if (!firstIntersectionId) {
+          console.error("No intersection available in state. Fetch location data first.");
+          return;
+        }
+
+        try {
+          const imageUrl = await api.GET_IntersectionImage(firstIntersectionId, false);
+          setIntersectionImageUrl(imageUrl);
+          updateResponsePreview({ intersectionId: firstIntersectionId, processed: false, imageUrl });
+          console.log("GET Raw Intersection Image Response:", imageUrl);
+        } catch (err) {
+          console.error("Error fetching raw intersection image:", err);
+        }
+      }}>GET Raw Intersection Image</button></p>
+
+      <p><button onClick={async () => {
+        const firstIntersectionId = flightDataEntry.intersections[0]?.intersectionId;
+        if (!firstIntersectionId) {
+          console.error("No intersection available in state. Fetch location data first.");
+          return;
+        }
+
+        try {
+          const imageUrl = await api.GET_IntersectionImage(firstIntersectionId, true);
+          setIntersectionImageUrl(imageUrl);
+          updateResponsePreview({ intersectionId: firstIntersectionId, processed: true, imageUrl });
           console.log("GET Processed Intersection Image Response:", imageUrl);
         } catch (err) {
           console.error("Error fetching processed intersection image:", err);
