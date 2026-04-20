@@ -31,3 +31,33 @@ backend-api-test:
       changes:
         - "Backend/AutomationDrone.Backend/**/*"
         - "Backend/**/*"
+
+backend-api-deploy:
+  stage: deploy
+  tags:
+    - deploy
+  needs:
+    - backend-api-test
+  variables:
+    PUBLISH_DIR: "$CI_PROJECT_DIR/Backend/AutomationDrone.Backend/publish"
+    DEPLOY_DIR: "/home/vm-user/api"
+    API_PROJECT: "Backend/AutomationDrone.Backend/AutomationDrone.API/AutomationDrone.API.csproj"
+    INFRA_PROJECT: "Backend/AutomationDrone.Backend/AutomationDrone.Infrastructure/AutomationDrone.Infrastructure.csproj"
+  script:
+    - export PATH="$PATH:/opt/dotnet-tools"
+    - dotnet publish "$API_PROJECT" -c Release -o "$PUBLISH_DIR"
+    - cd Backend/AutomationDrone.Backend
+    - ASPNETCORE_ENVIRONMENT=Development dotnet ef database update --project AutomationDrone.Infrastructure --startup-project AutomationDrone.API
+    - cd "$CI_PROJECT_DIR"
+    - sudo systemctl stop automationdrone.service
+    - rsync -rlptD --delete --omit-dir-times "$PUBLISH_DIR/" "$DEPLOY_DIR/"
+    - sudo systemctl start automationdrone.service
+    - sleep 5
+    - sudo systemctl status automationdrone.service --no-pager
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "Backend/**/*"
+  environment:
+    name: development
+    url: http://sdmay26-20/

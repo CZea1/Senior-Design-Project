@@ -23,11 +23,6 @@ export const TEST_FLIGHT_DATA_ENTRY: FlightDataObject = {
     latitude: 40.7128,
     longitude: -74.0060,
     altitudeInMeters: 100,
-    originalImagePath: "",
-    isProcessed: false,
-    processedImagePath: null,
-    analysisResult: null,
-    processedTimestamp: null
   }]
 };
 
@@ -45,8 +40,7 @@ export const TEST_FIELD_DATA_ENTRY: FieldObject = {
       Latitude: 40.7128,
       Longitude: -74.0060
     }
-  ],
-  imagePath: "./assets/cropPicture1.jpg"
+  ]
 };
 
 export function cloneTestFlight(): FlightObject {
@@ -70,4 +64,3 @@ export function cloneTestFieldDataEntry(): FieldObject {
     fieldIntersections: TEST_FIELD_DATA_ENTRY.fieldIntersections.map((point) => ({ ...point }))
   };
 }
- 

@@ -1,5 +1,5 @@
 include:
-  file: bookworm-minbase.yaml
+  file: trixie-minbase.yaml
 
 device:
   device: zero2w
@@ -10,15 +10,18 @@ device:
 image:
   root_part_size: 200%
   name: pilot
-data_partition: 
-  root_size: 8G
-  label: DATA
-  mount_point: /data
 layer:
   user: nopass
   app: pilot
   data: data_partition
-pilot: {}
+  hw: hw_base
+data_partition: 
+  root_size: 8G
+  label: DATA
+  mount_point: /data
+pilot:
+  wiringpi_url: "https://github.com/WiringPi/WiringPi/releases/download/3.18/wiringpi_3.18_arm64.deb"
+hw_base: {}
 nopass:
   pass: "%password%"
 

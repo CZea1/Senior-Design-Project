@@ -36,6 +36,15 @@ ipcMain.handle('fs:readFile', async (_event, path, encoding = 'utf-8') => {
   }
 });
 
+ipcMain.handle('fs:readFileBytes', async (_event, path) => {
+  try {
+    return await fs.readFile(path);
+  } catch (err) {
+    console.error(`Error reading file at ${path}:`, err);
+    return null;
+  }
+});
+
 ipcMain.handle('fs:writeFile', async (_event, path, data, encoding = 'utf-8') => {
   try {
     await fs.writeFile(path, data, encoding);

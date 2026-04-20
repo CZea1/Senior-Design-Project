@@ -15,7 +15,7 @@ tasks:
       - build
     dir: build
     cmds:
-      - ./pilot
+      - ./pilot {{.CLI_ARGS}}
 
   test:
     desc: "Build and run tests"

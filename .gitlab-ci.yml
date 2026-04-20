@@ -3,6 +3,7 @@ stages:
   - apply
   - build
   - test
+  - deploy
 
 include: 
   - local: Drone/ci/ci.yml

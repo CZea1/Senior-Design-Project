@@ -17,7 +17,7 @@
 # X-Env-Var-label-Valid: string
 # X-Env-Var-label-Set: y
 #
-# X-Env-Var-mount_point: /mount/data
+# X-Env-Var-mount_point: /mnt/data
 # X-Env-Var-mount_point-Desc: Mount point for the data partition
 # X-Env-Var-mount_point-Required: y
 # X-Env-Var-mount_point-Valid: string

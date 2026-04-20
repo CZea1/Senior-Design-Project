@@ -144,14 +144,19 @@ const FieldsSchedulerPage: React.FC = () => {
         flightName: flightName.trim() || undefined,
       };
 
-      const created = await APIRequests.POST_CreateNewFlight(selectedFieldId, payload);
-      const createdId = (created as any)?.flightId;
+      try{
+        await APIRequests.POST_CreateNewFlight(selectedFieldId, payload);
+      }
+      catch (err) {
+        console.error("Error scheduling flight:", err);
+        throw err;
+      }
+      finally {
+        setScheduleMessage("Flight scheduled successfully.");
+      }
+      
+    
 
-      setScheduleMessage(
-        createdId
-          ? `Flight scheduled successfully (Flight ID: ${createdId}).`
-          : "Flight scheduled successfully."
-      );
 
       setFlightName("");
       setFlightDateAndTime("");
@@ -277,9 +282,10 @@ const FieldsSchedulerPage: React.FC = () => {
               </div>
             </>
           )}
+          {scheduleMessage && <p className="fss-message">{scheduleMessage}</p>}
         </div>
 
-        {scheduleMessage && <p className="fss-message">{scheduleMessage}</p>}
+        
       </section>
     </div>
   </div>

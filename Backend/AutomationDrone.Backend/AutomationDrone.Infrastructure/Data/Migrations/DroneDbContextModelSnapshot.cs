@@ -25,7 +25,8 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
             modelBuilder.Entity("AutomationDrone.Core.Models.AppUser", b =>
                 {
                     b.Property<string>("UserId")
-                        .HasColumnType("text");
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.Property<int>("FlightCount")
                         .HasColumnType("integer");
@@ -33,6 +34,44 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("AppUsers");
+                });
+
+            modelBuilder.Entity("AutomationDrone.Core.Models.Field", b =>
+                {
+                    b.Property<long>("FieldId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("FieldId"));
+
+                    b.Property<string>("FieldBoundaries")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("FieldIntersections")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("FieldName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("FieldId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Fields");
                 });
 
             modelBuilder.Entity("AutomationDrone.Core.Models.Flight", b =>
@@ -43,14 +82,29 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("FlightId"));
 
+                    b.Property<long>("FieldId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("FlightDateAndTime")
                         .HasColumnType("timestamptz");
+
+                    b.Property<string>("FlightName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("IsAnalyzed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("FlightId");
+
+                    b.HasIndex("FieldId");
 
                     b.HasIndex("UserId");
 
@@ -86,32 +140,53 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
 
                     b.HasKey("FlightDataId");
 
-                    b.HasIndex("FlightId");
+                    b.HasIndex("FlightId")
+                        .IsUnique();
 
                     b.HasIndex("UserId");
 
                     b.ToTable("FlightData");
                 });
 
-            modelBuilder.Entity("AutomationDrone.Core.Models.Location", b =>
+            modelBuilder.Entity("AutomationDrone.Core.Models.Intersection", b =>
                 {
-                    b.Property<long>("LocationId")
+                    b.Property<long>("IntersectionId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("LocationId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("IntersectionId"));
 
                     b.Property<double?>("AltitudeInMeters")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("AnalysisResult")
+                        .HasColumnType("text");
+
                     b.Property<long>("FlightDataId")
                         .HasColumnType("bigint");
+
+                    b.Property<bool>("IsProcessed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
 
                     b.Property<double>("Longitude")
                         .HasColumnType("double precision");
+
+                    b.Property<string>("OriginalImagePath")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ProcessedImagePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime?>("ProcessedTimestamp")
+                        .HasColumnType("timestamptz");
 
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("timestamptz");
@@ -120,35 +195,51 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("LocationId");
+                    b.HasKey("IntersectionId");
 
                     b.HasIndex("FlightDataId");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Locations");
+                    b.ToTable("Intersections");
+                });
+
+            modelBuilder.Entity("AutomationDrone.Core.Models.Flight", b =>
+                {
+                    b.HasOne("AutomationDrone.Core.Models.Field", "Field")
+                        .WithMany("Flights")
+                        .HasForeignKey("FieldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Field");
                 });
 
             modelBuilder.Entity("AutomationDrone.Core.Models.FlightData", b =>
                 {
                     b.HasOne("AutomationDrone.Core.Models.Flight", "Flight")
-                        .WithMany("FlightData")
-                        .HasForeignKey("FlightId")
+                        .WithOne("FlightData")
+                        .HasForeignKey("AutomationDrone.Core.Models.FlightData", "FlightId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Flight");
                 });
 
-            modelBuilder.Entity("AutomationDrone.Core.Models.Location", b =>
+            modelBuilder.Entity("AutomationDrone.Core.Models.Intersection", b =>
                 {
                     b.HasOne("AutomationDrone.Core.Models.FlightData", "FlightData")
-                        .WithMany("Locations")
+                        .WithMany("Intersections")
                         .HasForeignKey("FlightDataId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("FlightData");
+                });
+
+            modelBuilder.Entity("AutomationDrone.Core.Models.Field", b =>
+                {
+                    b.Navigation("Flights");
                 });
 
             modelBuilder.Entity("AutomationDrone.Core.Models.Flight", b =>
@@ -158,7 +249,7 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("AutomationDrone.Core.Models.FlightData", b =>
                 {
-                    b.Navigation("Locations");
+                    b.Navigation("Intersections");
                 });
 #pragma warning restore 612, 618
         }

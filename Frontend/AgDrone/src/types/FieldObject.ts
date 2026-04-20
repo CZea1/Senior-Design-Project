@@ -11,5 +11,4 @@ export type FieldObject = {
         Longitude: number;
         Latitude: number;
     }[]
-    imagePath: string;
 }

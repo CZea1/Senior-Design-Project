@@ -351,15 +351,18 @@ const MapInstance: React.FC = () => {
       behavior: 'instant'
     })
 
-    setTimeout(() => {
-  console.log("This runs after 1 second");
-    }, 1000);
+     // Await a Promise that resolves after 1 second (1000 milliseconds)
+  await new Promise(resolve => setTimeout(resolve, 250));
+  console.log("Waited 1 second for the scroll to finish");
 
 
     let imageFile: File | null = null;
 
     if(mapWrapperRef.current) {
       try {
+
+         
+    
         console.log("INSIDE WrapperRef screenshot");
         const domReact = mapWrapperRef.current.getBoundingClientRect();
         
@@ -392,7 +395,6 @@ const MapInstance: React.FC = () => {
       fieldName: normalizedName,
       fieldBoundaries: polygonCoordinates.map(coord => ({ Latitude: coord.lat, Longitude: coord.lng })),
       fieldIntersections: intersectionPoints.map(coord => ({ Latitude: coord.lat, Longitude: coord.lng })),
-      imagePath: "" // Placeholder, can be updated later with actual image path if needed
     }
 
     const getTestImageFile = async () => {

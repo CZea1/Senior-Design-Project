@@ -7,7 +7,6 @@ import currentSession from './getJWToken.ts';
 import { FlightDataObject } from '../types/FlightDataObject.ts';
 import { FieldObject } from '../types/FieldObject.ts';
 import { FlightObject } from '../types/FlightObject.ts';
-import { FlightEntryList } from '../types/FlightEntryList.ts';
 import { IntersectionObject } from '../types/IntersectionObject.ts';
 const api = "http://sdmay26-20.ece.iastate.edu:5083/api";
 
@@ -56,11 +55,10 @@ async function GET_FieldThumbnail(fieldId: number): Promise<string> {
 }
 
 
-async function GETRequest(): Promise<FlightEntryList[]> {
+async function GETRequest(): Promise<FlightObject[]> {
   let accessToken = await currentSession();
-  console.log("Access Token:", accessToken);
   try {
-    const response = await axios.get<FlightEntryList[]>(`${api}/flights`, {
+    const response = await axios.get<FlightObject[]>(`${api}/flights`, {
       headers: {
         "Authorization": "Bearer " + accessToken
       }
@@ -112,21 +110,6 @@ async function GET_FlightDataEntry(flightId: number, flightDataId: number): Prom
       return Promise.reject(error);
   }
 }
-
-/*async function GET_FlightDataEntryList(flightID: number): Promise<FlightDataObject["flightData"][]> {
-  let accessToken = await currentSession();
-  try {
-      const response = await axios.get<FlightDataObject["flightData"][]>(`${api}/flights/${flightID}/flightData`, {
-        headers: {
-          "Authorization": "Bearer " + accessToken
-        }
-      });
-      return response.data;
-  } catch (error: any) {
-      return Promise.reject(error);
-  }
-}*/
-
 
 async function GET_FlightIntersectionData(flightId: number, flightDataId: number): Promise<FlightDataObject> {
   let accessToken = await currentSession();

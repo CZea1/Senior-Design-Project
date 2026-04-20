@@ -5,10 +5,4 @@ export type IntersectionObject = {
     latitude: number;
     longitude: number;
     altitudeInMeters: number;
-
-    originalImagePath: string;
-    isProcessed: boolean;
-    processedImagePath: string | null;
-    analysisResult: string | null;
-    processedTimestamp: string | null;
 }
