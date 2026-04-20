@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 import { FieldObject } from './types/FieldObject.ts';
 
 import api from './functions/APIRequests.ts';
-import { m } from "motion/react";
 
 
 const defaultCenter = {
