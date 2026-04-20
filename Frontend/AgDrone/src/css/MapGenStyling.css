@@ -139,6 +139,65 @@
   font-size: 16px;
 }
 
+.save-field-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+}
+
+.field-dashboard {
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+}
+
+.field-dashboard-actions {
+  margin-bottom: 12px;
+}
+
+.field-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background-color: white;
+}
+
+.field-item-selected {
+  border: 2px solid #28a745;
+}
+
+.field-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.field-name {
+  margin: 0;
+  font-weight: bold;
+}
+
+.selected-field-summary {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+}
+
+.map-fixed-container {
+  width: 100%;
+  height: 500px;
+  min-height: 500px;
+  flex-shrink: 0;
+}
+
 /* Dark Mode Styles */
 @media (prefers-color-scheme: dark) {
   .modal-overlay {
@@ -223,5 +282,23 @@
   }
   .success-message {
     color: #4ade80;
+  }
+  .save-field-panel,
+  .selected-field-summary {
+    border-top: 1px solid #444;
+  }
+  .field-dashboard {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+  }
+  .field-item {
+    background-color: #2d2d2d;
+    border: 1px solid #444;
+  }
+  .field-item-selected {
+    border: 2px solid #198754;
+  }
+  .field-name {
+    color: #ffffff;
   }
 }

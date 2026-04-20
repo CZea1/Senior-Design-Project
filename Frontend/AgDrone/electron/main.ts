@@ -65,6 +65,14 @@ ipcMain.handle('drivelist:list', async () => {
   }
 });
 
+ipcMain.handle('capture-map-region', async (event, rect) => {
+  const webContents = event.sender;
+
+  // Capture the specified region of the webContents
+  const nativeImage = await webContents.capturePage(rect);
+  return nativeImage.toDataURL();
+});
+
 
 let win: BrowserWindow | null
 

@@ -2,6 +2,14 @@ import React, { useCallback, useState, useMemo, useRef } from "react";
 import { GoogleMap, LoadScriptNext, Marker } from "@react-google-maps/api";
 import "./css/MapGenStyling.css";
 
+import { useNavigate } from "react-router-dom";
+
+import { FieldObject } from './types/FieldObject.ts';
+
+import api from './functions/APIRequests.ts';
+import { m } from "motion/react";
+
+
 const defaultCenter = {
   lat: 42.098475,
   lng: -93.7352817,
@@ -10,7 +18,7 @@ const defaultCenter = {
 type Coordinate = {
   lat: number;
   lng: number;
-};
+}
 
 const MapInstance: React.FC = () => {
   //These go in the rough order of the steps of the process.
@@ -20,6 +28,9 @@ const MapInstance: React.FC = () => {
   const [mapCenter, setMapCenter] = useState(defaultCenter);
   const [loading, setLoading] = useState(false);
   const [addressError, setAddressError] = useState(false);
+  const [fieldName, setFieldName] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [hasSavedCurrentGrid, setHasSavedCurrentGrid] = useState(false);
 
   //Drawing state
   const [drawnPolygon, setDrawnPolygon] = useState<google.maps.Polygon | null>(null);
@@ -33,9 +44,15 @@ const MapInstance: React.FC = () => {
 
   //Grid state and generation
   const [gridLines, setGridLines] = useState<google.maps.Polyline[]>([]);
+  const [intersectionPoints, setIntersectionPoints] = useState<Coordinate[]>([]);
 
   const drawingManagerRef = useRef<google.maps.drawing.DrawingManager | null>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
+  const mapWrapperRef = useRef<HTMLDivElement | null>(null);
+
+  //saving and redirection initialization
+  const navigate = useNavigate();
+  const [isSaving, setIsSaving] = useState(false);
 
   //Address geocoding function
   const handleAddressSubmit = async () => {
@@ -92,6 +109,10 @@ const MapInstance: React.FC = () => {
     setShowGrid(false);
     gridLines.forEach(line => line.setMap(null));
     setGridLines([]);
+    setIntersectionPoints([]);
+    setFieldName("");
+    setSaveError("");
+    setHasSavedCurrentGrid(false);
 
     setMapCenter(defaultCenter);
     mapInstanceRef.current = null;
@@ -119,14 +140,65 @@ const MapInstance: React.FC = () => {
     const bounds = getFieldBounds(edges);
     const gridLines: google.maps.Polyline[] = [];
     const gridSpacingMeters = 50;
+    const pointKeys = new Set<string>();
+    const verticalLineLngs: number[] = [];
+    const horizontalLineLats: number[] = [];
+    const gridIntersectionPoints: Coordinate[] = [];
+    const gridIntersectionKeys = new Set<string>();
+
+    const getCoordinateKey = (lat: number, lng: number) => {
+      return `${lat.toFixed(7)},${lng.toFixed(7)}`;
+    };
+
+    const getPointKey = (point: google.maps.LatLng) => {
+      return getCoordinateKey(point.lat(), point.lng());
+    };
+
+    const addUniqueCoordinate = (
+      target: Coordinate[],
+      keySet: Set<string>,
+      lat: number,
+      lng: number,
+    ) => {
+      const key = getCoordinateKey(lat, lng);
+      if (!keySet.has(key)) {
+        keySet.add(key);
+        target.push({ lat, lng });
+      }
+    };
 
     const spherical = window.google.maps.geometry.spherical;
     const poly = window.google.maps.geometry.poly;
+
+    const detectGridLineIntersections = () => {
+      for (let i = 0; i < verticalLineLngs.length; i++) {
+        for (let j = 0; j < horizontalLineLats.length; j++) {
+          const intersectionPoint = new window.google.maps.LatLng(horizontalLineLats[j], verticalLineLngs[i]);
+          const isInsidePolygon =
+            poly.containsLocation(intersectionPoint, fieldPolygon) ||
+            poly.isLocationOnEdge(intersectionPoint, fieldPolygon, 1e-9);
+
+          if (isInsidePolygon) {
+            addUniqueCoordinate(
+              gridIntersectionPoints,
+              gridIntersectionKeys,
+              intersectionPoint.lat(),
+              intersectionPoint.lng(),
+            );
+          }
+        }
+      }
+    };
+
+    
     //This function takes a line (defined by an array of LatLng points) and clips it to the polygon boundary.
     //It does this by checking points along the line at regular intervals and creating new line segments whenever the line crosses the polygon boundary.
     const clipAndDrawLine = (path: google.maps.LatLng[]) => {
       let currentPath: google.maps.LatLng[] = [];
       let drawing = false;
+
+      
+
       //Go through each segment of the line and check points along it to see if they are inside the polygon.
       // If we are inside the polygon, we add points to the current path.
       for (let i = 0; i < path.length - 1; i++) {
@@ -145,6 +217,12 @@ const MapInstance: React.FC = () => {
         for (let j = 0; j < subPath.length; j++) {
           const point = subPath[j];
           const isInside = poly.containsLocation(point, fieldPolygon);
+          const pointKey = getPointKey(point);
+          if (!pointKeys.has(pointKey)) {
+            pointKeys.add(pointKey);
+           
+
+
           //If the point is inside the polygon and we are not currently drawing a line, we start a new line.
           if (isInside && !drawing) {
             currentPath = [point];
@@ -166,6 +244,7 @@ const MapInstance: React.FC = () => {
             drawing = false;
             currentPath = [];
           }
+          }
         }
       }
       //After processing all segments, if we are still drawing a line, we need to finish it by adding it to the map.
@@ -178,6 +257,7 @@ const MapInstance: React.FC = () => {
           map: mapInstance,
         }));
       }
+
     };
     //These next two pieces of code generate the grid itself and apply it to the map.
     //It uses the clipAndDrawLine function to ensure that grid lines are generated within the polygon only.
@@ -185,6 +265,7 @@ const MapInstance: React.FC = () => {
     //vertical lines
     let lng = bounds.getSouthWest().lng();
     while (lng < bounds.getNorthEast().lng()) {
+      verticalLineLngs.push(lng);
       const path = [
         new window.google.maps.LatLng(bounds.getNorthEast().lat(), lng),
         new window.google.maps.LatLng(bounds.getSouthWest().lat(), lng),
@@ -200,6 +281,7 @@ const MapInstance: React.FC = () => {
     //horizontal lines
     let lat = bounds.getSouthWest().lat();
     while (lat < bounds.getNorthEast().lat()) {
+      horizontalLineLats.push(lat);
       const path = [
         new window.google.maps.LatLng(lat, bounds.getNorthEast().lng()),
         new window.google.maps.LatLng(lat, bounds.getSouthWest().lng()),
@@ -212,7 +294,17 @@ const MapInstance: React.FC = () => {
       ).lat();
     }
 
-    return gridLines;
+    detectGridLineIntersections();
+
+    
+    console.log('Grid line intersection points:', gridIntersectionPoints);
+    console.log('Total grid line intersections:', gridIntersectionPoints.length);
+    console.log("INTERSECTION POINTS", intersectionPoints);
+
+    return {
+      gridLines,
+      gridIntersectionPoints
+    };
   };
 
   //Generate grid button handler
@@ -222,12 +314,116 @@ const MapInstance: React.FC = () => {
       gridLines.forEach(line => line.setMap(null));
       
       // Generate new grid
-      const newGridLines = generateAndClipGrid(mapInstanceRef.current, drawnPolygon, polygonCoordinates);
-      setGridLines(newGridLines);
+      const gridResult = generateAndClipGrid(mapInstanceRef.current, drawnPolygon, polygonCoordinates);
+      setGridLines(gridResult.gridLines);
+      setIntersectionPoints(gridResult.gridIntersectionPoints);
       setShowGrid(true);
+      setSaveError("");
+      setHasSavedCurrentGrid(false);
       
-      console.log('Grid generated with', newGridLines.length, 'lines');
+      console.log('Grid generated with', gridResult.gridLines.length, 'lines');
+      console.log('Unique intersections found:', gridResult.gridIntersectionPoints.length);
     }
+  };
+
+  const handleSaveField = async () => {
+    if (!drawnPolygon || !showGrid || gridLines.length === 0) {
+      setSaveError("Generate a grid before saving.");
+      return;
+    }
+
+    if (intersectionPoints.length === 0) {
+      setSaveError("No intersection points found. Generate the grid again.");    
+      return;
+    }
+
+    const normalizedName = fieldName.trim();
+    if (!normalizedName) {
+      setSaveError("Please enter a field name before saving.");
+      return;
+    }
+
+    setIsSaving(true);
+
+    //scroll to the bottom of the file so the screenshot is good
+    window.scrollTo({
+      top: document.body.scrollHeight,
+      behavior: 'instant'
+    })
+
+    setTimeout(() => {
+  console.log("This runs after 1 second");
+    }, 1000);
+
+
+    let imageFile: File | null = null;
+
+    if(mapWrapperRef.current) {
+      try {
+        console.log("INSIDE WrapperRef screenshot");
+        const domReact = mapWrapperRef.current.getBoundingClientRect();
+        
+        const captureRect = {
+          x: Math.round(domReact.x),
+          y: Math.round(domReact.y),
+          width: Math.round(domReact.width),
+          height: Math.round(domReact.height),
+        };
+        console.log("Capture rect:", captureRect);
+        //@ts-ignore
+        const base64Image = await window.electronAPI.captureMapRegion(captureRect);
+
+        const fetchResponse = await fetch(base64Image);
+        const blob = await fetchResponse.blob();
+        imageFile = new File([blob], `${normalizedName.replace(/\s+/g, '_')}_thumbnail.jpg`, { type: 'image/jpeg' });
+      
+        console.log("Captured image file:", imageFile);
+
+      }
+      catch (error) {
+        console.error("Error capturing map image:", error);
+    }
+    
+
+
+
+    const fieldData: FieldObject = {
+      fieldId: 0, // This will be set by the backend
+      fieldName: normalizedName,
+      fieldBoundaries: polygonCoordinates.map(coord => ({ Latitude: coord.lat, Longitude: coord.lng })),
+      fieldIntersections: intersectionPoints.map(coord => ({ Latitude: coord.lat, Longitude: coord.lng })),
+      imagePath: "" // Placeholder, can be updated later with actual image path if needed
+    }
+
+    const getTestImageFile = async () => {
+    const fetchImage = await fetch("./assets/cropPicture1.jpg");
+    const imageBlob = await fetchImage.blob();
+    return new File([imageBlob], "cropPicture1.jpg", { type: imageBlob.type });
+    };  
+    const file = await getTestImageFile();
+
+    const fileToUpload = imageFile ? imageFile : file; // Use captured image if available, otherwise fallback to test image
+    try {
+      const createdField = await api.POST_CreateNewField(fieldData, fileToUpload);
+      console.log("Created field:", createdField);
+      
+      console.log("successfully saved");
+
+      navigate("/flightData", {
+        state: { successMessage: "Field has been saved" },
+
+      });
+
+    }
+    catch (error) {
+      console.error("Failed to save field to API:", error);
+    }
+    finally {
+      setIsSaving(false);
+    }
+  }
+
+
   };
   //This is for when a polygon is confirmed by the user
   const handlePolygonConfirmation = () => {
@@ -253,8 +449,14 @@ const MapInstance: React.FC = () => {
         setShowGrid(false);
         gridLines.forEach(line => line.setMap(null));
         setGridLines([]);
+        setIntersectionPoints([]);
+        setSaveError("");
+        setHasSavedCurrentGrid(false);
 
         console.log('Polygon confirmed:', tempCoordinates);
+
+        //here is where the logic is for saving field data
+
     }
   };
 
@@ -270,6 +472,8 @@ const MapInstance: React.FC = () => {
 
         //remove modal
         setShowPolygonConfirmation(false);
+        setSaveError("");
+        setHasSavedCurrentGrid(false);
 
         console.log('Polygon rejected');
     }
@@ -461,6 +665,7 @@ const MapInstance: React.FC = () => {
                         setShowGrid(false);
                         gridLines.forEach(line => line.setMap(null));
                         setGridLines([]);
+                        setIntersectionPoints([]);
                       }}
                       className="btn-secondary"
                     >
@@ -472,11 +677,42 @@ const MapInstance: React.FC = () => {
                       </span>
                     )}
                   </div>
+                  {showGrid && (
+                    <div className="save-field-panel">
+                      <h4>Step 5: Save Field</h4>
+                      <input
+                        type="text"
+                        value={fieldName}
+                        onChange={(e) => setFieldName(e.target.value)}
+                        placeholder="Enter field name"
+                        className="address-input"
+                      />
+                      <div>
+                        <button
+                          onClick={handleSaveField}
+                          className="btn-primary"
+                          disabled={isSaving}
+                        >
+                          {isSaving ? "Saving Field & Generating Thumbnail..." : "Save Field"}
+                        </button>
+                       
+                      </div>
+                      {saveError && (
+                        <div className="error-message">{saveError}</div>
+                      )}
+                      {hasSavedCurrentGrid && (
+                        <div className="success-message">
+                          ✓ Field saved successfully.
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </>
               )}
             </div>
-
+              <div ref={mapWrapperRef} style={{ width: '100%', height: '500px' }}>
             <GoogleMap
+              mapContainerClassName="map-fixed-container"
               mapContainerStyle={{
                 width: "100%",
                 height: "500px",
@@ -488,6 +724,7 @@ const MapInstance: React.FC = () => {
             >
               <Marker position={mapCenter} title="Field Location" />
             </GoogleMap>
+            </div>
           </>
         )}
       </>
