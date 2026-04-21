@@ -64,6 +64,13 @@
   height: 420px; /* fixed size so it does not resize */
   width: 320px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.fss-right-bottom-hint {
+  margin-top: 0.4rem;
+  padding-top: 0.5rem;
 }
 
 .fss-notification-wrap {
@@ -190,7 +197,9 @@
 }
 
 .fss-schedule-content {
-  min-height: 360px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .fss-selected-field {

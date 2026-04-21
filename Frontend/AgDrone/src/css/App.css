@@ -181,6 +181,10 @@ html {
   object-fit: cover;   /* crop to fill without distortion */
 }
 
+.frontPageDataContainer .homePageImage {
+  cursor: pointer;
+}
+
 .cropPicture {
   cursor: zoom-in;
   transition: transform 0.25s ease;
