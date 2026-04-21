@@ -23,7 +23,7 @@ const getFieldName = (field: FieldObject): string => {
   return f.fieldName ?? "Unnamed Field";
 };
 
-const FieldsSchedulerPage: React.FC = () => {
+const FieldsSchedulerPage: React.FC<{ onSelectedFieldIdChange?: (fieldId: number | null) => void }> = ({ onSelectedFieldIdChange }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [notification, setNotification] = useState<string>("");
@@ -116,6 +116,7 @@ const FieldsSchedulerPage: React.FC = () => {
       setFields((prev) => prev.filter((f) => getFieldId(f) !== fieldId));
       if (selectedFieldId === fieldId) {
         setSelectedFieldId(null);
+        onSelectedFieldIdChange?.(null);
       }
     } catch (err: any) {
       setScheduleMessage(err?.message ?? "Failed to delete field.");
@@ -224,7 +225,10 @@ const FieldsSchedulerPage: React.FC = () => {
                     )}
                   </button>
 
-                  <button onClick={() => setSelectedFieldId(id)} className="fss-field-select-btn">
+                  <button onClick={() => {
+                    setSelectedFieldId(id);
+                    onSelectedFieldIdChange?.(id);
+                  }} className="fss-field-select-btn">
                     <div className="fss-field-content">
                       <div className="fss-thumb">
                         {field.thumbnailUrl ? (
@@ -244,6 +248,7 @@ const FieldsSchedulerPage: React.FC = () => {
             })}
           </div>
         )}
+
       </section>
 
       <section className="fss-panel fss-panel--right">
@@ -285,7 +290,9 @@ const FieldsSchedulerPage: React.FC = () => {
           {scheduleMessage && <p className="fss-message">{scheduleMessage}</p>}
         </div>
 
-        
+        {selectedField && (
+          <p className="fss-message fss-right-bottom-hint">scroll down to view data for this field</p>
+        )}
       </section>
     </div>
   </div>

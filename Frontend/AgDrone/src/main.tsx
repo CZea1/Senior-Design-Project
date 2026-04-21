@@ -2,11 +2,25 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Amplify } from 'aws-amplify'
 import { AuthProvider } from "react-oidc-context";
-import Login, { HomePage, App, FlightPath, CropHealth, FlightData, CropPictures } from './App.tsx'
+import App from './App.tsx'
+import BlankPage from './pages/BlankPage.tsx';
 import { DataTransfer, DataManagerProvider } from './pages/DataTransfer.tsx';
+import { HomePage } from './pages/HomePage.tsx';
+import { FlightPath } from './pages/FlightPath.tsx';
+import { CropHealth } from './pages/CropHealth.tsx';
+import { FlightData } from './pages/FlightData.tsx';
+import { APITesting } from './pages/temp_APITesting.tsx';
+import { CropPictures } from './pages/CropPictures.tsx';
+import Login from './pages/LogIn.tsx';
 import './css/index.css'
+
+
 import './functions/displaySizeVars'
+
+// page routing
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+
+//AWS Amplify
 import { sessionStorage } from 'aws-amplify/utils';
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito';
 
@@ -48,10 +62,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <App />
         {/* Nav routes */}
         <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/homePage" element={<HomePage />} />
+          <Route path="/" element={<BlankPage />} />
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/account" element={<Login />} />
           <Route path="/flightPath" element={<FlightPath />} />
           <Route path="/cropHealth" element={<CropHealth />} />
+          <Route path="/APITesting" element={<APITesting />} />
           <Route path="/flightData" element={<FlightData />} />
           <Route path="/cropPictures" element={<CropPictures />} />
           <Route path="/dataTransfer" element={<DataTransfer />} />
