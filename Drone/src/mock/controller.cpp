@@ -15,6 +15,10 @@ FakeController::~FakeController() {
     std::cout << "[FakeController] stopped" << std::endl;
 }
 
+RunMode FakeController::get_mode() {
+    return mode;
+}
+
 #define HELP_STRING "press" << std::endl \
                     << "    'a' to arm" << std::endl \
                     << "    'd' to disarm" << std::endl \
@@ -35,7 +39,11 @@ void FakeController::run() {
             mode_changed = false;
         }
 
-        std::cin >> in;
+        if (!(std::cin >> in)) {
+            // stdin closed (e.g. no TTY) — just wait
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+            continue;
+        }
 
         switch (in) {
             case 'a':

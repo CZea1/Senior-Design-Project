@@ -11,9 +11,8 @@ namespace AutomationDrone.Infrastructure.Data
             public DbSet<AppUser> AppUsers { get; set; }
             public DbSet<Flight> Flights { get; set; }
             public DbSet<FlightData> FlightData { get; set; }
-            public DbSet<Location> Locations { get; set; }
+            public DbSet<Intersection> Intersections { get; set; }
             public DbSet<Field> Fields { get; set; }
-            public DbSet<LocationImage> LocationImages { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -21,16 +20,58 @@ namespace AutomationDrone.Infrastructure.Data
             //*** AppUser table ***//
             var appUser = modelBuilder.Entity<AppUser>();
             appUser.HasKey(u => u.UserId);
-            appUser.Property(u => u.UserId).HasColumnType("text");
+            appUser.Property(u => u.UserId).HasMaxLength(128);
             appUser.Property(u => u.FlightCount).HasColumnType("integer");
+            
+            //*** Field Table ***//
+            // JSON field configuration
+            var jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            };
+            
+            var field = modelBuilder.Entity<Field>();
+            field.HasKey(f => f.FieldId);
+            field.Property(f => f.FieldId).ValueGeneratedOnAdd();
+            
+            field.Property(f => f.UserId).IsRequired().HasMaxLength(128);
+            
+            field.Property(f => f.FieldName).IsRequired().HasMaxLength(256);
+            
+            field.Property(f => f.ImagePath).IsRequired().HasMaxLength(512);
+
+            field.Property(f => f.FieldBoundaries)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, jsonOptions),
+                    v => JsonSerializer.Deserialize<List<Coordinate>>(v, jsonOptions) ?? new List<Coordinate>())
+                .HasColumnType("jsonb");
+            
+            field.Property(f => f.FieldIntersections)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, jsonOptions),
+                    v => JsonSerializer.Deserialize<List<Coordinate>>(v, jsonOptions) ?? new List<Coordinate>())
+                .HasColumnType("jsonb");
+
+            field.HasMany(f => f.Flights)
+                .WithOne(f => f.Field)
+                .HasForeignKey(f => f.FieldId)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
 
 
             //*** Flight table ***//
             var flight = modelBuilder.Entity<Flight>();
             flight.HasKey(f => f.FlightId);
             flight.Property(f => f.FlightId).ValueGeneratedOnAdd();
+
+            flight.Property(f => f.FieldId).IsRequired();
             
             flight.Property(f => f.FlightDateAndTime).HasColumnType("timestamptz");
+
+            flight.Property(f => f.FlightName).HasMaxLength(256);
+            
+            flight.Property(f => f.IsAnalyzed).HasDefaultValue(false);
             
             flight.Property(f => f.UserId).IsRequired();
 
@@ -49,8 +90,8 @@ namespace AutomationDrone.Infrastructure.Data
             flightData.Property(fd => fd.EndBattery).HasColumnType("integer");
 
             flightData.HasOne(fd => fd.Flight)
-                      .WithMany(f => f.FlightData)
-                      .HasForeignKey(fd => fd.FlightId)
+                      .WithOne(f => f.FlightData)
+                      .HasForeignKey<FlightData>(fd => fd.FlightId)
                       .OnDelete(DeleteBehavior.Cascade)
                       .IsRequired();
             
@@ -61,59 +102,40 @@ namespace AutomationDrone.Infrastructure.Data
             flightData.HasIndex(fd => fd.FlightId);                               // Index FlightId in FlightData 
             
 
-            //*** Location table ***//
-            var location = modelBuilder.Entity<Location>();
-            location.HasKey(l => l.LocationId);
-            location.Property(l => l.LocationId).ValueGeneratedOnAdd();
+            //*** Intersection table ***//
+            var intersection = modelBuilder.Entity<Intersection>();
+            intersection.HasKey(i => i.IntersectionId);
+            intersection.Property(i => i.IntersectionId).ValueGeneratedOnAdd();
+            
+            intersection.Property(i => i.UserId).IsRequired();
 
-            location.Property(l => l.Latitude).HasColumnType("double precision");
-            location.Property(l => l.Longitude).HasColumnType("double precision");
+            intersection.Property(i => i.Latitude).HasColumnType("double precision");
+            intersection.Property(i => i.Longitude).HasColumnType("double precision");
 
-            location.Property(l => l.Timestamp).HasColumnType("timestamptz");
+            intersection.Property(i => i.Timestamp).HasColumnType("timestamptz");
 
-            location.HasOne(l => l.FlightData)
-                    .WithMany(fd => fd.Locations)
-                    .HasForeignKey(l => l.FlightDataId)
+            intersection.HasOne(i => i.FlightData)
+                    .WithMany(fd => fd.Intersections)
+                    .HasForeignKey(i => i.FlightDataId)
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-            location.Property(l => l.UserId).IsRequired();
+            intersection.Property(i => i.OriginalImagePath)
+                .IsRequired()
+                .HasMaxLength(512);
+            
+            intersection.Property(i => i.IsProcessed)
+                .HasDefaultValue(false);
+
+            intersection.Property(i => i.ProcessedImagePath)
+                .HasMaxLength(512);
+            
+            intersection.Property(i => i.ProcessedTimestamp)
+                .HasColumnType("timestamptz");
 
             // Indexes
-            location.HasIndex(l => l.UserId);                                     // Index UserId in Location table
-            location.HasIndex(l => l.FlightDataId);                               // Index FlightDataId in Location table
-            
-            //*** Field Table ***//
-            // JSON field configuration
-            var jsonOptions = new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-            };
-            
-            var field = modelBuilder.Entity<Field>();
-            field.HasKey(f => f.FieldId);
-            field.Property(f => f.FieldId).ValueGeneratedOnAdd();
-            
-            field.Property(f => f.FieldName).HasColumnType("text").IsRequired();
-
-            field.Property(f => f.FieldLocations)
-                .HasConversion(
-                    v => JsonSerializer.Serialize(v, jsonOptions),
-                    v => JsonSerializer.Deserialize<List<FieldLocation>>(v, jsonOptions) ?? new List<FieldLocation>())
-                .HasColumnType("jsonb");
-            
-            field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
-            
-            //** Flight Image Data **//
-            var imageLocation = modelBuilder.Entity<LocationImage>();
-            imageLocation.HasKey(l => l.LocationImageId);
-            imageLocation.Property(l => l.LocationImageId).ValueGeneratedOnAdd();
-
-            imageLocation.Property(l => l.OriginalImagePath).HasColumnType("text");
-            imageLocation.Property(l => l.ProcessedImagePath).HasColumnType("text");
-            
-            imageLocation.Property(l => l.CreatedTimestamp).HasColumnType("timestamptz");
-            imageLocation.Property(l => l.AnalysisResult).HasColumnType("text");
+            intersection.HasIndex(i => i.UserId);                                     // Index UserId in Location table
+            intersection.HasIndex(i => i.FlightDataId);                               // Index FlightDataId in Location table
         }
     }
 }

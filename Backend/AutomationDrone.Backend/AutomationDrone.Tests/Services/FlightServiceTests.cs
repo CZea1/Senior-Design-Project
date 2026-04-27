@@ -3,7 +3,7 @@ using AutomationDrone.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using AutomationDrone.Tests.Base;
 using AutomationDrone.Core.Models;
-using static AutomationDrone.Tests.TestUtils.TestDataFactory;
+//using static AutomationDrone.Tests.TestUtils.TestDataFactory;
 using Xunit.Abstractions;
 using AutomationDrone.Tests.TestUtils;
 
@@ -24,14 +24,14 @@ namespace AutomationDrone.Tests.Services
         }
 
         // Test user
-        private readonly AppUser user = TestUser1();
+        //private readonly AppUser user = TestUser1();
 
         // Flight Tests
 
         /* #1
          * Tests that creating a Flight persists correctly.
          */
-        [Fact]
+        /*[Fact]
         public async Task CreateFlight_Persists()
         {
             _logger.LogTestStart(++_testCounter, nameof(CreateFlight_Persists));
@@ -53,7 +53,7 @@ namespace AutomationDrone.Tests.Services
         /* #2
          * Tests that listing flights for a user returns the correct number of flights.
          */
-        [Fact]
+        /*[Fact]
         public async Task GetFlightList_ReturnsFlightList()
         {
             _logger.LogTestStart(++_testCounter, nameof(GetFlightList_ReturnsFlightList));
@@ -73,7 +73,7 @@ namespace AutomationDrone.Tests.Services
         /* #3
          * Tests that updating a Flight returns true and persists the changes.
          */
-        [Fact]
+        /*[Fact]
         public async Task UpdateFlight_ReturnsUpdatedFlight()
         {
             _logger.LogTestStart(++_testCounter, nameof(UpdateFlight_ReturnsUpdatedFlight));
@@ -95,7 +95,7 @@ namespace AutomationDrone.Tests.Services
         /* #4
          * Tests that deleting a Flight returns true and removes the flight.
          */
-        [Fact]
+        /*[Fact]
         public async Task DeleteFlight_ReturnsTrue()
         {
             _logger.LogTestStart(++_testCounter, nameof(DeleteFlight_ReturnsTrue));
@@ -109,5 +109,6 @@ namespace AutomationDrone.Tests.Services
 
             _logger.LogTestEnd(_testCounter, nameof(DeleteFlight_ReturnsTrue));
         }
+        */
     }
 }

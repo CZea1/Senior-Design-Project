@@ -19,6 +19,7 @@ enum MSPType {
 #define X_FUNCTIONS \
     X(MSP_INVALID, 0) /* custom, indicates message we can't handle */ \
     X(MSP_API_VERSION, 1) /* provides the MSP protocol version and the INAV API version */ \
+    X(MSP_SET_RAW_RC, 200) /* sets raw RC channel values (used when receiver_type = MSP) */ \
     X(MSP_WP, 118) /* get/set a single waypoint from the mission plan */ \
     X(MSP_SET_WP, 209) /* sets a single waypoint in the mission plan */ \
     X(MSP_RAW_GPS, 106) /* provides raw gps data (fix status, coordinates, altitude, speed, course) */ \
@@ -37,6 +38,7 @@ static inline const std::map<uint16_t, const char *> MSP_FUNCTION_NAMES = {
     X_FUNCTIONS
 #undef X
 };
+#undef X_FUNCTIONS
 
 /*
 * Description: Provides the MSP protocol version and the INAV API version.
@@ -132,6 +134,16 @@ struct MSP2_INAV_STATUS {
     uint16_t  activeModes;           //Bitmask words for active flight modes (packBoxModeFlags())
     uint8_t   mixerProfile;          //Current mixer profile index (getConfigMixerProfile())
 }; //Notes: sensorStatus bits follow packSensorStatus() (bit 15 indicates hardware failure). profileAndBattProfile packs the current config profile in the low nibble and the battery profile in the high nibble. activeModes is emitted as a little-endian array of 32-bit words sized to CHECKBOX_ITEM_COUNT.
+
+/*
+* Description: Gets the value of a specific configuration setting, identified by name or index.
+*/
+struct MSP2_COMMON_SETTING {
+    //Request Payload:
+    char*     settingIdentifier; //Setting name (string) OR index selector (0x00 followed by uint16_index)
+    //Reply Payload: 
+    uint8_t   settingValue; //Raw byte value of the setting.
+}; // Notes: Returns error if setting not found. Use MSP2_COMMON_SETTING_INFO to discover settings, types, and sizes.
 
 
 class MSPMessage {

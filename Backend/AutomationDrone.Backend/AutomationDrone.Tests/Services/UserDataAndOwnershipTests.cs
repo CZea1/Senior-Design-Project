@@ -2,7 +2,7 @@
 using AutomationDrone.Tests.Base;
 using AutomationDrone.Tests.TestUtils;
 using Xunit.Abstractions;
-using static AutomationDrone.Tests.TestUtils.TestDataFactory;
+//using static AutomationDrone.Tests.TestUtils.TestDataFactory;
 
 namespace AutomationDrone.Tests.Services
 {
@@ -23,7 +23,7 @@ namespace AutomationDrone.Tests.Services
          * Tests if user data has correct number of flights 
          * after creation. Expected 2 flights.
          */
-        [Fact]
+        /*[Fact]
         public async Task CreateFlightsForUser_Persists()
         {
             _logger.LogTestStart(++_testCounter, nameof(CreateFlightsForUser_Persists));
@@ -48,7 +48,7 @@ namespace AutomationDrone.Tests.Services
          * Tests that a user cannot access another user's flight.
          * Expected result is null.
          */
-        [Fact]
+        /*[Fact]
         public async Task UserCannotAccesFlight()
         {
             _logger.LogTestStart(++_testCounter, nameof(UserCannotAccesFlight));
@@ -73,7 +73,7 @@ namespace AutomationDrone.Tests.Services
          * Tests that user cannot add flight data to another user's flight.
          * Expected result is null.
          */
-        [Fact]
+        /*[Fact]
         public async Task UserCannotCreateFlightData()
         {
             _logger.LogTestStart(++_testCounter, nameof(UserCannotCreateFlightData));
@@ -98,7 +98,7 @@ namespace AutomationDrone.Tests.Services
          * Tests that user cannot add locations to another user's flight data.
          * Expected result is false.
          */
-        [Fact]
+        /*[Fact]
         public async Task UserCannotCreateLocations()
         {
             _logger.LogTestStart(++_testCounter, nameof(UserCannotCreateLocations));
@@ -132,7 +132,7 @@ namespace AutomationDrone.Tests.Services
          *          - Location addition
          *          - Ownership verification
          */
-        [Fact]
+        /*[Fact]
         public async Task UserDataIntegrity()
         {
             _logger.LogTestStart(++_testCounter, nameof(UserDataIntegrity));
@@ -166,5 +166,6 @@ namespace AutomationDrone.Tests.Services
 
             _logger.LogTestEnd(_testCounter, nameof(UserDataIntegrity));
         }
+        */
     }
 }

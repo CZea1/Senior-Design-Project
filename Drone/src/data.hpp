@@ -46,6 +46,7 @@ static inline const std::map<int, const char *> LOG_TYPE_NAMES = {
     X_FUNCTIONS
 #undef X
 };
+#undef X_FUNCTIONS
 
 /**
  * The nlohmann/json library looks for these two functions on any of our custom

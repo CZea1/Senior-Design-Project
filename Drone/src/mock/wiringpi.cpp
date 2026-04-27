@@ -10,14 +10,23 @@
 #include <map>
 #include <functional>
 #include <iostream>
+#include <mutex>
+#include <condition_variable>
+#include <chrono>
 
 static std::queue<char> serial_read;
+static std::mutex serial_read_mutex;
+static std::condition_variable serial_read_cv;
 static std::queue<char> serial_write;
 static bool open = false;
 static std::function<void()> flush_callback = nullptr;
 
 void mock_push_serial_data(char data) {
-    serial_read.push(data);
+    {
+        std::lock_guard<std::mutex> lock(serial_read_mutex);
+        serial_read.push(data);
+    }
+    serial_read_cv.notify_one();
 }
 
 std::queue<char> &mock_get_serial_write() {
@@ -46,9 +55,13 @@ char serialGetchar(int fd) {
         perror("Invalid file descriptor");
         return -1;
     }
-    if (serial_read.empty()) {
-        errno = EINVAL;
-        perror("No data to read");
+    std::unique_lock<std::mutex> lock(serial_read_mutex);
+    bool got_data = serial_read_cv.wait_for(lock, std::chrono::seconds(5), [] {
+        return !serial_read.empty();
+    });
+    if (!got_data) {
+        errno = ETIMEDOUT;
+        perror("Serial read timeout");
         return -1;
     }
     char data = serial_read.front();
@@ -119,6 +132,7 @@ int serialDataAvail(const int fd) {
         perror("Invalid file descriptor");
         return -1;
     }
+    std::lock_guard<std::mutex> lock(serial_read_mutex);
     return static_cast<int>(serial_read.size());
 }
 

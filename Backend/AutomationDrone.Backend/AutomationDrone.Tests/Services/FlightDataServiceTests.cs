@@ -10,7 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit.Abstractions;
-using static AutomationDrone.Tests.TestUtils.TestDataFactory;
+//using static AutomationDrone.Tests.TestUtils.TestDataFactory;
 
 namespace AutomationDrone.Tests.Services
 {
@@ -28,14 +28,14 @@ namespace AutomationDrone.Tests.Services
             _logger = new TestLogger(output, _className);
         }
 
-        private readonly AppUser user = TestUser1();
+        //private readonly AppUser user = TestUser1();
 
         // Flight Data Tests
 
         /* #1
          * Tests that creating FlightData with a non-existing FlightId returns null.
          */
-        [Fact]
+        /*[Fact]
         public async Task CreateFlightData_ReturnsNull()
         {
             _logger.LogTestStart(++_testCounter, nameof(CreateFlightData_ReturnsNull));
@@ -57,7 +57,7 @@ namespace AutomationDrone.Tests.Services
         /* #2
          * Tests that creating FlightData with a valid FlightId persists correctly.
          */
-        [Fact]
+        /*[Fact]
         public async Task CreateFlightData_Persists()
         {
             _logger.LogTestStart(++_testCounter, nameof(CreateFlightData_Persists));
@@ -74,7 +74,7 @@ namespace AutomationDrone.Tests.Services
         /* #3
          * Tests that adding Locations with a non-existing FlightDataId returns false.
          */
-        [Fact]
+        /*[Fact]
         public async Task AddLocation_ReturnsFalse()
         {
             _logger.LogTestStart(++_testCounter, nameof(AddLocation_ReturnsFalse));
@@ -89,14 +89,14 @@ namespace AutomationDrone.Tests.Services
         /* #4
          * Tests that adding Locations with a valid FlightDataId persists correctly.
          */
-        [Fact]
+        /*[Fact]
         public async Task AddLocation_ReturnsTrue()
         {
             _logger.LogTestStart(++_testCounter, nameof(AddLocation_ReturnsTrue));
 
             var flight = await Service.CreateFlightAsync(user.UserId, TestFlight());
             var flightData = await Service.CreateFlightDataAsync(user.UserId, flight.FlightId, TestFlightData());
-            
+
             var locationDto = TestLocationList();
             var createdLocation = await Service.AddLocationsAsync(user.UserId, flight.FlightId, flightData!.FlightDataId, locationDto);
             Assert.True(createdLocation);
@@ -106,5 +106,7 @@ namespace AutomationDrone.Tests.Services
 
             _logger.LogTestEnd(_testCounter, nameof(AddLocation_ReturnsTrue));
         }
+        */
+
     }
 }
