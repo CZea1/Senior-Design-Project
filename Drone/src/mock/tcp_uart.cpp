@@ -58,7 +58,6 @@ void FakeUART::handle_recv() {
             for (ssize_t i = 0; i < size_read; i++) {
                 mock_push_serial_data(recv_buf[i]);
             }
-            std::cout << "[FakeUART] received " << std::to_string(size_read) << " bytes" << std::endl;
         } else if (size_read < 0 && errno != EWOULDBLOCK && errno != EAGAIN) {
             std::cerr << "[FakeUART] socket error: " << strerror(errno) << std::endl;
         } else {
@@ -83,7 +82,6 @@ void FakeUART::handle_flush() {
     if (res != size) {
         throw std::runtime_error("send mismatch, expected " + std::to_string(size) + " but actually sent " + std::to_string(res));
     }
-    std::cout << "[FakeUART] sent " << std::to_string(res) << " bytes" << std::endl;
 }
 
 #endif
