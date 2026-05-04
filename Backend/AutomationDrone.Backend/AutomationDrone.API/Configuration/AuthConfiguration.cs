@@ -19,7 +19,20 @@ namespace AutomationDrone.API.Configuration
                     ConfigureJwtBearerOptions(options, cognitoSettings);
                 });
 
-            services.AddAuthorization();
+            services.AddAuthorization(
+                options => {
+                    var requiredScope = configuration["AIService:RequiredScope"]!;
+                    options.AddPolicy("AIWorkerScope", policy => {
+                        policy.RequireAuthenticatedUser();
+                        policy.RequireAssertion(context => {
+                            var scope = context.User.FindFirst("scope").Value;
+                            if (string.IsNullOrWhiteSpace(scope)) return false;
+                            var scopes = scope.Split(" ", StringSplitOptions.RemoveEmptyEntries);
+                            return scopes.Contains(requiredScope, StringComparer.Ordinal);
+                        });
+                    });
+                }
+            );
 
             LogCognitoConfig(cognitoSettings);
 
@@ -75,9 +88,9 @@ namespace AutomationDrone.API.Configuration
 
             // Validate token_use claim
             var tokenUse = context.Principal?.FindFirst("token_use")?.Value;
-            if (tokenUse != "id")
+            if (tokenUse != "id" && tokenUse != "access")
             {
-                context.Fail("Token is not an ID token");
+                context.Fail("Token is not an ID or access token");
             }
 
             return Task.CompletedTask;

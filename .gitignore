@@ -9,6 +9,10 @@
 *.sw?
 *.env
 
+
+.key
+
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
@@ -689,7 +693,7 @@ appsettings.*.local.json
 # EF Core bundle
 *.efbundle
 
-# Azure publish helper folders 
+# Azure publish helper folders
 Properties/ServiceDependencies/
 Properties/ServiceReferences/
 

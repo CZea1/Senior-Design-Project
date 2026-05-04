@@ -165,11 +165,6 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                     b.Property<long>("FlightDataId")
                         .HasColumnType("bigint");
 
-                    b.Property<bool>("IsProcessed")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
 
@@ -180,6 +175,11 @@ namespace AutomationDrone.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
+
+                    b.Property<int>("ProcessStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("ProcessedImagePath")
                         .HasMaxLength(512)
