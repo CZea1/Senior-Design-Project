@@ -1,15 +1,17 @@
 namespace AutomationDrone.Core.DTOs;
 
+using AutomationDrone.Core.Models;
 
 public record IntersectionCreateDto(
-    double Latitude, 
+    double Latitude,
     double Longitude,
     DateTime Timestamp,
     double? AltitudeInMeters
     );
-    
+
 public record IntersectionUpdateDto(
     long IntersectionId,
-    string AnalysisResult,
-    DateTime ProcessedTimestamp
+    IntersectionProcessStatus Status,
+    string? AnalysisResult,
+    DateTime? ProcessedTimestamp
     );

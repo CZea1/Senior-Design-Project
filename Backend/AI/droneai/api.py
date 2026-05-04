@@ -1,105 +1,189 @@
 """
-This is currently a guess, none of these are implemented.
+How this actually works now:
 
-As it is now, this uses these models:
-    Image: image_id, url, results
-    QueuedTask: task_id, image_id, state(QUEUED, PENDING, FAILED)
-
-And the endpoints:
-    POST /image_queue_next
-        If there's no QUEUED task, returns null
-        If there is a QUEUED task, gets the oldest one
-         and sets its state to PENDING, then returns it in {"task": Task}
-    PUT /image_queue/{task_id}
-        Updates a task in the queue. The only stateful field is `state`.
-        If a task fails, this will be used to update it to FAILED, and we
-        can decide what to do with that later.
-    DELETE /image_queue/{task_id}
-        Deletes a task from the queue. This is used when a task is finished
-        successfully.
-    
-    GET /image/{image_id}
-        Gets an image.
-    PUT /image/{image_id}
-        Updates an image. The only stateful field is `results`, which is just
-        an unknown JSON object of AI results since we don't yet know what the
-        API will return. Eventually I assume we'll have another AIResults model
-        in the DB that'll be foreign keyed to the image and have the data in this
-        object.
-    GET /image_content/{image_id}
-        Gets the raw bytes of an image by its ID.
-        
-I assume these will need to change, so this is set up to be pretty easy to
-adjust later.
+- Send a GET to .../intersection_queue
+    - If 404, nothing to process, return
+- Send a DELETE to .../intersection_queue/<id>
+    - This tells it to take it off the queue so no other workers claim it
+    - If this returns False, another worker got to it quicker, return
+- Run the AI model, get back AnalysisResult
+    - If failed, set status to FAILED
+    - If successful, set status to COMPLETED, add analysis result, add processed image
+- Send a PUT to .../intersection/<id> with the result
 """
 
-import json
-from typing import Optional
-import httpx
 from __future__ import annotations
-from dataclasses import dataclass
-from dataclasses_json import dataclass_json, LetterCase
-from enum import Enum, auto
 
-class QueuedTaskState(Enum):
-    QUEUED = auto()
-    PENDING = auto()
-    FAILED = auto()
+import os
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Optional
 
+import aiofiles
+import httpx
+from dataclasses_json import LetterCase, config, dataclass_json
+
+from .ai import AnalysisResult
+from .images import get_mime
+
+# Converts timestamps between ISO8601 and epoch seconds
+TIMESTAMP_FIELD = config(
+    decoder=lambda s: datetime.fromisoformat(s).timestamp(),
+    encoder=lambda f: datetime.fromtimestamp(f, tz=timezone.utc).isoformat().replace("+00:00", "Z"),
+)
+OPTIONAL_TIMESTAMP_FIELD = config(
+    decoder=lambda s: datetime.fromisoformat(s).timestamp() if s is not None else None,
+    encoder=lambda f: datetime.fromtimestamp(f, tz=timezone.utc).isoformat().replace("+00:00", "Z") if f is not None else None,
+)
+
+
+class ProcessStatus(Enum):
+    """
+    This enum must match
+    Backend/AutomationDrone.Backend/AutomationDrone.Core/Models/Intersection.cs
+        -> IntersectionProcessStatus
+    """
+
+    PENDING = 0
+    PROCESSING = 1
+    COMPLETED = 2
+    FAILED = 3
+
+
+@dataclass_json(letter_case=LetterCase.CAMEL)  # pyright: ignore[reportArgumentType]
 @dataclass
-@dataclass_json(letter_case = LetterCase.CAMEL)
-class QueuedTaskWrapper:
+class Intersection:
     """
-    API result (assumed) for a queued task response, which is optional.
-    Indicates if there is a queued task available or not.
+    API representation of an intersection.
+    From:
+        Backend/AutomationDrone.Backend/AutomationDrone.Core/Models/Intersection.cs
     """
 
-    task: Optional[QueuedTask]
+    intersection_id: int
+    flight_data_id: int
+    user_id: str
+    latitude: float
+    longitude: float
+    original_image_path: str
+    process_status: ProcessStatus
 
+    timestamp: float = field(metadata=TIMESTAMP_FIELD)
+    processed_timestamp: Optional[float] = field(metadata=OPTIONAL_TIMESTAMP_FIELD)
+
+    processed_image_path: Optional[str] = None
+    analysis_result: Optional[str] = None
+    altitude_in_meters: Optional[float] = None
+
+
+@dataclass_json(letter_case=LetterCase.PASCAL)  # pyright: ignore[reportArgumentType]
 @dataclass
-@dataclass_json(letter_case = LetterCase.CAMEL)
-class QueuedTask:
+class IntersectionUpdateDTO:
     """
-    API representation of a queued image processing task.
-     We don't actually know what the endpoint will look like yet.
-     This is my best guess. Will change once we get something there
+    API request DTO for updating an intersection.
+    From:
+        Backend/AutomationDrone.Backend/AutomationDrone.Core/DTOs/IntersectionDtos.cs
     """
 
-    task_id: int
-    image_id: int
-    retry_count: int
-    state: QueuedTaskState
+    intersection_id: int
+    status: ProcessStatus
+    processed_timestamp: Optional[float] = field(metadata=OPTIONAL_TIMESTAMP_FIELD)
+    analysis_result: Optional[str] = None
 
+
+@dataclass_json(letter_case=LetterCase.CAMEL)  # pyright: ignore[reportArgumentType]
 @dataclass
-@dataclass_json(letter_case = LetterCase.CAMEL)
-class Image:
+class CachedAPIKey:
     """
-    API representation of an image. This is also a guess.
+    Used to cache API keys on the disk.
     """
 
-    image_id: int
-    results: dict[str, str]
+    key: Optional[str]
+    expires_after: Optional[float]
+
 
 class APIError(Exception):
     pass
+
 
 class APIClient:
     """
     An HTTP client that interacts with the API.
     """
 
-    def __init__(self, url: str, headers: dict[str, str] = {}) -> None:
+    def __init__(
+        self,
+        url: str,
+        cognito_endpoint: str,
+        client_id: str,
+        client_secret: str,
+        scope: str,
+    ) -> None:
         """
         Initialize a new client.
-        
+
         Params:
             url: Base URL to send requests to.
-            headers: Optional headers to apply to all requests.
+            client_id: Client ID for Cognito authentication.
+            client_secret: Client secret for Cognito authentication.
+            scope: Scope for Cognito authentication.
         """
         self._url = url.rstrip("/")
         self._client = httpx.AsyncClient()
-        for key, value in headers.items():
-            self._client.headers[key] = value
+
+        self._cognito_endpoint = cognito_endpoint
+        self._client_id = client_id
+        self._client_secret = client_secret
+        self._scope = scope
+
+        self._key_expiration: Optional[float] = None
+        self._key: Optional[str] = None
+
+    async def _attempt_load_key(self) -> None:
+        if os.path.exists(".key"):
+            async with aiofiles.open(".key", "r") as f:
+                cached = CachedAPIKey.from_json(await f.read())  # pyright: ignore[reportAttributeAccessIssue]
+            self._key_expiration = cached.expires_after
+            self._key = cached.key
+            print("loaded cached key")
+
+    async def _update_key(self) -> None:
+        """
+        Called before authenticated requests to check if the key is expired,
+        and if so, get a new one.
+        """
+        if self._key is None:
+            await self._attempt_load_key()
+        if self._key_expiration is None or time.time() > self._key_expiration - 10:
+            print("reauthenticating")
+            res = await self._client.post(
+                f"{self._cognito_endpoint}/oauth2/token",
+                data={
+                    "grant_type": "client_credentials",
+                    "client_id": self._client_id,
+                    "client_secret": self._client_secret,
+                    "scope": self._scope,
+                },
+            )
+            self._ensure_ok(res)
+            data = res.json()
+            self._key = data["access_token"]
+            self._key_expiration = time.time() + data["expires_in"]
+
+            async with aiofiles.open(".key", "w") as f:
+                await f.write(
+                    CachedAPIKey(
+                        key=self._key, expires_after=self._key_expiration
+                    ).to_json()  # pyright: ignore[reportAttributeAccessIssue]
+                )
+
+    async def _get_auth_headers(self) -> dict[str, str]:
+        """
+        Gets authentication headers, updating the key if necessary.
+        """
+        await self._update_key()
+        return {"Authorization": f"Bearer {self._key}"}
 
     async def close(self) -> None:
         """
@@ -107,114 +191,126 @@ class APIClient:
         """
         await self._client.aclose()
 
-    def set_header(self, key: str, value: str) -> None:
-        """
-        Applies a header to be used on all requests.
-        This will eventually be used for auth, hopefully.
-
-        Params:
-            key: Name of header
-            value: Value of header
-        """
-        self._client.headers[key] = value
-
-    async def next_queue(self) -> Optional[QueuedTask]:
+    async def next_queue(self) -> Optional[Intersection]:
         """
         Gets the next queued task available from the API.
-        The API is expected to flag the task as PROCESSING.
-        
+
         Returns:
             Next available task
         """
-        res = await self._client.post(
-            f"{self._url}/image_queue_next"
+        res = await self._client.get(
+            f"{self._url}/api/flights/intersection_queue",
+            headers=await self._get_auth_headers(),
         )
+        if res.status_code == 404:
+            return None
+        self._ensure_ok(res)
         data = self._get_content(res)
-        return QueuedTaskWrapper.from_json(data).task
-    
-    # The PUT endpoints in the spec typically only accept stateful fields,
-    # so we'll filter here
-    _PUT_QUEUE_FIELDS = ["state", "retry_count"]
-    async def put_queue(self, task: QueuedTask) -> dict[str, any]:
+        return Intersection.from_json(data)  # pyright: ignore[reportAttributeAccessIssue]
+
+    async def remove_from_queue(self, intersection: Intersection) -> bool:
         """
-        Uploads an updated QueuedTask to the API
+        Removes a task from the queue (marks it as processing).
+        The API can deny this if another worker picks up
+        the task before we do, so if that happens we should skip
+        over this task
 
         Params:
-            task: Task to update
+            intersection: Intersection to remove
 
         Returns:
-            JSON response
+            True if successful, False if another worker stole it
         """
-        res = await self._client.put(
-            f"{self._url}/image_queue/{task.task_id}",
-            content = json.dumps(
-                {x: y for x, y, in task.to_dict().items() if x in self._PUT_QUEUE_FIELDS}
-            )
-        )
-        return json.loads(self._get_content(res))
-    
-    async def delete_queue(self, task: QueuedTask) -> None:
-        """
-        Deletes a QueuedTask from the API (when processing is completed)
-        
-        Params:
-            task: Task to delete
-        """
+
         res = await self._client.delete(
-            f"{self._url}/image_queue/{task.task_id}"
+            f"{self._url}/api/flights/intersection_queue/{intersection.intersection_id}",
+            headers=await self._get_auth_headers(),
+        )
+        if res.status_code == 400:
+            return False
+        self._ensure_ok(res)
+        return True
+
+    async def complete_processing(
+        self, intersection: Intersection, result: AnalysisResult, processed_image: bytes
+    ) -> None:
+        """
+        Uploads a processed intersection to the API.
+
+        Params:
+            intersection: Intersection to update
+            result: AI processing results
+            processed_image: The processed image content
+        """
+        dto = IntersectionUpdateDTO(
+            intersection_id=intersection.intersection_id,
+            status=ProcessStatus.COMPLETED,
+            processed_timestamp=time.time(),
+            analysis_result=result.to_json(),  # pyright: ignore[reportAttributeAccessIssue]
+        )
+        res = await self._client.put(
+            f"{self._url}/api/flights/flightData/{intersection.flight_data_id}/intersections",
+            data={
+                "intersectionData": f"[{dto.to_json()}]"  # pyright: ignore[reportAttributeAccessIssue]
+            },
+            files=[
+                (
+                    "images",
+                    (
+                        "images",
+                        processed_image,
+                        get_mime(processed_image),
+                    ),
+                ),
+            ],
+            headers=await self._get_auth_headers(),
         )
         self._ensure_ok(res)
 
-    async def get_image(self, image_id: int) -> None:
+    async def fail_processing(self, intersection: Intersection) -> None:
         """
-        Gets an image.
-        
-        Params:
-            image_id: ID of the image
+        Tells the API we failed to process an intersection.
 
-        Returns: 
-            Image object
+        Params:
+            intersection: Intersection to update
         """
-        res = await self._client.get(
-            f"{self._url}/image/{image_id}"
+        dto = IntersectionUpdateDTO(
+            intersection_id=intersection.intersection_id,
+            status=ProcessStatus.FAILED,
+            processed_timestamp=None,
+            analysis_result=None,
         )
-        data = self._get_content(res)
-        return Image.from_json(data)
-    
-    _PUT_IMAGE_FIELDS = ["results"]
-    async def put_image(self, image: Image) -> dict[str, any]:
-        """
-        Updates an image
-        
-        Params:
-            image: Image to update
-
-        Returns:
-            JSON response
-        """
         res = await self._client.put(
-            f"{self._url}/image/{image.image_id}",
-            content = json.dumps(
-                {x: y for x, y, in image.to_dict().items() if x in self._PUT_IMAGE_FIELDS}
-            )
+            f"{self._url}/api/flights/flightData/{intersection.flight_data_id}/intersections",
+            data={
+                "intersectionData": f"[{dto.to_json()}]"  # pyright: ignore[reportAttributeAccessIssue]
+            },
+            files=[
+                (
+                    "images",
+                    ("images", "dummy image"),
+                ),
+            ],
+            headers=await self._get_auth_headers(),
         )
-        return json.loads(self._get_content(res))
-    
-    async def get_image_content(self, image: Image) -> bytes:
+        self._ensure_ok(res)
+
+    async def get_image_content(self, intersection: Intersection) -> bytes:
         """
         Gets the content of an image
-        
+
         Params:
-            image: Image to get content for
-            
+            intersection: Intersection to get content of
+
         Returns:
             Raw image bytes
         """
         res = await self._client.get(
-            f"{self._url}/image_content/{image.image_id}"
+            f"{self._url}/api/flights/intersection_queue/{intersection.intersection_id}",
+            headers=await self._get_auth_headers(),
         )
         return self._get_content(res)
-        
+
     def _ensure_ok(self, res: httpx.Response) -> None:
         """
         Internal helper for methods that return nothing that ensures that
@@ -232,5 +328,5 @@ class APIClient:
 
         if res.status_code < 200 or res.status_code > 299:
             raise APIError(f"received bad status code: {res.status_code}\n{body}")
-        
+
         return body

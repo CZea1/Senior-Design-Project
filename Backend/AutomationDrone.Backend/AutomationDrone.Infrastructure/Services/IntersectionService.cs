@@ -55,7 +55,7 @@ public class IntersectionService : IIntersectionService
 
             await _db.SaveChangesAsync(ct);
         }
-        
+
         await ForwardIntersectionProcessingAsync(flightDataId, ct);
         return true;
     }
@@ -69,22 +69,49 @@ public class IntersectionService : IIntersectionService
         for (int i = 0; i < intersectionUpdateDto.Count; i++)
         {
             var dto = intersectionUpdateDto[i];
-            
-            var imagePath = await SaveImageAsync(
-                Path.Combine(_baseImagePath, flightDataId.ToString(), dto.IntersectionId.ToString()),
-                "processed",
-                imageStreams[i],
-                fileNames[i]);
-            
+
             var intersection = await _db.Intersections.FirstOrDefaultAsync(i =>  i.IntersectionId == dto.IntersectionId, ct);
             if (intersection is null) return false;
-            
-            intersection.ProcessedImagePath = imagePath;
+
+            if (dto.Status == IntersectionProcessStatus.Completed) {
+                // The AI service can return the FAILED status things didn't work
+                // In that case, we won't have a real image stream.
+                //
+                // The way this is done would be weird in practice if the AI service
+                // uploaded more than one intersection at a time, which it won't.
+                // In that case, to make sure there are enough images for all the intersection
+                // data objects, we'd need to send a dummy image stream for each failed
+                // intersection so imageStreams doesn't read out of bounds
+                //
+                // We could keep a separate index for imageStreams so that we'd only send
+                // successful images as files, but I feel like that'd be more confusing since
+                // the lists won't match up
+
+                var imagePath = await SaveImageAsync(
+                    Path.Combine(_baseImagePath, flightDataId.ToString(), dto.IntersectionId.ToString()),
+                    "processed",
+                    imageStreams[i],
+                    fileNames[i]);
+                intersection.ProcessedImagePath = imagePath;
+            }
+
             intersection.AnalysisResult = dto.AnalysisResult;
             intersection.ProcessedTimestamp = dto.ProcessedTimestamp;
-            intersection.IsProcessed = true;
+            intersection.ProcessStatus = IntersectionProcessStatus.Completed;
         }
-        
+
+        await _db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    public async Task<bool> UpdateIntersectionStatusAsync(long intersectionId, IntersectionProcessStatus? requiredStatus, IntersectionProcessStatus status, CancellationToken ct = default)
+    {
+        var intersection = await _db.Intersections.FirstOrDefaultAsync(i => i.IntersectionId == intersectionId, ct);
+        if (intersection is null) return false;
+
+        if (requiredStatus is not null && intersection.ProcessStatus != requiredStatus) return false;
+
+        intersection.ProcessStatus = status;
         await _db.SaveChangesAsync(ct);
         return true;
     }
@@ -98,7 +125,7 @@ public class IntersectionService : IIntersectionService
             Console.WriteLine($"Flight  data with id {flightDataId} not found");
             return [];
         }
-        
+
         return await _db.Intersections
             .AsNoTracking()
             .Where(i => i.FlightDataId == flightDataId)
@@ -106,10 +133,28 @@ public class IntersectionService : IIntersectionService
             .ToListAsync(ct);
     }
 
-    public async Task<Stream?> GetIntersectionImageAsync(string userId, long intersectionId, bool processed, CancellationToken ct = default)
+    public async Task<Intersection?> GetNextPendingIntersectionAsync(CancellationToken ct = default)
+    {
+        return await _db.Intersections
+            .AsNoTracking()
+            .Where(i => i.ProcessStatus == IntersectionProcessStatus.Pending)
+            .OrderBy(i => i.IntersectionId)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<Stream?> GetIntersectionImageAsync(long intersectionId, bool processed, CancellationToken ct = default)
     {
         var intersection = await _db.Intersections.FirstOrDefaultAsync(i => i.IntersectionId == intersectionId, ct);
-        if (intersection is null) return null; 
+        if (intersection is null) return null;
+
+        var path = processed ? intersection.ProcessedImagePath : intersection.OriginalImagePath;
+        return path is null ? null : GetIntersectionImage(path);
+    }
+
+    public async Task<Stream?> GetIntersectionImageAsync(string userId, long intersectionId, bool processed, CancellationToken ct = default)
+    {
+        var intersection = await _db.Intersections.FirstOrDefaultAsync(i => i.IntersectionId == intersectionId && i.UserId == userId, ct);
+        if (intersection is null) return null;
 
         var path = processed ? intersection.ProcessedImagePath : intersection.OriginalImagePath;
         return path is null ? null : GetIntersectionImage(path);
@@ -118,12 +163,12 @@ public class IntersectionService : IIntersectionService
     public async Task ForwardIntersectionProcessingAsync(long flightDataId, CancellationToken ct = default)
     {
         Console.WriteLine("Forward images to AI service placeholder.");
-        
+
         var flightData = await _db.FlightData
             .AsNoTracking()
             .Include(fd => fd.Intersections)
             .FirstOrDefaultAsync(fd => fd.FlightDataId == flightDataId, ct);
-        
+
         var intersections = flightData!.Intersections;
 
         foreach (var intersection in intersections)
@@ -132,7 +177,7 @@ public class IntersectionService : IIntersectionService
             Console.WriteLine($"Sending raw image for intersection {intersection.IntersectionId}");
             Console.WriteLine($"Sent image path: {imagePath}");
         }
-        
+
         Console.WriteLine("Completed image transfer/path sending.");
     }
 }

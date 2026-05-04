@@ -7,7 +7,7 @@ namespace AutomationDrone.Infrastructure.Data
     public class DroneDbContext : DbContext
     {
         public DroneDbContext(DbContextOptions<DroneDbContext> options) : base(options) { }
-            
+
             public DbSet<AppUser> AppUsers { get; set; }
             public DbSet<Flight> Flights { get; set; }
             public DbSet<FlightData> FlightData { get; set; }
@@ -22,22 +22,22 @@ namespace AutomationDrone.Infrastructure.Data
             appUser.HasKey(u => u.UserId);
             appUser.Property(u => u.UserId).HasMaxLength(128);
             appUser.Property(u => u.FlightCount).HasColumnType("integer");
-            
+
             //*** Field Table ***//
             // JSON field configuration
             var jsonOptions = new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase
             };
-            
+
             var field = modelBuilder.Entity<Field>();
             field.HasKey(f => f.FieldId);
             field.Property(f => f.FieldId).ValueGeneratedOnAdd();
-            
+
             field.Property(f => f.UserId).IsRequired().HasMaxLength(128);
-            
+
             field.Property(f => f.FieldName).IsRequired().HasMaxLength(256);
-            
+
             field.Property(f => f.ImagePath).IsRequired().HasMaxLength(512);
 
             field.Property(f => f.FieldBoundaries)
@@ -45,7 +45,7 @@ namespace AutomationDrone.Infrastructure.Data
                     v => JsonSerializer.Serialize(v, jsonOptions),
                     v => JsonSerializer.Deserialize<List<Coordinate>>(v, jsonOptions) ?? new List<Coordinate>())
                 .HasColumnType("jsonb");
-            
+
             field.Property(f => f.FieldIntersections)
                 .HasConversion(
                     v => JsonSerializer.Serialize(v, jsonOptions),
@@ -56,7 +56,7 @@ namespace AutomationDrone.Infrastructure.Data
                 .WithOne(f => f.Field)
                 .HasForeignKey(f => f.FieldId)
                 .OnDelete(DeleteBehavior.Cascade);
-            
+
             field.HasIndex(f => f.UserId);                                              // Index UserId in Field table
 
 
@@ -66,13 +66,13 @@ namespace AutomationDrone.Infrastructure.Data
             flight.Property(f => f.FlightId).ValueGeneratedOnAdd();
 
             flight.Property(f => f.FieldId).IsRequired();
-            
+
             flight.Property(f => f.FlightDateAndTime).HasColumnType("timestamptz");
 
             flight.Property(f => f.FlightName).HasMaxLength(256);
-            
+
             flight.Property(f => f.IsAnalyzed).HasDefaultValue(false);
-            
+
             flight.Property(f => f.UserId).IsRequired();
 
             // Indexes: Flight table
@@ -94,19 +94,19 @@ namespace AutomationDrone.Infrastructure.Data
                       .HasForeignKey<FlightData>(fd => fd.FlightId)
                       .OnDelete(DeleteBehavior.Cascade)
                       .IsRequired();
-            
+
             flightData.Property(fd => fd.UserId).IsRequired();
 
             // Indexes
             flightData.HasIndex(fd => fd.UserId);                                 // Index UserId in FlightData table
-            flightData.HasIndex(fd => fd.FlightId);                               // Index FlightId in FlightData 
-            
+            flightData.HasIndex(fd => fd.FlightId);                               // Index FlightId in FlightData
+
 
             //*** Intersection table ***//
             var intersection = modelBuilder.Entity<Intersection>();
             intersection.HasKey(i => i.IntersectionId);
             intersection.Property(i => i.IntersectionId).ValueGeneratedOnAdd();
-            
+
             intersection.Property(i => i.UserId).IsRequired();
 
             intersection.Property(i => i.Latitude).HasColumnType("double precision");
@@ -123,13 +123,13 @@ namespace AutomationDrone.Infrastructure.Data
             intersection.Property(i => i.OriginalImagePath)
                 .IsRequired()
                 .HasMaxLength(512);
-            
-            intersection.Property(i => i.IsProcessed)
-                .HasDefaultValue(false);
+
+            intersection.Property(i => i.ProcessStatus)
+                .HasDefaultValue(IntersectionProcessStatus.Pending);
 
             intersection.Property(i => i.ProcessedImagePath)
                 .HasMaxLength(512);
-            
+
             intersection.Property(i => i.ProcessedTimestamp)
                 .HasColumnType("timestamptz");
 
