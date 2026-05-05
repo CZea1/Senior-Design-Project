@@ -5,10 +5,14 @@ import {
   Drive,
   FlightConfig,
   GlobalConfig,
+  LogType,
 } from "../functions/data.ts";
 import { ErrorBox } from "../elements/ErrorBox.tsx";
 import { EditField, ToggleField } from "../elements/EditField.tsx";
 import "../css/pages/DataTransfer.css";
+import api from "../functions/APIRequests";
+import FieldsShowAndSchedule from "../FieldsShowAndSchedule.tsx";
+import { FieldObject } from "../types/FieldObject.ts";
 
 
 const DataManagerContext = createContext<DataManager | null>(null);
@@ -41,19 +45,31 @@ enum Mode {
   ReadyToFly,
 }
 
+type FlightInfo = {
+  id: number,
+  duration: number,
+  images: number,
+};
+
 export function DataTransfer() {
   const navigate = useNavigate();
   const dataManager = useDataManager();
   const [mode, setMode] = useState<Mode>(Mode.SelectingDrive);
   const [drives, setDrives] = useState<Drive[]>([]);
   const [drive, setDrive] = useState<Drive | null>(null);
-
+  const [inProgress, setInProgress] = useState<boolean>(false);
+  const [fields, setFields] = useState<FieldObject[]>([]);
+  const [selectedField, setSelectedField] = useState<number | null>(null);
+  
   const [globalConfig, setGlobalConfig] = useState<GlobalConfig | null>(null);
   const [configuredFlightIds, setConfiguredFlightIds] = useState<
     number[] | null
   >(null);
   const [logDownloadStatus, setLogDownloadStatus] = useState<string | null>(
     null
+  );
+  const [logsToUpload, setLogsToUpload] = useState<FlightInfo[]>(
+    []
   );
   const [logsDownloaded, setLogsDownloaded] = useState<boolean>(false);
   const [flightConfig, setFlightConfig] = useState<FlightConfig | null>(null);
@@ -139,19 +155,109 @@ export function DataTransfer() {
     }
     setConfiguredFlightIds(await dataManager.listConfiguredFlights());
     setMode(Mode.DownloadingLogs);
-    let overallLogs = "";
     const completedFlightIds = await dataManager.listCompletedFlights();
+    const flightInfos: FlightInfo[] = [];
     for (const flightId of completedFlightIds) {
       setLogDownloadStatus(`Downloading ${flightId}...`);
       const logs = await dataManager.getLogs(flightId);
-      overallLogs += `Flight ${flightId}:\n`;
+      let images = 0;
+      let lastTime = 0;
       for (const log of logs) {
-        overallLogs += "  " + JSON.stringify(log) + "\n";
+        lastTime = log.time;
+        if (log.type == LogType.IMAGE_CAPTURED) {
+          images++;
+        }
       }
+      flightInfos.push({
+        id: flightId,
+        images: images,
+        duration: lastTime,
+      });
     }
-    setLogDownloadStatus(overallLogs);
+    setFields(await api.GET_Fields());
+    setLogsToUpload(flightInfos);
     setLogsDownloaded(true);
   };
+
+  const uploadAll = async () => {
+    if (!globalConfig) return;
+    setInProgress(true);
+    const completedFlightIds = await dataManager.listCompletedFlights();
+    for (const flightId of completedFlightIds) {
+      setLogDownloadStatus(`Uploading flight ${flightId}...`);
+      const logs = await dataManager.getLogs(flightId);
+      for (const log of logs) {
+        if (log.type == LogType.IMAGE_CAPTURED) {
+          const location = {
+            intersectionId: 0, // API does not ask for this
+            flightDataId: 0, // API does not ask for this
+            timestamp: log.time.toString(),
+            latitude: log.drone_status!.location.latitude!,
+            longitude: log.drone_status!.location.longitude!,
+            altitudeInMeters: log.drone_status!.location.altitude!
+          }
+
+          const imageBytes = await dataManager.imageBytesFor(flightId, log.image_captured!.id);
+          const imageByteArray = Uint8Array.from(imageBytes);
+          const imageBlob = new Blob([imageByteArray], { type: 'image/jpeg' });
+          const imagePath = dataManager.imagePathFor(flightId, log.image_captured!.id);
+          const originalFileName = imagePath.split(/[\\/]/).pop()!;
+          const imageFile = new File([imageBlob], originalFileName, { type: 'image/jpg' });
+          
+          await api.POST_CreateNewIntersectionWithImages(flightId, [location], [imageFile]);
+        }
+      }
+    }
+    setLogDownloadStatus("Uploaded flights!");
+    window.setTimeout(() => {
+      setInProgress(false);
+      setMode(Mode.DroneConfig);
+    }, 3000);
+  };
+
+  const fly = async (fieldId: number | null) => {
+    if (!fieldId) {
+      console.log("no fieldId");
+      return;
+    }
+    let field: FieldObject | null = null;
+    for (const targetField of fields) {
+      if (targetField.fieldId === fieldId) {
+        field = targetField;
+        break;
+      }
+    }
+    if (!field) {
+      console.log("no field");
+      return;
+    }
+    const waypoints = [];
+    const fieldObj = await api.GET_FieldById(fieldId);
+    console.log(fieldObj);
+    for (const waypoint of fieldObj.fieldIntersections) {
+      waypoints.push({
+        latitude: waypoint.latitude,
+        longitude: waypoint.longitude,
+        altitude: 0
+      });
+    }
+    const flight = await api.POST_CreateNewFlight(
+      fieldId,
+      {
+        flightDateAndTime: new Date().toISOString(),
+      }
+    )
+    const newFlightConfig = {
+      flight_id: flight.flightId,
+      waypoints: waypoints,
+      home: waypoints[0],
+      night: false
+    };
+    setFlightConfig(newFlightConfig);
+    console.log(newFlightConfig);
+    setConfiguredFlightIds(await dataManager.listConfiguredFlights());
+    setMode(Mode.FlightConfig);
+  }
 
   return (
     <>
@@ -190,22 +296,40 @@ export function DataTransfer() {
       ) : null}
       {mode === Mode.DownloadingLogs ? (
         <>
-          <h2>{logsDownloaded ? "Flights downloaded!" : "Downloading flights..."}</h2>
+          <h2>Upload flights</h2>
+          <p>{!logsDownloaded && "Reading flights..."}</p>
           <p>
-            Normally we'd upload these to the API, which would take a while, but that doesn't exist yet.
-            This also doesn't deal with images since that isn't implemented in the pilot software.
+            {logsDownloaded && logsToUpload.length > 0 ? "You have some flights available to upload. Upload them below, or skip this time." : "Up to date! No flights to upload."}
           </p>
-          <p>For now, here's the raw JSON of each flight log:</p>
-          <pre style={{ textAlign: "left" }}>{logDownloadStatus}</pre>
-          <button disabled={!logsDownloaded} onClick={() => navigate("/")}>
+          <div className="driveList">
+            {logsToUpload.map((flightInfo) => (
+              <div className="driveItem" key={flightInfo.id}>
+                <h3>
+                  Flight {flightInfo.id}
+                </h3>
+                <p>{flightInfo.duration} seconds, {flightInfo.images} images</p>
+              </div>
+            ))}
+          </div>
+          <hr />
+          <p>
+            {inProgress && logDownloadStatus}
+          </p>
+          <button disabled={!logsDownloaded || inProgress} onClick={() => navigate("/")}>
             Home
           </button>
           <button
             style={{ backgroundColor: "darkgreen", color: "white" }}
-            disabled={!logsDownloaded}
+            disabled={!logsDownloaded || inProgress}
+            onClick={uploadAll}
+          >
+            Upload
+          </button>
+          <button
+            disabled={!logsDownloaded || inProgress}
             onClick={() => setMode(Mode.DroneConfig)}
           >
-            Fly
+            Skip
           </button>
         </>
       ) : null}
@@ -214,14 +338,6 @@ export function DataTransfer() {
           {globalConfig != null && (
             <>
               <h2>Flight settings</h2>
-              <p>The user-friendly flow here will eventually be to list the user's
-                available flights from the API, then let them select one, view the
-                details, then adjust drone settings and send it to the drone.
-              </p>
-              <p>
-                We don't seem to have authentication working so this is all manual
-                for now. Won't take much to fix that later though.
-              </p>
               <EditField
                 key="next"
                 label="Next flight"
@@ -241,44 +357,8 @@ export function DataTransfer() {
                 changeCallback={saveSamples}
               />
               <hr />
-              <h2>Flights</h2>
-              <p>We'll have nice API names for these that the user can set,
-                but the drone never gets those (it only needs the flight ID),
-                so that's all we're showing now.
-              </p>
-              <div className="flightList">
-                {configuredFlightIds && configuredFlightIds.length > 0 ? (
-                  configuredFlightIds.map((flightId) => (
-                    <div className="flightItem" key={flightId}>
-                      <h3>Unnamed Flight</h3>
-                      <pre>{flightId}</pre>
-                      <button
-                        onClick={async () => {
-                          const config = await dataManager.getFlightConfig(
-                            flightId,
-                          );
-                          setFlightConfig(config);
-                          setMode(Mode.FlightConfig);
-                        }}
-                      >
-                        Select
-                      </button>
-                    </div>
-                  ))
-                ) : (
-                  <p>No configured flights found on the drive.</p>
-                )}
-                <button onClick={async () => {
-                  setFlightConfig({
-                    flight_id: Math.floor(Date.now() * 1e6),
-                    waypoints: [],
-                    home: { latitude: 0, longitude: 0, altitude: 0 },
-                    night: false
-                  });
-                  setConfiguredFlightIds(await dataManager.listConfiguredFlights());
-                  setMode(Mode.FlightConfig);
-                }}>New</button>
-              </div>
+              <h2>Select Next Flight</h2>
+              <FieldsShowAndSchedule onSelectedFieldIdChange={fly} />
             </>
           )}
         </>
@@ -301,7 +381,7 @@ export function DataTransfer() {
           <EditField
             key="homeLat"
             label="Home Latitude"
-            value={flightConfig?.home.latitude.toString()!}
+            value={flightConfig!.home.latitude.toString()!}
             changeCallback={newVal => {
               const lat = parseFloat(newVal);
               if (isNaN(lat)) return;
@@ -317,7 +397,7 @@ export function DataTransfer() {
           <EditField
             key="homeLong"
             label="Home Longitude"
-            value={flightConfig?.home.longitude.toString()!}
+            value={flightConfig!.home.longitude.toString()!}
             changeCallback={newVal => {
               const long = parseFloat(newVal);
               if (isNaN(long)) return;
@@ -333,7 +413,7 @@ export function DataTransfer() {
           <EditField
             key="homeAlt"
             label="Home Altitude (m)"
-            value={flightConfig?.home.altitude.toString()!}
+            value={flightConfig!.home.altitude.toString()!}
             changeCallback={newVal => {
               const alt = parseFloat(newVal);
               if (isNaN(alt)) return;

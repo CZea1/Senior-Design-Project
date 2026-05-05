@@ -14,7 +14,7 @@ div.editField code {
     text-decoration: underline;
     color: white;
     padding: 4px 8px;
-    width: 120px;
+    width: 180px;
     box-sizing: border-box;
 }
 
@@ -24,7 +24,7 @@ div.editField input {
     border: 1px solid black;
     text-decoration: underline;
     color: white;
-    width: 120px;
+    width: 180px;
     font-family: monospace;
     text-align: center;
     padding: 4px 8px;
@@ -38,7 +38,7 @@ div.editField button {
     border: 1px solid black;
     text-decoration: underline;
     color: white;
-    width: 120px;
+    width: 180px;
     font-family: monospace;
     text-align: center;
     padding: 4px 8px;

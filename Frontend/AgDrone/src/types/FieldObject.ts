@@ -4,11 +4,11 @@ export type FieldObject = {
     fieldId: number;
     fieldName: string;
     fieldBoundaries: {
-        Longitude: number;
-        Latitude: number;
+      longitude: number;
+      latitude: number;
     }[]
     fieldIntersections: {
-        Longitude: number;
-        Latitude: number;
+      longitude: number;
+      latitude: number;
     }[]
 }
