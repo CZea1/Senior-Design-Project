@@ -9,9 +9,7 @@
 *.sw?
 *.env
 
-
 .key
-
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs

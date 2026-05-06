@@ -13,7 +13,6 @@
 #include <string>
 #include <vector>
 #include <optional>
-#include <cstdint>
 #include <nlohmann/json.hpp>
 
 
@@ -138,11 +137,11 @@ void from_json(const nlohmann::json &j, ResumeLog &log);
 struct Log {
     LogType type;
     float time;
-    std::optional<DroneStatusLog> drone_status;
-    std::optional<WaypointReachedLog> waypoint_reached;
-    std::optional<ImageCapturedLog> image_captured;
-    std::optional<PauseLog> pause;
-    std::optional<ResumeLog> resume;
+    std::optional<DroneStatusLog> drone_status = std::nullopt;
+    std::optional<WaypointReachedLog> waypoint_reached = std::nullopt;
+    std::optional<ImageCapturedLog> image_captured = std::nullopt;
+    std::optional<PauseLog> pause = std::nullopt;
+    std::optional<ResumeLog> resume = std::nullopt;
 };
 void to_json(nlohmann::json &j, const Log &log);
 void from_json(const nlohmann::json &j, Log &log);

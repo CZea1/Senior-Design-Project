@@ -1,0 +1,31 @@
+{
+  "flight_id": 1,
+  "waypoints": [
+    {
+      "latitude": 47.45439,
+      "longitude": -122.31842,
+      "altitude": 300
+    },
+    {
+      "latitude": 47.45439,
+      "longitude": -122.30513,
+      "altitude": 300
+    },
+    {
+      "latitude": 47.44538,
+      "longitude": -122.30513,
+      "altitude": 300
+    },
+    {
+      "latitude": 47.44538,
+      "longitude": -122.31842,
+      "altitude": 300
+    }
+  ],
+  "home": {
+    "latitude": 47.46634,
+    "longitude": -122.308,
+    "altitude": 150
+  },
+  "night": false
+}

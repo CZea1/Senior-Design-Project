@@ -4,11 +4,15 @@
  */
 
 #include "msp.hpp"
+#include "logger.hpp"
 
 #include <cerrno>
 #include <cstdint>
 #include <stdexcept>
 #include <cstring>
+#include <ranges>
+#include <format>
+#include <string>
 
 #ifdef HAS_WIRINGPI
 #include <wiringPi.h>
@@ -119,10 +123,29 @@ void MSPMessage::send(int fd) {
         crc = calc_crc(crc, message[i]);
     }
     message[8 + payload_size] = crc;
+
+    // std::stringstream ss;
+    // ss << "sending message: ";
+    // for (uint16_t i = 0; i < 9 + payload_size; i++) {
+    //     ss << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(message[i]) << " ";
+    // }
+    // Logger::info("MSP", ss.str());
+
     // blast it
     for (uint16_t i = 0; i < 9 + payload_size; i++) {
         serialPutchar(fd, message[i]);
-        if (errno != 0) MSP_MSG_FAIL("serial communication error" + std::string(strerror(errno)));
+        if (errno != 0) MSP_MSG_FAIL("serial communication error " + std::string(strerror(errno)));
     }
     serialFlush(fd);
+}
+
+
+void MSPMessage::log_payload() {
+    // what is this language
+    auto hex_string = std::views::counted(payload, payload_size)
+        | std::views::transform([](auto b) { return std::format("{:02X}", static_cast<unsigned char>(b)); })
+        | std::views::join_with(' ')
+        | std::ranges::to<std::string>();
+    Logger::info("msp", "type=" + std::to_string(type) + " func=" + std::to_string(function) + " payload_size=" + std::to_string(payload_size));
+    Logger::info("msp", hex_string);
 }

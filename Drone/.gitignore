@@ -15,3 +15,5 @@ build-pi
 rpi-image-gen
 image/pilot
 image/libpilot_lib.a
+
+data/out

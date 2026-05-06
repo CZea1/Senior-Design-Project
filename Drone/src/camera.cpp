@@ -1,39 +1,18 @@
 #ifdef HAS_LIBCAMERA
 #include "camera.hpp"
+#include "logger.hpp"
 
-#include <iomanip>
-#include <iostream>
-#include <memory>
-#include <thread>
 #include <cstring>
-#include <format>
+#include <stdexcept>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <format>
 #include <sys/mman.h>
-#include <image.hpp>
-
-#define WIDTH 2560
-#define HEIGHT 1440
-#define Y_STRIDE WIDTH
-#define U_STRIDE (WIDTH/2)
-#define V_STRIDE (WIDTH/2)
-
-#define Y_P 0
-#define U_P 1
-#define V_P 2
 
 #include <libcamera/libcamera.h>
 
-using namespace libcamera;
-using namespace std::chrono_literals;
-
-// Global shared pointer varaible for callbacks 
-static std::shared_ptr<Camera> camera;
-// Global int variable for image number cuz im dumb and dont know what shared pointers are
-static int image_num;
-
 // Write image data to disk
-static void writeData(const FrameBuffer *buffer) 
+void Camera::write_data(const libcamera::FrameBuffer *buffer) 
 {
     // Obtain pixel data from memory, color space is YUV 4:2:0
     int pfd;
@@ -46,87 +25,79 @@ static void writeData(const FrameBuffer *buffer)
 
     // Get dmabuf file descriptors to map the plane memory and access its contents
     // Plane 0 is Y, 1 is U, and 2 is V
-    for (const FrameBuffer::Plane &plane : buffer->planes())
+    for (const libcamera::FrameBuffer::Plane &plane : buffer->planes())
     {
         // Retreive the static plane descriptors
         pfd = plane.fd.get();
-        if (pfd == -1)
-            std::cerr << "failed to retreive plane file descriptor" << std::endl;
+        if (pfd == -1) {
+            throw std::runtime_error("failed to retreive plane file descriptor");
+        }
 
         // To obtain the file size
         if (fstat(pfd, &sb) == -1)
-            perror("fstst");
-
-        std::cout << "plane offset: " << plane.offset << std::endl;
+            throw std::runtime_error("fstat failed: " + std::string(strerror(errno)));
 
         planes[plane_num] = (char *) mmap(nullptr, plane.length, PROT_READ, MAP_SHARED, pfd, plane.offset);
         if (planes[plane_num] == MAP_FAILED)
-            perror("mmap");
+            throw std::runtime_error("mmap failed: " + std::string(strerror(errno)));
         plane_lengths[plane_num] = plane.length;
         plane_num++;
     }
-    image_num++;
-    path = std::format("/data/image{}.jpg", image_num);
+    int my_id = image_num++;
+    path = std::format("{}/{}.jpg", base_path, my_id);
     writer.write(WIDTH, HEIGHT, planes[Y_P], Y_STRIDE, planes[U_P], U_STRIDE, planes[V_P], V_STRIDE, path);
     for (int i = 0; i < 3; i++) {
         munmap(planes[i], plane_lengths[i]);
     }
+    Logger::info("camera", "wrote image to " + path);
+    if (write_callback.has_value()) write_callback.value()(my_id);
+    Logger::info("camera", "completed callback for ID " + std::to_string(my_id));
 }
 
 // Event handling and callbacks
-static void requestComplete(Request *request)
+void Camera::request_complete(libcamera::Request *request)
 {
     // Avoid processing invalid data, for the enum there is 
-    if (request->status() == Request::RequestCancelled) return;
+    if (request->status() == libcamera::Request::RequestCancelled) return;
 
     // If request is good, create a map of frame buffer instances associated with the stream 
     // Iterating through the map inspects each completed buffer in the request and access metadata
-    const std::map<const Stream *, FrameBuffer *> &buffers = request->buffers();
+    const std::map<const libcamera::Stream *, libcamera::FrameBuffer *> &buffers = request->buffers();
 
     // Get the metadata from each buffer which has capture status, timestamp, and bytes 
     for (auto bufferPair : buffers) {
-        FrameBuffer *buffer = bufferPair.second;
-        const FrameMetadata &metadata = buffer->metadata();
-        writeData(buffer);
-        
-        // Print the frame sequence number with the bytes 
-        std::cout << " seq: " << std::setw(6) << std::setfill('0') << metadata.sequence << " bytesread: ";
+        libcamera::FrameBuffer *buffer = bufferPair.second;
+        const libcamera::FrameMetadata &metadata = buffer->metadata();
+        write_data(buffer);
 
-        unsigned int nplane = 0;
-        for (const FrameMetadata::Plane &plane : metadata.planes())
+        unsigned int bytesused = 0;
+        for (const libcamera::FrameMetadata::Plane &plane : metadata.planes())
         {
-            std::cout << plane.bytesused;
-            if (++nplane < metadata.planes().size()) std::cout << "/";
+            bytesused += plane.bytesused;
         }
-
-        std::cout << std::endl;
         
+        Logger::info("camera", "seq: " + std::to_string(metadata.sequence) + " bytesread: " + std::to_string(bytesused));
     }
 
     // Can now reuse and requeue again  
-    request->reuse(Request::ReuseBuffers);
-    camera->queueRequest(request);
-
+    request->reuse(libcamera::Request::ReuseBuffers);
+    request_ready_count++;
+    if (request_ready_count == requests.size())
+        Logger::info("camera", "ready for another request");
 }
 
-int camera_init()
+void Camera::init()
 {
     // Code to follow
     // Create the camera manager which is a pointer that needs to be released before it is deleted 
-    std::unique_ptr<CameraManager> cm = std::make_unique<CameraManager>();
+    cm = std::make_unique<libcamera::CameraManager>();
     cm->start();
-
-    // Iterate the available cameras in the system 
-    for (auto const &camera : cm->cameras())
-        std::cout << camera->id() << std::endl;
 
     // Detect the available cameras and obtain the first one detected
     // They are accessible by index 
     auto cameras = cm->cameras();
     if (cameras.empty()) {
-        std::cout << "No cameras were identified on the system." << std::endl;
-        cm->stop();
-        return EXIT_FAILURE;
+        throw std::runtime_error("no cameras connected");
     }
 
     std::string cameraId = cameras[0]->id();
@@ -141,77 +112,67 @@ int camera_init()
     // Lock the camera for the application 
     camera->acquire();
 
-
     // Configure da camera 
     // There are different enumerations for StreamRole, Raw, StillImage, VideoRecording, ViewFinder
-    std::unique_ptr<CameraConfiguration> config = camera->generateConfiguration( { StreamRole::StillCapture } );
-
+    std::unique_ptr<libcamera::CameraConfiguration> config = camera->generateConfiguration( { libcamera::StreamRole::StillCapture } );
+        
     // The generated camera configuration has a stream configuration for each role, the size
     // and format is adjusted for each instance.
-    StreamConfiguration &streamConfig = config->at(0);
-    std::cout << "Default viewfinder configuration is: " << streamConfig.toString() << std::endl;
+    libcamera::StreamConfiguration &streamConfig = config->at(0);
+    Logger::info("camera", "default viewfinder configuration is: " + streamConfig.toString());
 
     // Change configuration, if any changes are made, camera must validate before changing 
     // If the configuration can not be supported, the closest values are selected
     // This was CAMDEN RESOLUTION ! May want to adjust resolution ? 4056 x 3040
-    streamConfig.size.width = 2560;
-    streamConfig.size.height = 1440;
+    streamConfig.size.width = WIDTH;
+    streamConfig.size.height = HEIGHT;
 
     // Will return the adjusted config if not accepted or fail with invalid 
     config->validate();
-    std::cout << "Validated viewfinder configuration is: " << streamConfig.toString() << std::endl;
+    Logger::info("camera", "validated viewfinder configuration is: " + streamConfig.toString());
 
     // Configure the camera
     camera->configure(config.get());
 
-
     // Allocate FrameBuffers
     // You can just manually allocate memory but this seems kinda nice so I'm using it 
-    FrameBufferAllocator *allocator = new FrameBufferAllocator(camera);
+    allocator = new libcamera::FrameBufferAllocator(camera);
 
-    // for (StreamConfiguration &cfg : *config) {
-        int ret = allocator->allocate(streamConfig.stream());
-        if (ret < 0) {
-            std::cerr << "Can't allocate buffers" << std::endl;
-            return -ENOMEM;
-        }
+    int ret = allocator->allocate(streamConfig.stream());
+    if (ret < 0) {
+        throw std::runtime_error("can't allocate buffers");
+    }
 
-        size_t allocated = allocator->buffers(streamConfig.stream()).size();
-        std::cout << "Allocated " << allocated << " buffers for stream" << std::endl;
-    // }
-
+    size_t allocated = allocator->buffers(streamConfig.stream()).size();
+    Logger::info("camera", "allocated " + std::to_string(allocated) + " buffers for stream");
 
     // Frame Capture 
     // You need the associated stream from the camera to the frame buffer then create a 
     // vector for requests for each frame to the camera 
-    Stream *stream = streamConfig.stream();
-    const std::vector<std::unique_ptr<FrameBuffer>> &buffers = allocator->buffers(stream);
-    std::vector<std::unique_ptr<Request>> requests;
+    stream = streamConfig.stream();
 
     // Fill the request vector by creating request amount from camera and associate each with a buffer 
-    for (unsigned int i = 0; i < buffers.size(); ++i) {
-        std::unique_ptr<Request> request = camera->createRequest();
+    for (auto &buffer : allocator->buffers(stream)) {
+        std::unique_ptr<libcamera::Request> request = camera->createRequest();
         if (!request)
         {
-            std::cerr << "Can't create request" << std::endl;
-            return -ENOMEM;
+            std::runtime_error("can't create request");
         }
 
-        const std::unique_ptr<FrameBuffer> &buffer = buffers[i];
         int ret = request->addBuffer(stream, buffer.get());
         if (ret < 0)
         {
-            std::cerr << "Can't set buffer for request" << std::endl;
-            return ret;
+            throw std::runtime_error("can't set buffer for request");
         }
 
         requests.push_back(std::move(request));
     }
+    Logger::info("camera", "created " + std::to_string(requests.size()) + " requests");
 
     // Camera emits the requestCompleted signal, for all the buffers that the request 
     // contains is done. Order is always same as queued in. Slot function is created to 
     // handle the signal 
-    camera->requestCompleted.connect(requestComplete);
+    camera->requestCompleted.connect(this, &Camera::request_complete);
 
     // Request queueing
     // Start the camera and queue requests to be processed !
@@ -219,30 +180,56 @@ int camera_init()
     libcamera::ControlList controls;
     // May have to adjust exposure time later cuz' outside has a big sun
     controls.set(libcamera::controls::ExposureTimeMode, libcamera::controls::ExposureTimeModeManual);
-    controls.set(libcamera::controls::ExposureTime, 33000);
+    controls.set(libcamera::controls::ExposureTime, CAM_EXPOSURE_TIME);
     camera->start(&controls);
-    for (std::unique_ptr<Request> &request : requests)
-        camera->queueRequest(request.get());
+    request_ready_count = requests.size();
+    
+    // Comment below is outdated (I think), but I'm keeping it in case it's not
+    // Before, this was called from the main thread, so we had to sleep to keep
+    // the program alive until the camera took its pictures. That's no longer the
+    // case, and the main thread stays alive as long as we're in the flight loop,
+    // so we no longer have to do anything here.
 
     // There is another thread created on start so that it decouples from main  
     // We only need to respond to the signals generated, create an event loop so that 
     // it will start capturing when the user wants to take an image.
     // For now to stop immediate termination, just pause for 10 seconds
-    std::this_thread::sleep_for(10000ms);
     // For example can potentially hold the thread until we get to waypoint
     // Capture a frame or a couple ? so we get a good frame that the front end can choose the 
     // best one. Hold thread again until next request. USE SIGNALS
+}
 
+void Camera::take_picture() {
+    if (request_ready_count != requests.size()) {
+        throw std::runtime_error("camera not ready");
+    }
+    request_ready_count = 0;
+    // We should only have one request, I think...
+    // This worked before, so I won't mess with it though.
+    // I believe we get one picture for each request, but right now we're doing
+    // one request per buffer. Chances are we only have one buffer at this image
+    // size though
+    for (std::unique_ptr<libcamera::Request> &request : requests)
+        camera->queueRequest(request.get());
+}
 
+void Camera::stop() {
     // Clean up and stop the application
-    camera->stop();
-    allocator->free(stream);
-    delete allocator;
-    camera->release();
-    camera.reset();
-    cm->stop();
+    if (camera) camera->stop();
+    if (allocator) {
+        if (stream)
+            allocator->free(stream);
+        delete allocator;
+    }
+    if (camera) {
+        camera->release();
+        camera.reset();
+    }
+    if (cm) cm->stop();
+}
 
-    return 0;
+void Camera::set_callback(std::function<void(std::string)> write_callback) {
+    this->write_callback = std::make_optional(write_callback);
 }
 
 #endif

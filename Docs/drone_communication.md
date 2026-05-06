@@ -83,7 +83,7 @@ Per-line schema:
 #### `Location`
 - `latitude` (double): GPS latitude
 - `longitude` (double): GPS longitude
-- `altitude` (double): Altitude (meters)
+- `altitude` (double): Altitude (meters) **_relative to where the drone powered on_**.
 
 #### `LogType`
 - String, one of:
