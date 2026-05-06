@@ -411,34 +411,40 @@ export function APITesting() {
       <p>DRONE -&gt; FRONTEND HERE</p>
       <p><button onClick={async () => {
         const imageFiles: File[] = [];
-        const intersectionLocations: IntersectionObject[] = [];
+        const intersectionLocations: Partial<IntersectionObject>[] = [];
+        const flightDataId = flightDataEntry.flightDataId;
+
         try {
           const droneLogs = await dataManager.getLogs(activeFlightId);
 
           //iterate over all of the logs, and check if we have an image taken in that log. If so, find that image data, and add it to
           //the array of all image data for this flight (this will probably be too long, but can work for testing purposes).
           for (let i = 0; i < droneLogs.length; i++) {
-            if (droneLogs[i].image_captured != undefined) {
+            if (droneLogs[i].image_captured !== undefined) {
               intersectionLocations.push({
                 intersectionId: i,
-                flightDataId: activeFlightDataId,
-                timestamp: droneLogs[i].time.toString(),
-                latitude: droneLogs[i].drone_status?.location.latitude!,
-                longitude: droneLogs[i].drone_status?.location.longitude!,
-                altitudeInMeters: droneLogs[i].drone_status?.location.altitude!
+                Timestamp: droneLogs[i].time.toString()!,
+                Latitude: droneLogs[i].drone_status?.location.latitude!,
+                Longitude: droneLogs[i].drone_status?.location.longitude!,
+                AltitudeInMeters: droneLogs[i].drone_status?.location.altitude!
               });
 
               const imageBytes = await dataManager.imageBytesFor(activeFlightId, droneLogs[i].image_captured!.id);
               const imageByteArray = Uint8Array.from(imageBytes);
-              const imageBlob = new Blob([imageByteArray], { type: 'image/jpeg' });
+              const imageBlob = new Blob([imageByteArray], { type: 'image/jpg' });
               const imagePath = dataManager.imagePathFor(activeFlightId, droneLogs[i].image_captured!.id);
               const originalFileName = imagePath.split(/[\\/]/).pop()!;
               const imageFile = new File([imageBlob], originalFileName, { type: 'image/jpg' });
               imageFiles.push(imageFile);
-              
-              await api.POST_CreateNewIntersectionWithImages(activeFlightDataId, intersectionLocations, imageFiles);
             }
           }
+
+          if (intersectionLocations.length === 0) {
+            console.warn("No captured images were found in the drone logs.");
+            return;
+          }
+
+          await api.POST_CreateNewIntersectionWithImages(flightDataId, intersectionLocations, imageFiles);
         } catch (err) {
           console.error("Error getting picture from drone:", err);
         }

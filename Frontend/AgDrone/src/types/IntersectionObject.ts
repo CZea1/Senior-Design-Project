@@ -1,8 +1,8 @@
 export type IntersectionObject = {
     intersectionId: number;
     flightDataId: number;
-    timestamp: string;
-    latitude: number;
-    longitude: number;
-    altitudeInMeters: number;
+    Timestamp: string;
+    Latitude: number;
+    Longitude: number;
+    AltitudeInMeters: number;
 }
