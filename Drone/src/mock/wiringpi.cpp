@@ -6,10 +6,8 @@
 #include <cstdio>
 #include <cerrno>
 #include <cstdarg>
-#include <set>
 #include <map>
 #include <functional>
-#include <iostream>
 #include <mutex>
 #include <condition_variable>
 #include <chrono>

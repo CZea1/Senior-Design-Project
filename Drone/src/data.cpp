@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <cerrno>
 
 #define FLIGHT_CONFIG_PATH "data/in/flights"
 #define GLOBAL_CONFIG_PATH "data/in/config.json"
@@ -182,8 +183,12 @@ struct PausedFlightStatus DataManager::flight_status(const long &flight_id) {
     if (paused_flight_statuses.find(flight_id) == paused_flight_statuses.end()) {
         std::filesystem::path log_path = std::filesystem::path(path) / FLIGHT_PATH / std::to_string(flight_id) / FLIGHT_LOG_NAME;
         std::ifstream file(log_path);
-        if (!file.is_open())
-            throw std::runtime_error("couldn't open " + log_path.string());
+        if (!file.is_open()) {
+            // This sets errno for some reason
+            errno = 0;
+            paused_flight_statuses[flight_id] = {false, 0};
+            return paused_flight_statuses[flight_id];
+        }
         std::string line;
         paused_flight_statuses[flight_id] = {false, -1};
         while (std::getline(file, line, '\n')) {
