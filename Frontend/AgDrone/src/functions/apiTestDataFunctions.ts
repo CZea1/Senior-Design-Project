@@ -19,10 +19,10 @@ export const TEST_FLIGHT_DATA_ENTRY: FlightDataObject = {
   intersections: [{
     intersectionId: 1,
     flightDataId: 1,
-    timestamp: "00:00:43.880",
-    latitude: 40.7128,
-    longitude: -74.0060,
-    altitudeInMeters: 100,
+    Timestamp: "00:00:43.880",
+    Latitude: 40.7128,
+    Longitude: -74.0060,
+    AltitudeInMeters: 100,
   }]
 };
 

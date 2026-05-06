@@ -213,7 +213,7 @@ async function POST_CreateNewFlightData(flightId: number, flightData: FlightData
   }
 }
 
-async function POST_CreateNewIntersectionWithImages(flightDataId: number, intersectionData: IntersectionObject[], images: File[]) {
+async function POST_CreateNewIntersectionWithImages(flightDataId: number, intersectionData: Partial<IntersectionObject>[], images: File[]) {
   let accessToken = await currentSession();
   try {
     const formData = new FormData();
