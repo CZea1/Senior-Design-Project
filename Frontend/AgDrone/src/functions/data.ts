@@ -17,14 +17,14 @@ export interface Location {
 };
 
 export enum LogType {
-    START = "start",
-    STOP = "stop",
-    DRONE_STATUS = "drone_status",
-    WAYPOINT_REACHED = "waypoint_reached",
-    IMAGE_CAPTURED = "image_captured",
-    PAUSE = "pause",
-    RESUME = "resume",
-    DONE = "done"
+    START = "START",
+    STOP = "STOP",
+    DRONE_STATUS = "DRONE_STATUS",
+    WAYPOINT_REACHED = "WAYPOINT_REACHED",
+    IMAGE_CAPTURED = "IMAGE_CAPTURED",
+    PAUSE = "PAUSE",
+    RESUME = "RESUME",
+    DONE = "DONE"
 };
 
 export interface DroneStatusLog {

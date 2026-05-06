@@ -5,6 +5,7 @@ import {
   Drive,
   FlightConfig,
   GlobalConfig,
+  Location,
   LogType,
 } from "../functions/data.ts";
 import { ErrorBox } from "../elements/ErrorBox.tsx";
@@ -186,15 +187,23 @@ export function DataTransfer() {
     for (const flightId of completedFlightIds) {
       setLogDownloadStatus(`Uploading flight ${flightId}...`);
       const logs = await dataManager.getLogs(flightId);
+      let last_location: Location | null = null;
       for (const log of logs) {
+        if (log.type == LogType.DRONE_STATUS) {
+          last_location = log.drone_status!.location;
+        }
         if (log.type == LogType.IMAGE_CAPTURED) {
+          if (last_location == null) {
+            console.error("no drone status before image capture");
+            continue;
+          }
           const location = {
             intersectionId: 0, // API does not ask for this
             flightDataId: 0, // API does not ask for this
             timestamp: log.time.toString(),
-            latitude: log.drone_status!.location.latitude!,
-            longitude: log.drone_status!.location.longitude!,
-            altitudeInMeters: log.drone_status!.location.altitude!
+            latitude: last_location.latitude!,
+            longitude: last_location.longitude!,
+            altitudeInMeters: last_location.altitude!
           }
 
           const imageBytes = await dataManager.imageBytesFor(flightId, log.image_captured!.id);
@@ -307,7 +316,7 @@ export function DataTransfer() {
                 <h3>
                   Flight {flightInfo.id}
                 </h3>
-                <p>{flightInfo.duration} seconds, {flightInfo.images} images</p>
+                <p>{flightInfo.duration.toFixed(1)} seconds, {flightInfo.images} images</p>
               </div>
             ))}
           </div>
